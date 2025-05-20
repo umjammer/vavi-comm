@@ -1,28 +1,30 @@
 import java.io.IOException;
 import java.io.OutputStream;
 
+
 class ConvertedOutputStream extends OutputStream {
-   OutputStream outstream;
-   private int prev = 0;
 
-   ConvertedOutputStream(OutputStream var1) {
-      this.outstream = var1;
-   }
+    OutputStream outstream;
+    private int prev = 0;
 
-   public void flush() throws IOException {
-      this.outstream.flush();
-   }
+    ConvertedOutputStream(OutputStream var1) {
+        this.outstream = var1;
+    }
 
-   public void write(int var1) throws IOException {
-      if (var1 == 10) {
-         if (this.prev != 13) {
-            this.outstream.write(13);
-         }
-      } else if (var1 == 13 && this.prev != 10) {
-         this.outstream.write(10);
-      }
+    public void flush() throws IOException {
+        this.outstream.flush();
+    }
 
-      this.prev = var1;
-      this.outstream.write(var1);
-   }
+    public void write(int var1) throws IOException {
+        if (var1 == 10) {
+            if (this.prev != 13) {
+                this.outstream.write(13);
+            }
+        } else if (var1 == 13 && this.prev != 10) {
+            this.outstream.write(10);
+        }
+
+        this.prev = var1;
+        this.outstream.write(var1);
+    }
 }

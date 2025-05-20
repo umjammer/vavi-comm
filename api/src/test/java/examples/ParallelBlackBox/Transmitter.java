@@ -12,130 +12,132 @@ import java.awt.event.TextListener;
 import java.io.IOException;
 import javax.comm.ParallelPort;
 
+
 public class Transmitter extends Panel implements TextListener, ItemListener, Runnable {
-   private Panel p;
-   private Panel p1;
-   private TextArea text;
-   private Checkbox auto;
-   private ByteStatistics counter;
-   private ParallelPortDisplay owner;
-   private Thread thr;
-   private Color onColor;
-   private Color offColor;
-   private boolean first = true;
-   static String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
 
-   public Transmitter(ParallelPortDisplay var1, int var2, int var3) {
-      this.owner = var1;
-      this.setLayout(new BorderLayout());
-      this.p = new Panel();
-      this.p.setLayout(new FlowLayout());
-      this.p1 = new Panel();
-      this.p1.setLayout(new BorderLayout());
-      this.p1.add("West", new Label("Auto Transmit"));
-      this.auto = new Checkbox();
-      this.auto.addItemListener(this);
-      this.p1.add("East", this.auto);
-      this.p.add(this.p1);
-      this.add("North", this.p);
-      this.text = new TextArea(var2, var3);
-      this.text.append("Type here");
-      this.text.addTextListener(this);
-      this.add("Center", this.text);
-      this.counter = new ByteStatistics("Bytes Sent", 10, var1.port, false);
-      this.add("South", this.counter);
-      this.thr = null;
-      this.onColor = Color.green;
-      this.offColor = Color.black;
-   }
+    private Panel p;
+    private Panel p1;
+    private TextArea text;
+    private Checkbox auto;
+    private ByteStatistics counter;
+    private ParallelPortDisplay owner;
+    private Thread thr;
+    private Color onColor;
+    private Color offColor;
+    private boolean first = true;
+    static String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
 
-   public void setPort(ParallelPort var1) {
-      this.counter.setPort(var1);
-   }
+    public Transmitter(ParallelPortDisplay var1, int var2, int var3) {
+        this.owner = var1;
+        this.setLayout(new BorderLayout());
+        this.p = new Panel();
+        this.p.setLayout(new FlowLayout());
+        this.p1 = new Panel();
+        this.p1.setLayout(new BorderLayout());
+        this.p1.add("West", new Label("Auto Transmit"));
+        this.auto = new Checkbox();
+        this.auto.addItemListener(this);
+        this.p1.add("East", this.auto);
+        this.p.add(this.p1);
+        this.add("North", this.p);
+        this.text = new TextArea(var2, var3);
+        this.text.append("Type here");
+        this.text.addTextListener(this);
+        this.add("Center", this.text);
+        this.counter = new ByteStatistics("Bytes Sent", 10, var1.port, false);
+        this.add("South", this.counter);
+        this.thr = null;
+        this.onColor = Color.green;
+        this.offColor = Color.black;
+    }
 
-   public void showValues() {
-      this.counter.showValues();
-   }
+    public void setPort(ParallelPort var1) {
+        this.counter.setPort(var1);
+    }
 
-   public void clearValues() {
-      this.counter.clearValues();
-   }
+    public void showValues() {
+        this.counter.showValues();
+    }
 
-   public void setBitsPerCharacter(int var1) {
-      this.counter.setBitsPerCharacter(var1);
-   }
+    public void clearValues() {
+        this.counter.clearValues();
+    }
 
-   public void textValueChanged(TextEvent var1) {
-      if (this.first && this.text.getCaretPosition() > 0) {
-         this.first = false;
-         this.text.replaceRange("", 0, this.text.getCaretPosition() - 1);
-      }
+    public void setBitsPerCharacter(int var1) {
+        this.counter.setBitsPerCharacter(var1);
+    }
 
-      if (!this.first) {
-         this.sendData();
-      }
+    public void textValueChanged(TextEvent var1) {
+        if (this.first && this.text.getCaretPosition() > 0) {
+            this.first = false;
+            this.text.replaceRange("", 0, this.text.getCaretPosition() - 1);
+        }
 
-   }
+        if (!this.first) {
+            this.sendData();
+        }
 
-   public void run() {
-      this.sendData();
-   }
+    }
 
-   public void sendString(String var1) {
-      int var2 = var1.length();
-      if (var2 > 0) {
-         this.owner.ctlSigs.BE = false;
+    public void run() {
+        this.sendData();
+    }
 
-         try {
-            this.owner.out.write(var1.getBytes());
-            this.counter.incrementValue((long)var2);
-            this.owner.ctlSigs.showValues();
-            this.owner.ctlSigs.showErrorValues();
-         } catch (IOException var4) {
-            if (this.owner.open) {
-               System.out.println(this.owner.port.getName() + ": Cannot write to output stream");
-               this.auto.setState(false);
+    public void sendString(String var1) {
+        int var2 = var1.length();
+        if (var2 > 0) {
+            this.owner.ctlSigs.BE = false;
+
+            try {
+                this.owner.out.write(var1.getBytes());
+                this.counter.incrementValue((long) var2);
+                this.owner.ctlSigs.showValues();
+                this.owner.ctlSigs.showErrorValues();
+            } catch (IOException var4) {
+                if (this.owner.open) {
+                    System.out.println(this.owner.port.getName() + ": Cannot write to output stream");
+                    this.auto.setState(false);
+                }
             }
-         }
-      }
+        }
 
-   }
+    }
 
-   private void sendData() {
-      if (this.owner.open && this.auto.getState()) {
-         while(this.owner.open && this.auto.getState()) {
-            this.sendString(testString);
-         }
-      } else {
-         String var1 = this.text.getText();
-         this.sendString(var1);
-         this.text.setText("");
-      }
+    private void sendData() {
+        if (this.owner.open && this.auto.getState()) {
+            while (this.owner.open && this.auto.getState()) {
+                this.sendString(testString);
+            }
+        } else {
+            String var1 = this.text.getText();
+            this.sendString(var1);
+            this.text.setText("");
+        }
 
-   }
+    }
 
-   public void itemStateChanged(ItemEvent var1) {
-      if (this.auto.getState() && this.thr == null && this.owner.open) {
-         this.auto.setForeground(this.onColor);
-         this.startTransmit();
-      } else {
-         this.stopTransmit();
-      }
+    public void itemStateChanged(ItemEvent var1) {
+        if (this.auto.getState() && this.thr == null && this.owner.open) {
+            this.auto.setForeground(this.onColor);
+            this.startTransmit();
+        } else {
+            this.stopTransmit();
+        }
 
-   }
+    }
 
-   private void startTransmit() {
-      if (this.owner.open && this.thr == null) {
-         this.counter.resetRate();
-         this.thr = new Thread(this, "Xmt " + this.owner.port.getName());
-         this.thr.start();
-      }
+    private void startTransmit() {
+        if (this.owner.open && this.thr == null) {
+            this.counter.resetRate();
+            this.thr = new Thread(this, "Xmt " + this.owner.port.getName());
+            this.thr.start();
+        }
 
-   }
+    }
 
-   public void stopTransmit() {
-      this.thr = null;
-      this.auto.setState(false);
-      this.auto.setForeground(this.offColor);
-   }
+    public void stopTransmit() {
+        this.thr = null;
+        this.auto.setState(false);
+        this.auto.setForeground(this.offColor);
+    }
 }

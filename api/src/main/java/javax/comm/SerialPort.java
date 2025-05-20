@@ -1,83 +1,496 @@
+/*
+ * Copyright (c) 2004 Sun Microsystems, Inc.,4150 Network Circle, Santa Clara, California95054, U.S.A. All rights reserved.
+ *
+ * U.S. Government Rights - Commercial software. Government users are subject to the Sun
+ * Microsystems, Inc. standard license agreement and applicable provisions of the FAR and
+ * its supplements.
+ *
+ * Use is subject to license terms.
+ *
+ * Parts of the product may be derived from Berkeley BSD systems, licensed from the Univ
+ * ersity of California. UNIX is a registered trademark in the U.S. and in other countri
+ * es, exclusively licensed through X/Open Company, Ltd.
+ *
+ * Sun, Sun Microsystems, the Sun logo, Java and Jini are trademarks or registered trade
+ * marks of Sun Microsystems, Inc. in the U.S. and other countries.
+ *
+ *
+ * FRENCH COPYRIGHT:
+ * Copyright <A9> 2004 Sun Microsystems, Inc., 4150 Network Circle, Santa Clara, Califor
+ * nia 95054, Etats-Unis. Tous droits rservs.
+ *
+ * L'utilisation est soumise aux termes de la Licence.
+ *
+ * Des parties de ce produit pourront tre drives des systmes Berkeley BS
+ * D licenci<E9>s par l'Universit<E9> de Californie. UNIX est une marque dpose a
+ * ux Etats-Unis et dans d'autres pays et licenci<E9>e exclusivement par X/Open Company,
+ * Ltd.
+ *
+ * Sun, Sun Microsystems, le logo Sun, Java et Jini sont des marques de fabrique ou des
+ * marques dposes de Sun Microsystems, Inc. aux Etats-Unis et dans d'autres pays
+ */
+
 package javax.comm;
 
 import java.util.TooManyListenersException;
 
+
+/**
+ * An RS-232 serial communications port. SerialPort describes
+ * the low-level interface to a serial communications port made available
+ * by the underlying system. SerialPort defines the minimum
+ * required functionality for serial communications ports.
+ *
+ * @author Jagane Sundar
+ * @see javax.comm.CommPort
+ * @see javax.comm.CommPortIdentifier
+ */
 public abstract class SerialPort extends CommPort {
-   public static final int DATABITS_5 = 5;
-   public static final int DATABITS_6 = 6;
-   public static final int DATABITS_7 = 7;
-   public static final int DATABITS_8 = 8;
-   public static final int STOPBITS_1 = 1;
-   public static final int STOPBITS_2 = 2;
-   public static final int STOPBITS_1_5 = 3;
-   public static final int PARITY_NONE = 0;
-   public static final int PARITY_ODD = 1;
-   public static final int PARITY_EVEN = 2;
-   public static final int PARITY_MARK = 3;
-   public static final int PARITY_SPACE = 4;
-   public static final int FLOWCONTROL_NONE = 0;
-   public static final int FLOWCONTROL_RTSCTS_IN = 1;
-   public static final int FLOWCONTROL_RTSCTS_OUT = 2;
-   public static final int FLOWCONTROL_XONXOFF_IN = 4;
-   public static final int FLOWCONTROL_XONXOFF_OUT = 8;
 
-   public abstract int getBaudRate();
+    /**
+     * 5 data bit format.
+     */
+    public static final int DATABITS_5 = 5;
 
-   public abstract int getDataBits();
+    /**
+     * 6 data bit format.
+     */
+    public static final int DATABITS_6 = 6;
 
-   public abstract int getStopBits();
+    /**
+     * 7 data bit format.
+     */
+    public static final int DATABITS_7 = 7;
 
-   public abstract int getParity();
+    /**
+     * 8 data bit format.
+     */
+    public static final int DATABITS_8 = 8;
 
-   public abstract void sendBreak(int var1);
+    /**
+     * Number of STOP bits - 1.
+     */
+    public static final int STOPBITS_1 = 1;
 
-   public abstract void setFlowControlMode(int var1) throws UnsupportedCommOperationException;
+    /**
+     * Number of STOP bits - 2.
+     */
+    public static final int STOPBITS_2 = 2;
 
-   public abstract int getFlowControlMode();
+    /**
+     * Number of STOP bits - 1-1/2. Some UARTs permit 1-1/2 STOP
+     * bits only with 5 data bit format, but permit 1 or 2 STOP bits with any
+     * format.
+     */
+    public static final int STOPBITS_1_5 = 3;
 
-   /** @deprecated */
-   public void setRcvFifoTrigger(int trigger) {
-   }
+    /**
+     * No parity bit.
+     */
+    public static final int PARITY_NONE = 0;
 
-   public abstract void setSerialPortParams(int var1, int var2, int var3, int var4) throws UnsupportedCommOperationException;
+    /**
+     * ODD parity scheme. The parity bit is added so there are an odd
+     * number of TRUE bits.
+     */
+    public static final int PARITY_ODD = 1;
 
-   public abstract void setDTR(boolean var1);
+    /**
+     * EVEN parity scheme. The parity bit is added so there are an even
+     * number of TRUE bits.
+     */
+    public static final int PARITY_EVEN = 2;
 
-   public abstract boolean isDTR();
+    /**
+     * MARK parity scheme.
+     */
+    public static final int PARITY_MARK = 3;
 
-   public abstract void setRTS(boolean var1);
+    /**
+     * SPACE parity scheme.
+     */
+    public static final int PARITY_SPACE = 4;
 
-   public abstract boolean isRTS();
+    /**
+     * Flow control off.
+     */
+    public static final int FLOWCONTROL_NONE = 0;
 
-   public abstract boolean isCTS();
+    /**
+     * RTS/CTS flow control on input.
+     */
+    public static final int FLOWCONTROL_RTSCTS_IN = 1;
 
-   public abstract boolean isDSR();
+    /**
+     * RTS/CTS flow control on output.
+     */
+    public static final int FLOWCONTROL_RTSCTS_OUT = 2;
 
-   public abstract boolean isRI();
+    /**
+     * XON/XOFF flow control on input.
+     */
+    public static final int FLOWCONTROL_XONXOFF_IN = 4;
 
-   public abstract boolean isCD();
+    /**
+     * XON/XOFF flow control on output.
+     */
+    public static final int FLOWCONTROL_XONXOFF_OUT = 8;
 
-   public abstract void addEventListener(SerialPortEventListener var1) throws TooManyListenersException;
+    /**
+     * Gets the currently configured baud rate.
+     *
+     * @return integer value indicating the baud rate
+     */
+    public abstract int getBaudRate();
 
-   public abstract void removeEventListener();
+    /**
+     * Gets the currently configured number of data bits.
+     *
+     * @return integer that can be equal to DATABITS_5, DATABITS_6,
+     * DATABITS_7, or DATABITS_8
+     */
+    public abstract int getDataBits();
 
-   public abstract void notifyOnDataAvailable(boolean var1);
+    /**
+     * Gets the currently defined stop bits.
+     *
+     * @return integer that can be equal to STOPBITS_1,
+     * STOPBITS_2, or STOPBITS_1_5
+     */
+    public abstract int getStopBits();
 
-   public abstract void notifyOnOutputEmpty(boolean var1);
+    /**
+     * Get the currently configured parity setting.
+     *
+     * @return integer that can be equal to PARITY_NONE,
+     * PARITY_ODD, PARITY_EVEN, PARITY_MARK or PARITY_SPACE.
+     */
+    public abstract int getParity();
 
-   public abstract void notifyOnCTS(boolean var1);
+    /**
+     * Sends a break of millis milliseconds duration.
+     * Note that it may not be possible to time the duration of the break
+     * under certain Operating Systems. Hence this parameter is advisory.
+     *
+     * @param millis duration of break to send
+     */
+    public abstract void sendBreak(int millis);
 
-   public abstract void notifyOnDSR(boolean var1);
+    /**
+     * Sets the flow control mode.
+     *
+     * @param flowcontrol Can be a bitmask combination of
+     *                    <p>
+     *                    FLOWCONTROL_NONE:          no flow control
+     *                    <p>
+     *                    FLOWCONTROL_RTSCTS_IN:     RTS/CTS (hardware) flow control for input
+     *                    <p>
+     *                    FLOWCONTROL_RTSCTS_OUT:	RTS/CTS (hardware) flow control for output
+     *                    <p>
+     *                    FLOWCONTROL_XONXOFF_IN:	XON/XOFF (software) flow control for input
+     *                    <p>
+     *                    FLOWCONTROL_XONXOFF_OUT:	XON/XOFF (software) flow control for output
+     *                    <DT>Throws:
+     *                    </DT>{@link javax.comm.UnsupportedCommOperationException} - if any of the
+     *                    flow control mode was not supported by the underline
+     *                    OS, or if input and output flow control are set to
+     *                    different values, i.e. one hardware and one software.
+     *                    The flow control mode will revert to the
+     *                    value before the call was made.
+     */
+    public abstract void setFlowControlMode(int flowcontrol) throws UnsupportedCommOperationException;
 
-   public abstract void notifyOnRingIndicator(boolean var1);
+    /**
+     * Gets the currently configured flow control mode.
+     *
+     * @return an integer bitmask of the modes FLOWCONTROL_NONE,
+     * FLOWCONTROL_RTSCTS_IN, FLOWCONTROL_RTSCTS_OUT,
+     * FLOWCONTROL_XONXOFF_IN, and FLOWCONTROL_XONXOFF_OUT.
+     */
+    public abstract int getFlowControlMode();
 
-   public abstract void notifyOnCarrierDetect(boolean var1);
+    /**
+     * Deprecated.
+     * <I>This was advisory only.</I>
+     * Set the Receive Fifo trigger level
+     * If the uart has a FIFO and if it can have programmable trigger levels,
+     * then this method will cause the uart to raise an interrupt after trigger
+     * bytes have been received.
+     *
+     * @param trigger level
+     */
+    public void setRcvFifoTrigger(int trigger) {
+    }
 
-   public abstract void notifyOnOverrunError(boolean var1);
+    /**
+     * Sets serial port parameters.
+     *
+     * @param baudrate If the baudrate passed in by the application is unsupported by the
+     *                 driver, the driver will throw an UnsupportedCommOperationException
+     * @param dataBits DATABITS_5:		5 bits
+     *                 <p>
+     *                 DATABITS_6:		6 bits
+     *                 <p>
+     *                 DATABITS_7:		7 bits
+     *                 <p>
+     *                 DATABITS_8:		8 bits
+     * @param stopBits STOPBITS_1:		1 stop bit
+     *                 <p>
+     *                 STOPBITS_2:		2 stop bits
+     *                 <p>
+     *                 STOPBITS_1_5:	1.5 stop bits
+     * @param parity   PARITY_NONE:		no parity
+     *                 <p>
+     *                 PARITY_ODD:		odd parity
+     *                 <p>
+     *                 PARITY_EVEN:		even parity
+     *                 <p>
+     *                 PARITY_MARK:		mark parity
+     *                 <p>
+     *                 PARITY_SPACE:		space parity
+     * @throws javax.comm.UnsupportedCommOperationException if any of the
+     *                                                      above parameters are specified incorrectly.
+     *                                                      All four of the parameters will revert to the
+     *                                                      values before the call was made.
+     *
+     *                                                      <p>
+     *                                                      DEFAULT: 9600 baud, 8 data bits, 1 stop bit, no parity</P>
+     */
+    public abstract void setSerialPortParams(int baudrate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException;
 
-   public abstract void notifyOnParityError(boolean var1);
+    /**
+     * Sets or clears the DTR (Data Terminal Ready) bit in the UART,
+     * if supported by the underlying implementation.
+     *
+     * @param dtr true:	set DTR
+     *            <p>
+     *            false:	clear DTR
+     */
+    public abstract void setDTR(boolean dtr);
 
-   public abstract void notifyOnFramingError(boolean var1);
+    /**
+     * Gets the state of the DTR (Data Terminal Ready) bit in the UART,
+     * if supported by the underlying implementation.
+     */
+    public abstract boolean isDTR();
 
-   public abstract void notifyOnBreakInterrupt(boolean var1);
+    /**
+     * Sets or clears the RTS (Request To Send) bit in the UART,
+     * if supported by the underlying implementation.
+     *
+     * @param rts true:	set RTS
+     *            <p>
+     *            false:	clear RTS
+     */
+    public abstract void setRTS(boolean rts);
+
+    /**
+     * Gets the state of the RTS (Request To Send) bit in the UART,
+     * if supported by the underlying implementation.
+     */
+    public abstract boolean isRTS();
+
+    /**
+     * Gets the state of the CTS (Clear To Send) bit in the UART,
+     * if supported by the underlying implementation.
+     */
+    public abstract boolean isCTS();
+
+    /**
+     * Gets the state of the DSR (Data Set Ready) bit in the UART,
+     * if supported by the underlying implementation.
+     */
+    public abstract boolean isDSR();
+
+    /**
+     * Gets the state of the RI (Ring Indicator) bit in the UART,
+     * if supported by the underlying implementation.
+     */
+    public abstract boolean isRI();
+
+    /**
+     * Gets the state of the CD (Carrier Detect) bit in the UART,
+     * if supported by the underlying implementation.
+     */
+    public abstract boolean isCD();
+
+    /**
+     * Registers a SerialPortEventListener object to listen
+     * for SerialEvents. Interest in specific events may
+     * be expressed using the notifyOn
+     * <I>XXX</I>
+     * calls. The
+     * serialEvent method of SerialPortEventListener
+     * will be called with a SerialEvent object describing
+     * the event.
+     * <p>
+     * The current implementation only allows one listener per SerialPort.
+     * Once a listener is registered, subsequent call attempts to addEventListener
+     * will throw a TooManyListenersException without effecting the listener already registered.
+     * <p>
+     * All the events received by this listener are generated by one
+     * dedicated thread that belongs to the SerialPort object. After the port
+     * is closed, no more event will be generated. Another call to
+     * open() of the port's CommPortIdentifier
+     * object will return a new CommPort object, and the lsnr
+     * has to be added again to the new CommPort object to
+     * receive event from this port.
+     *
+     * @param lsnr The SerialPortEventListener object
+     *             whose serialEvent method will be called
+     *             with a SerialEvent describing the event.
+     *             <p>
+     *             </P>
+     * @throws java.util.TooManyListenersException If an initial attempt to
+     *                                             attach a listener succeeds,
+     *                                             subsequent attempts will throw
+     *                                             TooManyListenersException without effecting
+     *                                             the first listener.
+     */
+    public abstract void addEventListener(SerialPortEventListener lsnr) throws TooManyListenersException;
+
+    /**
+     * Deregisters event listener registered using addEventListener.
+     * <p>
+     * This is done automatically at port close.
+     */
+    public abstract void removeEventListener();
+
+    /**
+     * Expresses interest in receiving notification when input data is available.
+     * This may be used to drive asynchronous input. When data is
+     * available in the input buffer, this event is propagated to
+     * the listener registered using addEventListener.
+     * <p>
+     * The event will be generated once when new data arrive at the serial
+     * port. Even if the user doesn't read the data, it won't be generated
+     * again until next time new data arrive.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnDataAvailable(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification when the output buffer
+     * is empty. This may be used to drive asynchronous output. When the
+     * output buffer becomes empty, this event is propagated to the listener
+     * registered using addEventListener.
+     * <p>
+     * The event will be generated after a write is completed, when the system
+     * buffer becomes empty again.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnOutputEmpty(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification
+     * when the CTS (Clear To Send) bit changes.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               &gt;
+     *               &gt;
+     */
+    public abstract void notifyOnCTS(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification
+     * when the DSR (Data Set Ready) bit changes.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnDSR(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification
+     * when the RI (Ring Indicator) bit changes.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnRingIndicator(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification
+     * when the CD (Carrier Detect) bit changes.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnCarrierDetect(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification
+     * when there is an overrun error.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnOverrunError(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification when
+     * there is a parity error.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnParityError(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification when
+     * there is a framing error.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnFramingError(boolean enable);
+
+    /**
+     * Expresses interest in receiving notification
+     * when there is a break interrupt on the line.
+     * <p>
+     * This notification is hardware dependent and may not be supported
+     * by all implementations.
+     *
+     * @param enable true:	enable notification
+     *               <p>
+     *               false:	disable notification
+     */
+    public abstract void notifyOnBreakInterrupt(boolean enable);
 }
