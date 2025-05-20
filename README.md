@@ -1,6 +1,14 @@
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.github.purejavacomm/purejavacomm/badge.svg)](https://maven-badges.herokuapp.com/maven-central/com.github.purejavacomm/purejavacomm)
-[![Javadocs](https://www.javadoc.io/badge/com.github.purejavacomm/purejavacomm.svg)](https://www.javadoc.io/doc/com.github.purejavacomm/purejavacomm)
+[![Release](https://jitpack.io/v/umjammer/vavi-comm.svg)](https://jitpack.io/#umjammer/vavi-comm)
+[![Java CI](https://github.com/umjammer/vavi-comm/actions/workflows/maven.yml/badge.svg)](https://github.com/umjammer/vavi-comm/actions/workflows/maven.yml)
+[![CodeQL](https://github.com/umjammer/vavi-comm/actions/workflows/codeql.yml/badge.svg)](https://github.com/umjammer/vavi-comm/actions/workflows/codeql.yml)
+![Java](https://img.shields.io/badge/Java-17-b07219)
 
+# vavi-comm
+
+
+---
+
+# [Original](https://github.com/nyholku/purejavacomm)
 
 PureJavaComm is an Application Programmin Interface (API) for accessing serial ports from Java, so this is a library aimed at programmers, not end users.
 
