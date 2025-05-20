@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Label;
 import java.awt.Panel;
@@ -6,27 +8,32 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import javax.comm.ParallelPort;
 import javax.comm.UnsupportedCommOperationException;
+
+import static java.lang.System.getLogger;
 
 
 public class ReceiveTimeout extends Panel implements MouseListener, ActionListener {
 
+    private static final Logger logger = getLogger(ReceiveTimeout.class.getName());
+
     private int value;
     private int defaultValue;
-    private Label label;
-    private TextField data;
+    private final Label label;
+    private final TextField data;
     private ParallelPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveTimeout(int var1, ParallelPort var2) {
-        this.setPort(var2);
-        this.inputBuffer = this.inputBuffer;
+    public ReceiveTimeout(int var1, ParallelPort port) {
+        this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Timeout");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField((new Integer(this.defaultValue)).toString(), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), var1);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
@@ -48,7 +55,7 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
     }
 
     public void showValue() {
-        this.data.setText((new Integer(this.getValue())).toString());
+        this.data.setText(String.valueOf(this.getValue()));
     }
 
     public void setValue(int var1) {
@@ -56,8 +63,8 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
             if (var1 > 0) {
                 try {
                     this.port.enableReceiveTimeout(var1);
-                } catch (UnsupportedCommOperationException var3) {
-                    var3.printStackTrace();
+                } catch (UnsupportedCommOperationException e) {
+                    logger.log(Level.ERROR, e.getMessage(), e);
                 }
             } else {
                 this.port.disableReceiveTimeout();
@@ -67,36 +74,42 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
         this.showValue();
     }
 
-    public void setDefaultValue(int var1) {
-        this.defaultValue = var1;
+    public void setDefaultValue(int defaultValue) {
+        this.defaultValue = defaultValue;
     }
 
-    public void actionPerformed(ActionEvent var1) {
-        String var2 = var1.getActionCommand();
+    @Override
+    public void actionPerformed(ActionEvent event) {
+        String actionCommand = event.getActionCommand();
 
         try {
-            Integer var3 = new Integer(var2);
-            this.setValue(var3);
+            Integer size = Integer.parseInt(actionCommand);
+            this.setValue(size);
         } catch (NumberFormatException var4) {
-            System.out.println("Bad value = " + var1.getActionCommand());
+            System.out.println("Bad value = " + event.getActionCommand());
             this.showValue();
         }
 
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
+    @Override
+    public void mousePressed(MouseEvent event) {
         this.setValue(this.defaultValue);
     }
 
-    public void mouseReleased(MouseEvent var1) {
+    @Override
+    public void mouseReleased(MouseEvent event) {
     }
 }

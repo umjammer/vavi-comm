@@ -1,3 +1,5 @@
+package examples.SerialDemo;
+
 import java.awt.Button;
 import java.awt.Dialog;
 import java.awt.FontMetrics;
@@ -31,6 +33,7 @@ public class AlertDialog extends Dialog implements ActionListener {
         this.setVisible(true);
     }
 
+    @Override
     public void actionPerformed(ActionEvent var1) {
         this.setVisible(false);
         this.dispose();

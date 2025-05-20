@@ -1,9 +1,13 @@
+package examples.SerialDemo;
+
 import java.awt.TextArea;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.TooManyListenersException;
 import javax.comm.CommPortIdentifier;
 import javax.comm.CommPortOwnershipListener;
@@ -14,13 +18,17 @@ import javax.comm.SerialPortEvent;
 import javax.comm.SerialPortEventListener;
 import javax.comm.UnsupportedCommOperationException;
 
+import static java.lang.System.getLogger;
+
 
 public class SerialConnection implements SerialPortEventListener, CommPortOwnershipListener {
 
-    private SerialDemo parent;
-    private TextArea messageAreaOut;
-    private TextArea messageAreaIn;
-    private SerialParameters parameters;
+    private static final Logger logger = getLogger(SerialConnection.class.getName());
+
+    private final SerialDemo parent;
+    private final TextArea messageAreaOut;
+    private final TextArea messageAreaIn;
+    private final SerialParameters parameters;
     private OutputStream os;
     private InputStream is;
     private KeyHandler keyHandler;
@@ -79,7 +87,7 @@ public class SerialConnection implements SerialPortEventListener, CommPortOwners
 
         try {
             this.sPort.enableReceiveTimeout(30);
-        } catch (UnsupportedCommOperationException var2) {
+        } catch (UnsupportedCommOperationException ignored) {
         }
 
         this.portId.addPortOwnershipListener(this);
@@ -117,8 +125,8 @@ public class SerialConnection implements SerialPortEventListener, CommPortOwners
                 try {
                     this.os.close();
                     this.is.close();
-                } catch (IOException var2) {
-                    System.err.println(var2);
+                } catch (IOException e) {
+                    logger.log(Level.DEBUG, e.getMessage());
                 }
 
                 this.sPort.close();
@@ -137,10 +145,11 @@ public class SerialConnection implements SerialPortEventListener, CommPortOwners
         return this.open;
     }
 
-    public void serialEvent(SerialPortEvent var1) {
-        StringBuffer var2 = new StringBuffer();
+    @Override
+    public void serialEvent(SerialPortEvent event) {
+        StringBuilder var2 = new StringBuilder();
         int var3 = 0;
-        switch (var1.getEventType()) {
+        switch (event.getEventType()) {
             case 1:
                 while (true) {
                     if (var3 != -1) {
@@ -154,8 +163,8 @@ public class SerialConnection implements SerialPortEventListener, CommPortOwners
                                 }
                                 continue;
                             }
-                        } catch (IOException var5) {
-                            System.err.println(var5);
+                        } catch (IOException e) {
+                            logger.log(Level.DEBUG, e.getMessage());
                             return;
                         }
                     }
@@ -169,6 +178,7 @@ public class SerialConnection implements SerialPortEventListener, CommPortOwners
 
     }
 
+    @Override
     public void ownershipChange(int var1) {
         if (var1 == 3) {
             new PortRequestedDialog(this.parent);
@@ -176,14 +186,15 @@ public class SerialConnection implements SerialPortEventListener, CommPortOwners
 
     }
 
-    class KeyHandler extends KeyAdapter {
+    static class KeyHandler extends KeyAdapter {
 
-        OutputStream os;
+        final OutputStream os;
 
         public KeyHandler(OutputStream var2) {
             this.os = var2;
         }
 
+        @Override
         public void keyTyped(KeyEvent var1) {
             char var2 = var1.getKeyChar();
 

@@ -35,14 +35,20 @@ package com.sun.comm;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.TooManyListenersException;
 import javax.comm.SerialPort;
 import javax.comm.SerialPortEvent;
 import javax.comm.SerialPortEventListener;
 import javax.comm.UnsupportedCommOperationException;
 
+import static java.lang.System.getLogger;
+
 
 public class LinuxSerial extends SerialPort {
+
+    private static final Logger logger = getLogger(LinuxSerial.class.getName());
 
     private int port_fd = 0;
     private int rcvThreshold = -1;
@@ -62,7 +68,7 @@ public class LinuxSerial extends SerialPort {
     private int flowcontrol = 0;
     private boolean portInError = false;
     private boolean write_finished_flag = false;
-    private Object write_finished_flag_lock = new Object();
+    private final Object write_finished_flag_lock = new Object();
     private static final int STATUS_DTR = 1;
     private static final int STATUS_RTS = 2;
     private static final int STATUS_CTS = 4;
@@ -99,7 +105,7 @@ public class LinuxSerial extends SerialPort {
 
             try {
                 this.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, this.flowcontrol);
-            } catch (Exception var4) {
+            } catch (Exception ignored) {
             }
 
             this.readerThread = new SSReaderThread();
@@ -109,6 +115,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeOpenPort(String var1) throws IOException;
 
+    @Override
     public int getBaudRate() {
         if (this.port_fd != 0) {
             return this.nativeGetBaudRate(this.port_fd);
@@ -119,6 +126,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeGetBaudRate(int var1);
 
+    @Override
     public int getDataBits() {
         if (this.port_fd != 0) {
             return this.nativeGetDataBits(this.port_fd);
@@ -129,6 +137,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeGetDataBits(int var1);
 
+    @Override
     public int getStopBits() {
         if (this.port_fd != 0) {
             return this.nativeGetStopBits(this.port_fd);
@@ -139,6 +148,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeGetStopBits(int var1);
 
+    @Override
     public int getParity() {
         if (this.port_fd != 0) {
             return this.nativeGetParity(this.port_fd);
@@ -149,6 +159,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeGetParity(int var1);
 
+    @Override
     public void sendBreak(int millis) {
         if (this.port_fd != 0) {
             this.nativeSendBreak(this.port_fd, millis);
@@ -159,6 +170,7 @@ public class LinuxSerial extends SerialPort {
 
     private native void nativeSendBreak(int var1, int var2);
 
+    @Override
     public int getFlowControlMode() {
         if (this.port_fd != 0) {
             return this.nativeGetFlowControlMode(this.port_fd);
@@ -169,18 +181,22 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeGetFlowControlMode(int var1);
 
+    @Override
     public int getInputBufferSize() {
         return this.ibuffer_size;
     }
 
+    @Override
     public void setInputBufferSize(int size) {
         this.ibuffer_size = size;
     }
 
+    @Override
     public int getOutputBufferSize() {
         return this.obuffer_size;
     }
 
+    @Override
     public void disableReceiveTimeout() {
         if (this.port_fd == 0) {
             throw new IllegalStateException("This port has not been opened yet");
@@ -189,6 +205,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public void enableReceiveTimeout(int rcvTimeout) throws UnsupportedCommOperationException {
         if (this.port_fd == 0) {
             throw new IllegalStateException("This port has not been opened yet");
@@ -199,18 +216,22 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public int getReceiveTimeout() {
         return this.rcvTimeout;
     }
 
+    @Override
     public boolean isReceiveTimeoutEnabled() {
         return this.rcvTimeout != -1;
     }
 
+    @Override
     public void setOutputBufferSize(int size) {
         this.obuffer_size = size;
     }
 
+    @Override
     public boolean isCD() {
         if (this.port_fd != 0) {
             return (this.nativeGetStatusFlags(this.port_fd) & 32) > 0;
@@ -219,6 +240,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public boolean isCTS() {
         if (this.port_fd != 0) {
             return (this.nativeGetStatusFlags(this.port_fd) & 4) > 0;
@@ -227,6 +249,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public boolean isDSR() {
         if (this.port_fd != 0) {
             return (this.nativeGetStatusFlags(this.port_fd) & 8) > 0;
@@ -235,6 +258,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public boolean isDTR() {
         if (this.port_fd != 0) {
             return (this.nativeGetStatusFlags(this.port_fd) & 1) > 0;
@@ -243,6 +267,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public boolean isRI() {
         if (this.port_fd != 0) {
             return (this.nativeGetStatusFlags(this.port_fd) & 16) > 0;
@@ -251,6 +276,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public boolean isRTS() {
         if (this.port_fd != 0) {
             return (this.nativeGetStatusFlags(this.port_fd) & 2) > 0;
@@ -261,6 +287,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeGetStatusFlags(int var1);
 
+    @Override
     public void setDTR(boolean dtr) {
         if (this.port_fd != 0) {
             this.nativeSetDTR(this.port_fd, dtr);
@@ -271,6 +298,7 @@ public class LinuxSerial extends SerialPort {
 
     private native void nativeSetDTR(int var1, boolean var2);
 
+    @Override
     public void setRTS(boolean rts) {
         if (this.port_fd != 0) {
             this.nativeSetRTS(this.port_fd, rts);
@@ -281,10 +309,12 @@ public class LinuxSerial extends SerialPort {
 
     private native void nativeSetRTS(int var1, boolean var2);
 
+    @Override
     public boolean isReceiveFramingEnabled() {
         return this.framing_byte != -1;
     }
 
+    @Override
     public void enableReceiveFraming(int framingByte) throws UnsupportedCommOperationException {
         if (this.port_fd != 0) {
             this.framing_byte = framingByte & 255;
@@ -294,6 +324,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public void disableReceiveFraming() {
         this.framing_byte = -1;
         if (this.port_fd != 0) {
@@ -303,16 +334,19 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public int getReceiveFramingByte() {
         return this.framing_byte;
     }
 
     private native void nativeSetFramingByte(int var1, int var2);
 
+    @Override
     public boolean isReceiveThresholdEnabled() {
         return this.rcvThreshold >= 0;
     }
 
+    @Override
     public void enableReceiveThreshold(int thresh) throws UnsupportedCommOperationException {
         if (thresh < 0) {
             throw new UnsupportedCommOperationException("This threshold value is not supported");
@@ -323,6 +357,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public void disableReceiveThreshold() {
         if (this.port_fd <= 0) {
             throw new IllegalStateException("This port has not been opened yet");
@@ -331,10 +366,12 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public int getReceiveThreshold() {
         return this.rcvThreshold;
     }
 
+    @Override
     public void setSerialPortParams(int baudrate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException {
         if (dataBits >= 5 && dataBits <= 8) {
             if (stopBits != 1 && stopBits != 2 && stopBits != 3) {
@@ -357,6 +394,7 @@ public class LinuxSerial extends SerialPort {
 
     private native void nativeSetSerialPortParams(int var1, int var2, int var3, int var4, int var5, int var6);
 
+    @Override
     public void setFlowControlMode(int flowcontrol) throws UnsupportedCommOperationException {
         if (this.port_fd != 0) {
             if ((flowcontrol & 3) != 0 && (flowcontrol & 12) != 0) {
@@ -366,95 +404,95 @@ public class LinuxSerial extends SerialPort {
                     this.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, flowcontrol);
                     this.flowcontrol = flowcontrol;
                 } catch (Exception var3) {
-                    var3.printStackTrace();
+                    logger.log(Level.ERROR, var3.getMessage(), var3);
                 }
-
             }
         } else {
             throw new UnsupportedCommOperationException("This port has not been opened yet");
         }
     }
 
+    @Override
     public void notifyOnBreakInterrupt(boolean enable) {
         this.notificationMask &= -513;
         if (enable) {
             this.notificationMask |= 512;
         }
-
     }
 
+    @Override
     public void notifyOnCarrierDetect(boolean enable) {
         this.notificationMask &= -33;
         if (enable) {
             this.notificationMask |= 32;
         }
-
     }
 
+    @Override
     public void notifyOnCTS(boolean enable) {
         this.notificationMask &= -5;
         if (enable) {
             this.notificationMask |= 4;
         }
-
     }
 
+    @Override
     public void notifyOnDataAvailable(boolean enable) {
         this.notificationMask &= -2;
         if (enable) {
             this.notificationMask |= 1;
         }
-
     }
 
+    @Override
     public void notifyOnDSR(boolean enable) {
         this.notificationMask &= -9;
         if (enable) {
             this.notificationMask |= 8;
         }
-
     }
 
+    @Override
     public void notifyOnFramingError(boolean enable) {
         this.notificationMask &= -257;
         if (enable) {
             this.notificationMask |= 256;
         }
-
     }
 
+    @Override
     public void notifyOnOutputEmpty(boolean enable) {
         this.notificationMask &= -3;
         if (enable) {
             this.notificationMask |= 2;
         }
-
     }
 
+    @Override
     public void notifyOnOverrunError(boolean enable) {
         this.notificationMask &= -65;
         if (enable) {
             this.notificationMask |= 64;
         }
-
     }
 
+    @Override
     public void notifyOnParityError(boolean enable) {
         this.notificationMask &= -129;
         if (enable) {
-            this.notificationMask = this.notificationMask |= 128;
+            this.notificationMask |= 128;
         }
-
     }
 
+    @Override
     public void notifyOnRingIndicator(boolean enable) {
         this.notificationMask &= -17;
         if (enable) {
             this.notificationMask |= 16;
         }
-
     }
 
+    @Override
     public void close() {
         if (this.port_fd == 0) {
             super.close();
@@ -463,11 +501,10 @@ public class LinuxSerial extends SerialPort {
                 this.nativeClosePort(this.port_fd);
                 this.port_fd = 0;
             } catch (Exception var5) {
-                var5.printStackTrace();
+                logger.log(Level.ERROR, var5.getMessage(), var5);
             } finally {
                 super.close();
             }
-
         }
     }
 
@@ -487,6 +524,7 @@ public class LinuxSerial extends SerialPort {
 
     private native int nativeCheckParityErrors(int var1);
 
+    @Override
     public void addEventListener(SerialPortEventListener lsnr) throws TooManyListenersException {
         if (this.port_fd != 0) {
             if (this.listener != null) {
@@ -504,11 +542,13 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public void removeEventListener() {
         this.listener = null;
         this.port_fd = 0;
     }
 
+    @Override
     public InputStream getInputStream() throws IOException {
         if (this.port_fd != 0) {
             if (this.inputStream == null) {
@@ -521,6 +561,7 @@ public class LinuxSerial extends SerialPort {
         }
     }
 
+    @Override
     public OutputStream getOutputStream() throws IOException {
         if (this.port_fd != 0) {
             if (this.outputStream == null) {
@@ -544,6 +585,7 @@ public class LinuxSerial extends SerialPort {
         private SSReaderThread() {
         }
 
+        @Override
         public void run() {
             if (LinuxSerial.this.nativeReaderThread(LinuxSerial.this.port_fd) < 0) {
                 synchronized (LinuxSerial.this) {
@@ -573,6 +615,7 @@ public class LinuxSerial extends SerialPort {
         private SSCheckStatusThread() {
         }
 
+        @Override
         public void run() {
             this.lastCD = LinuxSerial.this.isCD();
             this.lastRI = LinuxSerial.this.isRI();
@@ -683,11 +726,13 @@ public class LinuxSerial extends SerialPort {
 
     public class SSOutputStream extends OutputStream {
 
+        @Override
         public void write(int b) throws IOException {
             byte[] tmpbuf = new byte[] {(byte) b};
             this.write(tmpbuf, 0, 1);
         }
 
+        @Override
         public void write(byte[] b, int offset, int len) throws IOException {
             int write_up_to = len;
             if (LinuxSerial.this.port_fd != 0) {
@@ -707,6 +752,7 @@ public class LinuxSerial extends SerialPort {
             }
         }
 
+        @Override
         public void flush() throws IOException {
             if (LinuxSerial.this.port_fd != 0) {
                 int statusx = LinuxSerial.this.nativeFlush(LinuxSerial.this.port_fd);
@@ -721,6 +767,7 @@ public class LinuxSerial extends SerialPort {
 
     public class SSInputStream extends InputStream {
 
+        @Override
         public int available() throws IOException {
             if (LinuxSerial.this.portInError) {
                 return Integer.MAX_VALUE;
@@ -731,6 +778,7 @@ public class LinuxSerial extends SerialPort {
             }
         }
 
+        @Override
         public int read(byte[] b, int offset, int len) throws IOException {
             int read_up_to = len;
             if (b == null) {
@@ -749,6 +797,7 @@ public class LinuxSerial extends SerialPort {
             }
         }
 
+        @Override
         public int read() throws IOException {
             byte[] tmpbuf = new byte[1];
             synchronized (this) {

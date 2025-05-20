@@ -1,3 +1,5 @@
+package examples.SerialDemo;
+
 public class SerialParameters {
 
     private String portName;
@@ -51,7 +53,7 @@ public class SerialParameters {
     }
 
     public void setFlowControlIn(String var1) {
-        this.flowControlIn = this.stringToFlow(var1);
+        this.flowControlIn = SerialParameters.stringToFlow(var1);
     }
 
     public int getFlowControlIn() {
@@ -67,7 +69,7 @@ public class SerialParameters {
     }
 
     public void setFlowControlOut(String var1) {
-        this.flowControlOut = this.stringToFlow(var1);
+        this.flowControlOut = SerialParameters.stringToFlow(var1);
     }
 
     public int getFlowControlOut() {
@@ -192,18 +194,14 @@ public class SerialParameters {
         }
     }
 
-    private int stringToFlow(String var1) {
-        if (var1.equals("None")) {
-            return 0;
-        } else if (var1.equals("Xon/Xoff Out")) {
-            return 8;
-        } else if (var1.equals("Xon/Xoff In")) {
-            return 4;
-        } else if (var1.equals("RTS/CTS In")) {
-            return 1;
-        } else {
-            return var1.equals("RTS/CTS Out") ? 2 : 0;
-        }
+    private static int stringToFlow(String var1) {
+        return switch (var1) {
+            case "None" -> 0;
+            case "Xon/Xoff Out" -> 8;
+            case "Xon/Xoff In" -> 4;
+            case "RTS/CTS In" -> 1;
+            default -> var1.equals("RTS/CTS Out") ? 2 : 0;
+        };
     }
 
     String flowToString(int var1) {

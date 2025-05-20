@@ -36,7 +36,7 @@ class Alias {
 
     private String unitNbr = "";
     private String basename = "";
-    private String original;
+    private final String original;
 
     public Alias(String name) {
         this.original = name;

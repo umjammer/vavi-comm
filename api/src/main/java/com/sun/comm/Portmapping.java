@@ -35,24 +35,25 @@ package com.sun.comm;
 import java.io.IOException;
 import java.util.Enumeration;
 import javax.comm.CommDriver;
-import javax.comm.CommPort;
 import javax.comm.CommPortIdentifier;
 
 
 public class Portmapping {
 
     private static CommDriver driver = null;
+
     private static final int SERIAL = 1;
     private static final int PARALLEL = 2;
+
     private static final int DEFAULT_ALIASING = 0;
     private static final int DONGLE_ALIASING = 1;
 
-    public static Enumeration refreshPortDatabase(String portMapFilename, CommDriver driver, PathBundle serverPorts) throws IOException {
+    public static Enumeration<CommPortIdentifier> refreshPortDatabase(String portMapFilename, CommDriver driver, PathBundle serverPorts) throws IOException {
         Portmapping.driver = driver;
         if (portMapFilename != null) {
             try {
                 PortmapDatabase.loadPortmapFile(portMapFilename);
-            } catch (IOException var4) {
+            } catch (IOException e) {
                 System.err.println("Error accessing " + portMapFilename);
             }
         }
@@ -67,8 +68,8 @@ public class Portmapping {
     }
 
     private static void registerCommPorts(PathBundle serverPorts) {
-        PathBundle[] portList = serverPorts.getAll();
-        Enumeration e;
+        PathBundle[] portList;
+        Enumeration<PortmapEntry> e;
         int i;
         String termId;
         String fullPath;
@@ -81,9 +82,9 @@ public class Portmapping {
                     e = PortmapDatabase.findDTUnameRefs(termId);
 
                     while (e.hasMoreElements()) {
-                        PortmapEntry pme = (PortmapEntry) e.nextElement();
+                        PortmapEntry pme = e.nextElement();
                         if (pme.getEquatedTarget().equals(portList[i].getPath())) {
-                            add(new CommPortIdentifier(pme.getLogicalName(), (CommPort) null, portList[i].getType(), driver));
+                            add(new CommPortIdentifier(pme.getLogicalName(), null, portList[i].getType(), driver));
                         }
                     }
                 }
@@ -99,19 +100,19 @@ public class Portmapping {
                 String aliasName = portList[i].getName();
                 int portType = portList[i].getType();
                 if (!PortmapDatabase.findByEquivName(fullPath).hasMoreElements() && !PortmapDatabase.findByALNpath(fullPath).hasMoreElements()) {
-                    if (aliasName != fullPath) {
+                    if (!aliasName.equals(fullPath)) {
                         PortmapDatabase.add(new PortmapEntry(aliasName, fullPath));
                     }
 
-                    add(new CommPortIdentifier(aliasName, (CommPort) null, portType, driver));
+                    add(new CommPortIdentifier(aliasName, null, portType, driver));
                 }
             }
 
             e = PortmapDatabase.findSessionLocalALNs();
 
             while (e.hasMoreElements()) {
-                PortmapEntry pme = (PortmapEntry) e.nextElement();
-                add(new CommPortIdentifier(pme.getLogicalName(), (CommPort) null, pme.getALNportType(), driver));
+                PortmapEntry pme = e.nextElement();
+                add(new CommPortIdentifier(pme.getLogicalName(), null, pme.getALNportType(), driver));
             }
         } else {
             portList = serverPorts.getAll();
@@ -123,13 +124,13 @@ public class Portmapping {
                 e = PortmapDatabase.findByEquivName(termId);
                 if (e.hasMoreElements()) {
                     while (e.hasMoreElements()) {
-                        PortmapEntry pme = (PortmapEntry) e.nextElement();
+                        PortmapEntry pme = e.nextElement();
                         if (pme.isSessionIndependent() && !pme.isHidden()) {
-                            add(new CommPortIdentifier(pme.getLogicalName(), (CommPort) null, portType, driver));
+                            add(new CommPortIdentifier(pme.getLogicalName(), null, portType, driver));
                         }
                     }
                 } else {
-                    add(new CommPortIdentifier(termId, (CommPort) null, portType, driver));
+                    add(new CommPortIdentifier(termId, null, portType, driver));
                 }
             }
         }
@@ -138,17 +139,16 @@ public class Portmapping {
             e = PortmapDatabase.findDTUspecificALNs();
 
             while (e.hasMoreElements()) {
-                PortmapEntry pme = (PortmapEntry) e.nextElement();
+                PortmapEntry pme = e.nextElement();
                 termId = PortmapDatabase.DTUnameToTerminalId(pme.getDTUname());
                 if (termId != null && SunrayInfo.isDTUonline(termId)) {
-                    add(new CommPortIdentifier(pme.getLogicalName(), (CommPort) null, pme.getALNportType(), driver));
+                    add(new CommPortIdentifier(pme.getLogicalName(), null, pme.getALNportType(), driver));
                 }
             }
         }
-
     }
 
-    public static Enumeration getCommPortIdentifiers() {
+    public static Enumeration<CommPortIdentifier> getCommPortIdentifiers() {
         return PortmapDatabase.getCommPortIdentifiers();
     }
 

@@ -1,3 +1,5 @@
+package examples.SerialDemo;
+
 import java.awt.Button;
 import java.awt.Choice;
 import java.awt.Cursor;
@@ -26,30 +28,36 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.Enumeration;
 import java.util.Properties;
 import javax.comm.CommPortIdentifier;
 
+import static java.lang.System.getLogger;
+
 
 public class SerialDemo extends Frame implements ActionListener {
 
-    final int HEIGHT = 450;
-    final int WIDTH = 410;
-    private MenuBar mb;
-    private Menu fileMenu;
-    private MenuItem openItem;
-    private MenuItem saveItem;
-    private MenuItem exitItem;
-    private Button openButton;
-    private Button closeButton;
-    private Button breakButton;
-    private Panel buttonPanel;
-    private Panel messagePanel;
-    private TextArea messageAreaOut;
-    private TextArea messageAreaIn;
-    private ConfigurationPanel configurationPanel;
-    private SerialParameters parameters = new SerialParameters();
-    private SerialConnection connection;
+    private static final Logger logger = getLogger(SerialDemo.class.getName());
+
+    static final int HEIGHT = 450;
+    static final int WIDTH = 410;
+    private final MenuBar mb;
+    private final Menu fileMenu;
+    private final MenuItem openItem;
+    private final MenuItem saveItem;
+    private final MenuItem exitItem;
+    private final Button openButton;
+    private final Button closeButton;
+    private final Button breakButton;
+    private final Panel buttonPanel;
+    private final Panel messagePanel;
+    private final TextArea messageAreaOut;
+    private final TextArea messageAreaIn;
+    private final ConfigurationPanel configurationPanel;
+    private final SerialParameters parameters = new SerialParameters();
+    private final SerialConnection connection;
     private Properties props = null;
 
     public static void main(String[] var0) {
@@ -116,38 +124,39 @@ public class SerialDemo extends Frame implements ActionListener {
         this.setConfigurationPanel();
         Dimension var5 = Toolkit.getDefaultToolkit().getScreenSize();
         this.setLocation(var5.width / 2 - 205, var5.height / 2 - 225);
-        this.setSize(410, 450);
+        this.setSize(WIDTH, HEIGHT);
     }
 
     public void setConfigurationPanel() {
         this.configurationPanel.setConfigurationPanel();
     }
 
-    public void actionPerformed(ActionEvent var1) {
-        String var2 = var1.getActionCommand();
-        FileDialog var3;
-        String var4;
-        String var5;
-        if (var2.equals("Load")) {
+    @Override
+    public void actionPerformed(ActionEvent event) {
+        String actionCommand = event.getActionCommand();
+        FileDialog dialog;
+        String file2;
+        String dir;
+        if (actionCommand.equals("Load")) {
             if (this.connection.isOpen()) {
                 new AlertDialog(this, "Port Open!", "Configuration may not", "be loaded", "while a port is open.");
             } else {
-                var3 = new FileDialog(this, "Load Port Configuration", 0);
-                var3.setVisible(true);
-                var4 = var3.getFile();
-                if (var4 != null) {
-                    var5 = var3.getDirectory();
-                    File var6 = new File(var5 + var4);
+                dialog = new FileDialog(this, "Load Port Configuration", 0);
+                dialog.setVisible(true);
+                file2 = dialog.getFile();
+                if (file2 != null) {
+                    dir = dialog.getDirectory();
+                    File file = new File(dir + file2);
 
                     try {
-                        FileInputStream var7 = new FileInputStream(var6);
+                        FileInputStream inputStream = new FileInputStream(file);
                         this.props = new Properties();
-                        this.props.load(var7);
-                        var7.close();
-                    } catch (FileNotFoundException var9) {
-                        System.err.println(var9);
-                    } catch (IOException var10) {
-                        System.err.println(var10);
+                        this.props.load(inputStream);
+                        inputStream.close();
+                    } catch (FileNotFoundException e) {
+                        System.err.println(e);
+                    } catch (IOException e) {
+                        logger.log(Level.DEBUG, e.getMessage());
                     }
 
                     this.loadParams();
@@ -155,26 +164,26 @@ public class SerialDemo extends Frame implements ActionListener {
             }
         }
 
-        if (var2.equals("Save")) {
+        if (actionCommand.equals("Save")) {
             this.configurationPanel.setParameters();
-            var3 = new FileDialog(this, "Save Port Configuration", 1);
-            var3.setFile("serialdemo.properties");
-            var3.setVisible(true);
-            var4 = var3.getFile();
-            var5 = var3.getDirectory();
-            if (var4 != null && var5 != null) {
-                this.writeFile(var5 + var4);
+            dialog = new FileDialog(this, "Save Port Configuration", 1);
+            dialog.setFile("serialdemo.properties");
+            dialog.setVisible(true);
+            file2 = dialog.getFile();
+            dir = dialog.getDirectory();
+            if (file2 != null && dir != null) {
+                this.writeFile(dir + file2);
             }
         }
 
-        if (var2.equals("Exit")) {
+        if (actionCommand.equals("Exit")) {
             this.shutdown();
         }
 
-        if (var2.equals("Open Port")) {
+        if (actionCommand.equals("Open Port")) {
             this.openButton.setEnabled(false);
-            Cursor var11 = this.getCursor();
-            this.setNewCursor(Cursor.getPredefinedCursor(3));
+            Cursor cursor = this.getCursor();
+            this.setNewCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
             this.configurationPanel.setParameters();
 
             try {
@@ -182,71 +191,69 @@ public class SerialDemo extends Frame implements ActionListener {
             } catch (SerialConnectionException var8) {
                 new AlertDialog(this, "Error Opening Port!", "Error opening port,", var8.getMessage() + ".", "Select new settings, try again.");
                 this.openButton.setEnabled(true);
-                this.setNewCursor(var11);
+                this.setNewCursor(cursor);
                 return;
             }
 
             this.portOpened();
-            this.setNewCursor(var11);
+            this.setNewCursor(cursor);
         }
 
-        if (var2.equals("Close Port")) {
+        if (actionCommand.equals("Close Port")) {
             this.portClosed();
         }
 
-        if (var2.equals("Send Break")) {
+        if (actionCommand.equals("Send Break")) {
             this.connection.sendBreak();
         }
-
     }
 
-    public synchronized void writeProps(Properties var1, String var2) {
-        PrintWriter var3 = new PrintWriter(System.out, true);
+    public synchronized void writeProps(Properties properties, String var2) {
+        PrintWriter writer = new PrintWriter(System.out, true);
         boolean var4 = false;
         if (var2 != null) {
-            var3.write(35);
-            var3.println(var2);
+            writer.write(35);
+            writer.println(var2);
         }
 
-        Enumeration var5 = var1.keys();
+        Enumeration<?> e = properties.keys();
 
-        while (var5.hasMoreElements()) {
-            String var6 = (String) var5.nextElement();
-            var3.print(var6);
-            var3.write(61);
-            String var7 = (String) var1.get(var6);
-            int var8 = var7.length();
+        while (e.hasMoreElements()) {
+            String var6 = (String) e.nextElement();
+            writer.print(var6);
+            writer.write(61);
+            String var7 = (String) properties.get(var6);
+            int len = var7.length();
             boolean var9 = false;
 
-            for (int var10 = 0; var10 < var8; ++var10) {
-                char var11 = var7.charAt(var10);
+            for (int i = 0; i < len; ++i) {
+                char var11 = var7.charAt(i);
                 switch (var11) {
                     case '\t':
-                        var3.write(92);
-                        var3.write(116);
+                        writer.write(92);
+                        writer.write(116);
                         break;
                     case '\n':
-                        var3.write(92);
-                        var3.write(110);
+                        writer.write(92);
+                        writer.write(110);
                         break;
                     case '\r':
-                        var3.write(92);
-                        var3.write(114);
+                        writer.write(92);
+                        writer.write(114);
                         break;
                     case '\\':
-                        var3.write(92);
-                        var3.write(92);
+                        writer.write(92);
+                        writer.write(92);
                         break;
                     default:
-                        var3.write(var11);
+                        writer.write(var11);
                 }
 
                 var9 = false;
             }
 
-            var3.write(10);
+            writer.write(10);
         }
-
     }
 
     public void portOpened() {
@@ -262,40 +269,39 @@ public class SerialDemo extends Frame implements ActionListener {
         this.breakButton.setEnabled(false);
     }
 
-    private void setNewCursor(Cursor var1) {
-        this.setCursor(var1);
-        this.messageAreaIn.setCursor(var1);
-        this.messageAreaOut.setCursor(var1);
+    private void setNewCursor(Cursor cursor) {
+        this.setCursor(cursor);
+        this.messageAreaIn.setCursor(cursor);
+        this.messageAreaOut.setCursor(cursor);
     }
 
-    private void writeFile(String var1) {
-        FileOutputStream var3 = null;
-        Properties var2 = new Properties();
-        var2.put("portName", this.parameters.getPortName());
-        var2.put("baudRate", this.parameters.getBaudRateString());
-        var2.put("flowControlIn", this.parameters.getFlowControlInString());
-        var2.put("flowControlOut", this.parameters.getFlowControlOutString());
-        var2.put("parity", this.parameters.getParityString());
-        var2.put("databits", this.parameters.getDatabitsString());
-        var2.put("stopbits", this.parameters.getStopbitsString());
+    private void writeFile(String filename) {
+        FileOutputStream os = null;
+        Properties properties = new Properties();
+        properties.put("portName", this.parameters.getPortName());
+        properties.put("baudRate", this.parameters.getBaudRateString());
+        properties.put("flowControlIn", this.parameters.getFlowControlInString());
+        properties.put("flowControlOut", this.parameters.getFlowControlOutString());
+        properties.put("parity", this.parameters.getParityString());
+        properties.put("databits", this.parameters.getDatabitsString());
+        properties.put("stopbits", this.parameters.getStopbitsString());
 
         try {
-            var3 = new FileOutputStream(var1);
-        } catch (IOException var7) {
+            os = new FileOutputStream(filename);
+        } catch (IOException e) {
             System.out.println("Could not open file for writiing");
         }
 
         try {
-            this.writeProps(var2, "Serial Demo poperties");
-        } catch (Exception var6) {
+            this.writeProps(properties, "Serial Demo poperties");
+        } catch (Exception e) {
         }
 
         try {
-            var3.close();
-        } catch (IOException var5) {
+            os.close();
+        } catch (IOException e) {
             System.out.println("Could not close file for writiing");
         }
-
     }
 
     private void shutdown() {
@@ -317,7 +323,7 @@ public class SerialDemo extends Frame implements ActionListener {
                     this.props.load(var3);
                     var3.close();
                     this.loadParams();
-                } catch (IOException var4) {
+                } catch (IOException ignored) {
                 }
             }
 
@@ -335,14 +341,15 @@ public class SerialDemo extends Frame implements ActionListener {
         this.setConfigurationPanel();
     }
 
-    class CloseHandler extends WindowAdapter {
+    static class CloseHandler extends WindowAdapter {
 
-        SerialDemo sd;
+        final SerialDemo sd;
 
         public CloseHandler(SerialDemo var2) {
             this.sd = var2;
         }
 
+        @Override
         public void windowClosing(WindowEvent var1) {
             this.sd.shutdown();
         }
@@ -350,21 +357,21 @@ public class SerialDemo extends Frame implements ActionListener {
 
     class ConfigurationPanel extends Panel implements ItemListener {
 
-        private Frame parent;
-        private Label portNameLabel;
-        private Choice portChoice;
-        private Label baudLabel;
-        private Choice baudChoice;
-        private Label flowControlInLabel;
-        private Choice flowChoiceIn;
-        private Label flowControlOutLabel;
-        private Choice flowChoiceOut;
-        private Label databitsLabel;
-        private Choice databitsChoice;
-        private Label stopbitsLabel;
-        private Choice stopbitsChoice;
-        private Label parityLabel;
-        private Choice parityChoice;
+        private final Frame parent;
+        private final Label portNameLabel;
+        private final Choice portChoice;
+        private final Label baudLabel;
+        private final Choice baudChoice;
+        private final Label flowControlInLabel;
+        private final Choice flowChoiceIn;
+        private final Label flowControlOutLabel;
+        private final Choice flowChoiceOut;
+        private final Label databitsLabel;
+        private final Choice databitsChoice;
+        private final Label stopbitsLabel;
+        private final Choice stopbitsChoice;
+        private final Label parityLabel;
+        private final Choice parityChoice;
 
         public ConfigurationPanel(Frame var2) {
             this.parent = var2;
@@ -460,18 +467,19 @@ public class SerialDemo extends Frame implements ActionListener {
         }
 
         void listPortChoices() {
-            Enumeration var2 = CommPortIdentifier.getPortIdentifiers();
+            Enumeration<CommPortIdentifier> e = CommPortIdentifier.getPortIdentifiers();
 
-            while (var2.hasMoreElements()) {
-                CommPortIdentifier var1 = (CommPortIdentifier) var2.nextElement();
-                if (var1.getPortType() == 1) {
-                    this.portChoice.addItem(var1.getName());
+            while (e.hasMoreElements()) {
+                CommPortIdentifier id = e.nextElement();
+                if (id.getPortType() == 1) {
+                    this.portChoice.addItem(id.getName());
                 }
             }
 
             this.portChoice.select(SerialDemo.this.parameters.getPortName());
         }
 
+        @Override
         public void itemStateChanged(ItemEvent var1) {
             if (SerialDemo.this.connection.isOpen()) {
                 if (var1.getItemSelectable() == this.portChoice) {

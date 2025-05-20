@@ -1,27 +1,29 @@
+package examples.BlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Panel;
 import java.awt.TextArea;
 import java.io.IOException;
-import javax.comm.ParallelPort;
+import javax.comm.SerialPort;
 
 
 public class Receiver extends Panel implements Runnable {
 
-    private TextArea text;
-    private ReceiveOptions options;
-    private ByteStatistics counter;
-    private ParallelPortDisplay owner;
-    private byte[] buffer;
+    private final TextArea text;
+    private final ReceiveOptions options;
+    private final ByteStatistics counter;
+    private final SerialPortDisplay owner;
+    private final byte[] buffer;
     private int textCount;
     private int delay;
 
-    public Receiver(ParallelPortDisplay var1, int var2, int var3) {
-        this.owner = var1;
+    public Receiver(SerialPortDisplay owner, int var2, int var3) {
+        this.owner = owner;
         this.buffer = new byte[2048];
         this.setLayout(new BorderLayout());
-        this.options = new ReceiveOptions(var1.port);
+        this.options = new ReceiveOptions(owner.getPort());
         this.add("North", this.options);
-        this.counter = new ByteStatistics("Bytes Received", 10, var1.port, true);
+        this.counter = new ByteStatistics("Bytes Received", 10, owner.getPort(), true);
         this.add("South", this.counter);
         this.text = new TextArea(var2, var3);
         this.add("Center", this.text);
@@ -29,14 +31,14 @@ public class Receiver extends Panel implements Runnable {
         this.delay = 0;
     }
 
-    public Receiver(ParallelPortDisplay var1, int var2, int var3, int var4) {
-        this(var1, var2, var3);
+    public Receiver(SerialPortDisplay owner, int var2, int var3, int var4) {
+        this(owner, var2, var3);
         this.delay = var4;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.counter.setPort(var1);
-        this.options.setPort(var1);
+    public void setPort(SerialPort port) {
+        this.counter.setPort(port);
+        this.options.setPort(port);
     }
 
     public void showValues() {
@@ -54,6 +56,7 @@ public class Receiver extends Panel implements Runnable {
         this.counter.setBitsPerCharacter(var1);
     }
 
+    @Override
     public void run() {
         while (this.owner.open) {
             try {
@@ -93,7 +96,7 @@ public class Receiver extends Panel implements Runnable {
 
         String var3 = new String(var6, 0, var5);
         this.text.append(var3);
-        this.counter.incrementValue((long) var2);
+        this.counter.incrementValue(var2);
         this.textCount += var2;
         return var3;
     }
@@ -106,7 +109,7 @@ label43:
                     int var2 = this.owner.in.read(this.buffer);
                     if (var2 > 0) {
                         if (var2 > this.buffer.length) {
-                            System.out.println(this.owner.port.getName() + ": Input buffer overflow!");
+                            System.out.println(this.owner.getPort().getName() + ": Input buffer overflow!");
                         }
 
                         String var1 = this.displayText(this.buffer, var2);
@@ -128,7 +131,7 @@ label43:
                         }
 
                         try {
-                            Thread.sleep((long) this.delay);
+                            Thread.sleep(this.delay);
                         } catch (InterruptedException var8) {
                         }
 
@@ -139,7 +142,7 @@ label43:
                 this.owner.ctlSigs.DA = false;
                 this.owner.ctlSigs.showErrorValues();
             } catch (IOException var9) {
-                System.out.println(this.owner.port.getName() + ": Cannot read input stream");
+                System.out.println(this.owner.getPort().getName() + ": Cannot read input stream");
             }
 
             return;

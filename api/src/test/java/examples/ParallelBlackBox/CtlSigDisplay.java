@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Label;
@@ -8,16 +10,16 @@ import javax.comm.ParallelPort;
 public class CtlSigDisplay extends Panel {
 
     ParallelPort port = null;
-    Label SELLabel;
-    Label BSYLabel;
-    Label TOLabel;
-    Label PELabel;
-    Label POLabel;
-    Label BELabel;
-    boolean DA;
-    boolean BE;
-    private Color onColor;
-    private Color offColor;
+    final Label SELLabel;
+    final Label BSYLabel;
+    final Label TOLabel;
+    final Label PELabel;
+    final Label POLabel;
+    final Label BELabel;
+    public boolean DA;
+    public boolean BE;
+    private final Color onColor;
+    private final Color offColor;
 
     public CtlSigDisplay(ParallelPort var1) {
         this.setPort(var1);

@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.Choice;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -7,7 +9,7 @@ import javax.comm.UnsupportedCommOperationException;
 
 class DataBits extends Choice implements ItemListener {
 
-    private SerialPortDisplay owner;
+    private final SerialPortDisplay owner;
 
     public DataBits(SerialPortDisplay var1) {
         this.add("Unknown");
@@ -52,19 +54,16 @@ class DataBits extends Choice implements ItemListener {
 
     }
 
+    @Override
     public void itemStateChanged(ItemEvent var1) {
         String var3 = (String) var1.getItem();
         byte var4 = 0;
-        if (var3.equals("5")) {
-            var4 = 5;
-        } else if (var3.equals("6")) {
-            var4 = 6;
-        } else if (var3.equals("7")) {
-            var4 = 7;
-        } else if (var3.equals("8")) {
-            var4 = 8;
-        } else {
-            this.showValue();
+        switch (var3) {
+            case "5" -> var4 = 5;
+            case "6" -> var4 = 6;
+            case "7" -> var4 = 7;
+            case "8" -> var4 = 8;
+            default -> this.showValue();
         }
 
         SerialPort var2 = this.owner.port;

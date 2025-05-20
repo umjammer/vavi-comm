@@ -1,3 +1,5 @@
+package examples.SerialDemo;
+
 public class SerialConnectionException extends Exception {
 
     public SerialConnectionException(String var1) {

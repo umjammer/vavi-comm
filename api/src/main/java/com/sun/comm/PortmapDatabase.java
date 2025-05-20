@@ -43,17 +43,17 @@ import javax.comm.CommPortIdentifier;
 
 class PortmapDatabase {
 
-    private static Vector portMapEntries = new Vector();
-    private static Vector commPortIdentifiers = new Vector();
+    private static final Vector<PortmapEntry> portMapEntries = new Vector<>();
+    private static final Vector<CommPortIdentifier> commPortIdentifiers = new Vector<>();
 
     public static void loadPortmapFile(String portMapFilename) throws IOException {
         portMapEntries.clear();
         commPortIdentifiers.clear();
-        if (portMapFilename != null && !portMapFilename.equals("")) {
+        if (portMapFilename != null && !portMapFilename.isEmpty()) {
             File f = new File(portMapFilename);
             if (f.isFile() && f.canRead()) {
                 BufferedReader br = new BufferedReader(new FileReader(f));
-                String srcLine = null;
+                String srcLine;
                 int lineNbr = 0;
 
                 while (true) {
@@ -66,13 +66,16 @@ class PortmapDatabase {
 
                             ++lineNbr;
                         } while (srcLine.startsWith("#"));
-                    } while (srcLine.trim().equals(""));
+                    } while (srcLine.trim().isEmpty());
 
                     try {
                         portMapEntries.add(new PortmapEntry(srcLine));
-                    } catch (IOException var6) {
-                        if (System.getProperty("debug_portmap") != null && var6.getMessage() != null) {
-                            System.err.println("\n** [javax.comm: Encountered error during parsing portmap properties]\n**  File: " + portMapFilename + "\n" + "**  Line #" + lineNbr + ":  \"" + srcLine.trim() + "\"\n" + "**  << " + var6.getMessage() + " >>\n");
+                    } catch (IOException e) {
+                        if (System.getProperty("debug_portmap") != null && e.getMessage() != null) {
+                            System.err.println("\n** [javax.comm: Encountered error during parsing portmap properties]\n" +
+                                    "**  File: " + portMapFilename + "\n" +
+                                    "**  Line #" + lineNbr + ":  \"" + srcLine.trim() + "\"\n" +
+                                    "**  << " + e.getMessage() + " >>\n");
                         }
                     }
                 }
@@ -110,24 +113,24 @@ class PortmapDatabase {
         portMapEntries.add(pme);
     }
 
-    public static Enumeration getCommPortIdentifiers() {
+    public static Enumeration<CommPortIdentifier> getCommPortIdentifiers() {
         return commPortIdentifiers.elements();
     }
 
-    public static Enumeration elements() {
+    public static Enumeration<PortmapEntry> elements() {
         return portMapEntries.elements();
     }
 
     public static void dump() {
-        Enumeration e = portMapEntries.elements();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (e.hasMoreElements()) {
-            System.out.println((PortmapEntry) e.nextElement());
+            System.out.println(e.nextElement());
         }
     }
 
     public static String DTUnameToTerminalId(String dtuName) {
-        Enumeration e = portMapEntries.elements();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         PortmapEntry pme;
         do {
@@ -135,14 +138,14 @@ class PortmapDatabase {
                 return null;
             }
 
-            pme = (PortmapEntry) e.nextElement();
+            pme = e.nextElement();
         } while (!pme.isDTUalias() || !dtuName.equals(pme.getDTUname()));
 
         return pme.getDTUterminalId();
     }
 
     public static String terminalIdToDTUname(String terminalId) {
-        Enumeration e = portMapEntries.elements();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         PortmapEntry pme;
         do {
@@ -150,14 +153,14 @@ class PortmapDatabase {
                 return null;
             }
 
-            pme = (PortmapEntry) e.nextElement();
+            pme = e.nextElement();
         } while (!pme.isDTUalias() || !terminalId.equals(pme.getDTUterminalId()));
 
         return pme.getDTUname();
     }
 
     public static PortmapEntry findByLogicalName(Alias alias) {
-        Enumeration e = portMapEntries.elements();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         PortmapEntry pme;
         do {
@@ -165,14 +168,14 @@ class PortmapDatabase {
                 return null;
             }
 
-            pme = (PortmapEntry) e.nextElement();
+            pme = e.nextElement();
         } while (!alias.getBasename().equals(pme.getLogicalName()));
 
         return pme;
     }
 
     public static PortmapEntry findByLogicalName(String aliasName) {
-        Enumeration e = portMapEntries.elements();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         PortmapEntry pme;
         do {
@@ -180,18 +183,18 @@ class PortmapDatabase {
                 return null;
             }
 
-            pme = (PortmapEntry) e.nextElement();
+            pme = e.nextElement();
         } while (!aliasName.equals(pme.getLogicalName()));
 
         return pme;
     }
 
-    public static Enumeration findByEquivName(String equatedName) {
-        Vector v = new Vector();
-        Enumeration e = portMapEntries.elements();
+    public static Enumeration<PortmapEntry> findByEquivName(String equatedName) {
+        Vector<PortmapEntry> v = new Vector<>();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (e.hasMoreElements()) {
-            PortmapEntry pme = (PortmapEntry) e.nextElement();
+            PortmapEntry pme = e.nextElement();
             if (equatedName.equals(pme.getEquatedTarget())) {
                 v.add(pme);
             }
@@ -200,12 +203,12 @@ class PortmapDatabase {
         return v.elements();
     }
 
-    public static Enumeration findByALNpath(String alnPath) {
-        Vector v = new Vector();
-        Enumeration e = portMapEntries.elements();
+    public static Enumeration<PortmapEntry> findByALNpath(String alnPath) {
+        Vector<PortmapEntry> v = new Vector<>();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (e.hasMoreElements()) {
-            PortmapEntry pme = (PortmapEntry) e.nextElement();
+            PortmapEntry pme = e.nextElement();
             if (alnPath.equals(pme.getALNpath())) {
                 v.add(pme);
             }
@@ -214,9 +217,9 @@ class PortmapDatabase {
         return v.elements();
     }
 
-    public static Enumeration findDTUnameRefs(String dtuname) {
-        Vector v = new Vector();
-        Enumeration e = portMapEntries.elements();
+    public static Enumeration<PortmapEntry> findDTUnameRefs(String dtuname) {
+        Vector<PortmapEntry> v = new Vector<>();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (true) {
             PortmapEntry pme;
@@ -225,19 +228,19 @@ class PortmapDatabase {
                     return v.elements();
                 }
 
-                pme = (PortmapEntry) e.nextElement();
+                pme = e.nextElement();
             } while (!pme.isGloballyVisible() && (pme.getDTUname() == null || !pme.getDTUname().equals(dtuname)));
 
             v.add(pme);
         }
     }
 
-    public static Enumeration findSessionLocalALNs() {
-        Vector v = new Vector();
-        Enumeration e = portMapEntries.elements();
+    public static Enumeration<PortmapEntry> findSessionLocalALNs() {
+        Vector<PortmapEntry> v = new Vector<>();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (e.hasMoreElements()) {
-            PortmapEntry pme = (PortmapEntry) e.nextElement();
+            PortmapEntry pme = e.nextElement();
             if (pme.isSessionLocalALN()) {
                 v.add(pme);
             }
@@ -246,12 +249,12 @@ class PortmapDatabase {
         return v.elements();
     }
 
-    public static Enumeration findDTUspecificALNs() {
-        Vector v = new Vector();
-        Enumeration e = portMapEntries.elements();
+    public static Enumeration<PortmapEntry> findDTUspecificALNs() {
+        Vector<PortmapEntry> v = new Vector<>();
+        Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (e.hasMoreElements()) {
-            PortmapEntry pme = (PortmapEntry) e.nextElement();
+            PortmapEntry pme = e.nextElement();
             if (pme.isDTUspecificALN()) {
                 v.add(pme);
             }

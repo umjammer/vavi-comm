@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.Choice;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -7,9 +9,9 @@ import javax.comm.UnsupportedCommOperationException;
 
 class BaudRate extends Choice implements ItemListener {
 
-    private SerialPortDisplay owner;
+    private final SerialPortDisplay owner;
 
-    public BaudRate(SerialPortDisplay var1) {
+    public BaudRate(SerialPortDisplay owner) {
         this.add("Unknown");
         this.add("50");
         this.add("75");
@@ -30,32 +32,31 @@ class BaudRate extends Choice implements ItemListener {
         this.add("57600");
         this.add("115200");
         this.addItemListener(this);
-        this.owner = var1;
+        this.owner = owner;
     }
 
     protected void showValue() {
         SerialPort var1 = this.owner.port;
         if (this.owner.open) {
-            this.select((new Integer(var1.getBaudRate())).toString());
+            this.select(String.valueOf(var1.getBaudRate()));
         } else {
             this.select("Unknown");
         }
-
     }
 
-    public void itemStateChanged(ItemEvent var1) {
-        String var3 = (String) var1.getItem();
-        boolean var4 = false;
-        if (var3.equals("Unknown")) {
+    @Override
+    public void itemStateChanged(ItemEvent event) {
+        String item = (String) event.getItem();
+        if (item.equals("Unknown")) {
             this.showValue();
         } else {
-            int var7 = new Integer(var3);
-            SerialPort var2 = this.owner.port;
-            if (var7 > 0 && var2 != null) {
+            int baudRate = Integer.parseInt(item);
+            SerialPort port = this.owner.port;
+            if (baudRate > 0 && port != null) {
                 try {
-                    var2.setSerialPortParams(var7, var2.getDataBits(), var2.getStopBits(), var2.getParity());
+                    port.setSerialPortParams(baudRate, port.getDataBits(), port.getStopBits(), port.getParity());
                 } catch (UnsupportedCommOperationException var6) {
-                    System.out.println("Cannot set baud rate to " + var3 + " for port " + var2.getName());
+                    System.out.println("Cannot set baud rate to " + item + " for port " + port.getName());
                 }
             }
 

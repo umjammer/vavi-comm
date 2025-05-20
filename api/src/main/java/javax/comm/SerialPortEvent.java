@@ -49,11 +49,11 @@ public class SerialPortEvent extends EventObject {
      *
      * @deprecated
      */
-    public int eventType;
+    public final int eventType;
 
     private boolean oldValue;
 
-    private boolean newValue;
+    private final boolean newValue;
 
     /**
      * Data available at the serial port. This event will be generated once
@@ -123,7 +123,7 @@ public class SerialPortEvent extends EventObject {
     public SerialPortEvent(SerialPort srcport, int eventtype, boolean oldvalue, boolean newvalue) {
         super(srcport);
         this.eventType = eventtype;
-        this.oldValue = this.oldValue;
+        this.oldValue = oldValue;
         this.newValue = newvalue;
     }
 

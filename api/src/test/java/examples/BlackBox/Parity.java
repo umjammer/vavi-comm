@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.Choice;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -7,7 +9,7 @@ import javax.comm.UnsupportedCommOperationException;
 
 class Parity extends Choice implements ItemListener {
 
-    private SerialPortDisplay owner;
+    private final SerialPortDisplay owner;
 
     public Parity(SerialPortDisplay var1) {
         this.add("Unknown");
@@ -39,17 +41,15 @@ class Parity extends Choice implements ItemListener {
 
     }
 
+    @Override
     public void itemStateChanged(ItemEvent var1) {
         String var3 = (String) var1.getItem();
         byte var4 = 0;
-        if (var3.equals("None")) {
-            var4 = 0;
-        } else if (var3.equals("Odd")) {
-            var4 = 1;
-        } else if (var3.equals("Even")) {
-            var4 = 2;
-        } else {
-            this.showValue();
+        switch (var3) {
+            case "None" -> var4 = 0;
+            case "Odd" -> var4 = 1;
+            case "Even" -> var4 = 2;
+            default -> this.showValue();
         }
 
         SerialPort var2 = this.owner.port;

@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Panel;
 import java.awt.TextArea;
@@ -7,11 +9,11 @@ import javax.comm.ParallelPort;
 
 public class Receiver extends Panel implements Runnable {
 
-    private TextArea text;
-    private ReceiveOptions options;
-    private ByteStatistics counter;
-    private ParallelPortDisplay owner;
-    private byte[] buffer;
+    private final TextArea text;
+    private final ReceiveOptions options;
+    private final ByteStatistics counter;
+    private final ParallelPortDisplay owner;
+    private final byte[] buffer;
     private int textCount;
     private int delay;
 
@@ -54,20 +56,20 @@ public class Receiver extends Panel implements Runnable {
         this.counter.setBitsPerCharacter(var1);
     }
 
+    @Override
     public void run() {
         while (this.owner.open) {
             try {
                 synchronized (this) {
                     this.wait(10000L);
                 }
-            } catch (InterruptedException var4) {
+            } catch (InterruptedException ignored) {
             }
 
             if (this.owner.ctlSigs.DA) {
                 this.readData();
             }
         }
-
     }
 
     private String displayText(byte[] var1, int var2) {
@@ -93,7 +95,7 @@ public class Receiver extends Panel implements Runnable {
 
         String var3 = new String(var6, 0, var5);
         this.text.append(var3);
-        this.counter.incrementValue((long) var2);
+        this.counter.incrementValue(var2);
         this.textCount += var2;
         return var3;
     }
@@ -128,7 +130,7 @@ label43:
                         }
 
                         try {
-                            Thread.sleep((long) this.delay);
+                            Thread.sleep(this.delay);
                         } catch (InterruptedException var8) {
                         }
 

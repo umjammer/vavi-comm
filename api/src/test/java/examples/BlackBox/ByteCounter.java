@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Label;
 import java.awt.Panel;
@@ -10,18 +12,18 @@ public class ByteCounter extends Panel implements MouseListener {
 
     private long value;
     private long defaultValue;
-    private Label countLabel;
-    private TextField counter;
+    private final Label countLabel;
+    private final TextField counter;
 
-    public ByteCounter(String var1, int var2, int var3) {
+    public ByteCounter(String label, int var2, int value) {
         this.setLayout(new BorderLayout());
-        this.countLabel = new Label(var1);
+        this.countLabel = new Label(label);
         this.countLabel.addMouseListener(this);
         this.add("West", this.countLabel);
-        this.counter = new TextField((new Integer(var3)).toString(), var2);
+        this.counter = new TextField(String.valueOf(value), var2);
         this.add("East", this.counter);
-        this.value = (long) var3;
-        this.defaultValue = (long) var3;
+        this.value = value;
+        this.defaultValue = value;
     }
 
     public ByteCounter(String var1, int var2) {
@@ -32,33 +34,38 @@ public class ByteCounter extends Panel implements MouseListener {
         return this.value;
     }
 
-    public void setValue(long var1) {
-        this.value = var1;
-        this.counter.setText((new Long(this.value)).toString());
+    public void setValue(long value) {
+        this.value = value;
+        this.counter.setText(String.valueOf(this.value));
     }
 
-    public void setDefaultValue(long var1) {
-        this.defaultValue = var1;
+    public void setDefaultValue(long defaultValue) {
+        this.defaultValue = defaultValue;
     }
 
-    public void incrementValue(long var1) {
-        this.value += var1;
-        this.counter.setText((new Long(this.value)).toString());
+    public void incrementValue(long inclement) {
+        this.value += inclement;
+        this.counter.setText(String.valueOf(this.value));
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
+    @Override
+    public void mousePressed(MouseEvent event) {
         this.setValue(this.defaultValue);
     }
 
-    public void mouseReleased(MouseEvent var1) {
+    @Override
+    public void mouseReleased(MouseEvent event) {
     }
 }

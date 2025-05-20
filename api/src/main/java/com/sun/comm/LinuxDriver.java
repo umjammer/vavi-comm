@@ -39,24 +39,25 @@ import javax.comm.CommPort;
 
 public class LinuxDriver implements CommDriver {
 
-    private static boolean debug = false;
+    private static final boolean debug = false;
     private boolean driverInitialized = false;
 
+    @Override
     public void initialize() {
         if (!this.driverInitialized) {
             try {
                 System.loadLibrary("LinuxSerialParallel");
-            } catch (SecurityException var2) {
-                System.err.println("Security Exception LinuxSerialParallel: " + var2);
-            } catch (UnsatisfiedLinkError var3) {
-                System.err.println("Error loading LinuxSerialParallel: " + var3);
+            } catch (SecurityException e) {
+                System.err.println("Security Exception LinuxSerialParallel: " + e);
+            } catch (UnsatisfiedLinkError e) {
+                System.err.println("Error loading LinuxSerialParallel: " + e);
             }
 
             this.driverInitialized = true;
         }
-
     }
 
+    @Override
     public CommPort getCommPort(String portName, int portType) {
         CommPort port = null;
 
@@ -69,10 +70,10 @@ public class LinuxDriver implements CommDriver {
                     port = new LinuxParallel(portName);
             }
 
-            return (CommPort) port;
-        } catch (IOException var5) {
+            return port;
+        } catch (IOException e) {
             System.err.println("\n");
-            throw new RuntimeException("\n" + var5.getMessage());
+            throw new RuntimeException("\n" + e.getMessage());
         }
     }
 }

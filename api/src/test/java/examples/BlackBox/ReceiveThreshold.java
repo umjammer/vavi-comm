@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Label;
 import java.awt.Panel;
@@ -6,34 +8,39 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import javax.comm.ParallelPort;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+import javax.comm.SerialPort;
 import javax.comm.UnsupportedCommOperationException;
+
+import static java.lang.System.getLogger;
 
 
 public class ReceiveThreshold extends Panel implements MouseListener, ActionListener {
 
+    private static final Logger logger = getLogger(ReceiveThreshold.class.getName());
+
     private int value;
     private int defaultValue;
-    private Label label;
-    private TextField data;
-    private ParallelPort port = null;
+    private final Label label;
+    private final TextField data;
+    private SerialPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveThreshold(int var1, ParallelPort var2) {
-        this.setPort(var2);
-        this.inputBuffer = this.inputBuffer;
+    public ReceiveThreshold(int var1, SerialPort port) {
+        this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Threshold");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField((new Integer(this.defaultValue)).toString(), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), var1);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(ParallelPort var1) {
+    public void setPort(SerialPort var1) {
         this.port = var1;
     }
 
@@ -48,7 +55,7 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
     }
 
     public void showValue() {
-        this.data.setText((new Integer(this.getValue())).toString());
+        this.data.setText(String.valueOf(this.getValue()));
     }
 
     public void setValue(int var1) {
@@ -57,7 +64,7 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
                 try {
                     this.port.enableReceiveThreshold(var1);
                 } catch (UnsupportedCommOperationException var3) {
-                    var3.printStackTrace();
+                    logger.log(Level.ERROR, var3.getMessage(), var3);
                 }
             } else {
                 this.port.disableReceiveThreshold();
@@ -71,32 +78,37 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
         this.defaultValue = var1;
     }
 
-    public void actionPerformed(ActionEvent var1) {
-        String var2 = var1.getActionCommand();
+    @Override
+    public void actionPerformed(ActionEvent event) {
+        String actionCommand = event.getActionCommand();
 
         try {
-            Integer var3 = new Integer(var2);
+            int var3 = Integer.parseInt(actionCommand);
             this.setValue(var3);
         } catch (NumberFormatException var4) {
-            System.out.println("Bad value = " + var1.getActionCommand());
+            System.out.println("Bad value = " + event.getActionCommand());
             this.showValue();
         }
-
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
+    @Override
+    public void mousePressed(MouseEvent event) {
         this.setValue(this.defaultValue);
     }
 
-    public void mouseReleased(MouseEvent var1) {
+    @Override
+    public void mouseReleased(MouseEvent event) {
     }
 }

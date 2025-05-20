@@ -57,5 +57,5 @@ public interface CommDriver {
      * getCommPort() returns an object that extends either SerialPort
      * or ParallelPort.
      */
-    CommPort getCommPort(String var1, int var2);
+    CommPort getCommPort(String portName, int portType);
 }

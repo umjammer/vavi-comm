@@ -1,3 +1,5 @@
+package examples.NullDriver;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -25,10 +27,11 @@ class NullSerialPort extends SerialPort {
     private boolean rts = true;
     private boolean closed = false;
 
-    NullSerialPort(String var1) throws IOException {
-        this.name = var1;
+    NullSerialPort(String name) throws IOException {
+        this.name = name;
     }
 
+    @Override
     public InputStream getInputStream() throws IOException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -37,6 +40,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public OutputStream getOutputStream() throws IOException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -45,14 +49,16 @@ class NullSerialPort extends SerialPort {
         }
     }
 
-    public void enableReceiveThreshold(int var1) throws UnsupportedCommOperationException {
+    @Override
+    public void enableReceiveThreshold(int thresh) throws UnsupportedCommOperationException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         } else {
-            this.rcvThreshold = var1;
+            this.rcvThreshold = thresh;
         }
     }
 
+    @Override
     public void disableReceiveThreshold() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -61,6 +67,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isReceiveThresholdEnabled() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -69,6 +76,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getReceiveThreshold() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -77,6 +85,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void enableReceiveTimeout(int rcvTimeout) throws UnsupportedCommOperationException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -85,6 +94,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void disableReceiveTimeout() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -93,6 +103,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getReceiveTimeout() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -101,6 +112,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isReceiveTimeoutEnabled() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -109,6 +121,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void disableReceiveFraming() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -117,6 +130,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void enableReceiveFraming(int framingByte) throws UnsupportedCommOperationException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -126,6 +140,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getReceiveFramingByte() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -134,6 +149,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isReceiveFramingEnabled() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -142,12 +158,14 @@ class NullSerialPort extends SerialPort {
         }
     }
 
-    public void setInputBufferSize(int var1) {
+    @Override
+    public void setInputBufferSize(int size) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public int getInputBufferSize() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -156,12 +174,14 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void setOutputBufferSize(int size) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public int getOutputBufferSize() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -170,6 +190,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getBaudRate() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -178,6 +199,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getDataBits() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -186,6 +208,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getStopBits() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -194,6 +217,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getParity() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -202,6 +226,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void setFlowControlMode(int flowcontrol) throws UnsupportedCommOperationException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -210,6 +235,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public int getFlowControlMode() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -218,6 +244,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void setSerialPortParams(int baudrate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -229,12 +256,14 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void sendBreak(int millis) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public void setDTR(boolean dtr) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -243,6 +272,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isDTR() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -251,6 +281,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public void setRTS(boolean rts) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -261,6 +292,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isRTS() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -269,6 +301,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isCTS() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -277,6 +310,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isDSR() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -285,6 +319,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isRI() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -293,6 +328,7 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public boolean isCD() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
@@ -301,81 +337,91 @@ class NullSerialPort extends SerialPort {
         }
     }
 
+    @Override
     public synchronized void addEventListener(SerialPortEventListener lsnr) throws TooManyListenersException {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void removeEventListener() {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnDataAvailable(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnOutputEmpty(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnCTS(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnDSR(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnCarrierDetect(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnRingIndicator(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnOverrunError(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnParityError(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnFramingError(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
+    @Override
     public synchronized void notifyOnBreakInterrupt(boolean enable) {
         if (this.closed) {
             throw new IllegalStateException("Port Closed");
         }
     }
 
-    protected void finalize() throws Throwable {
-    }
-
+    @Override
     public void close() {
         this.closed = true;
         super.close();

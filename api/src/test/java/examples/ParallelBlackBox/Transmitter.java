@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Checkbox;
 import java.awt.Color;
@@ -15,17 +17,17 @@ import javax.comm.ParallelPort;
 
 public class Transmitter extends Panel implements TextListener, ItemListener, Runnable {
 
-    private Panel p;
-    private Panel p1;
-    private TextArea text;
-    private Checkbox auto;
-    private ByteStatistics counter;
-    private ParallelPortDisplay owner;
+    private final Panel p;
+    private final Panel p1;
+    private final TextArea text;
+    private final Checkbox auto;
+    private final ByteStatistics counter;
+    private final ParallelPortDisplay owner;
     private Thread thr;
-    private Color onColor;
-    private Color offColor;
+    private final Color onColor;
+    private final Color offColor;
     private boolean first = true;
-    static String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
+    static final String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
 
     public Transmitter(ParallelPortDisplay var1, int var2, int var3) {
         this.owner = var1;
@@ -67,6 +69,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.counter.setBitsPerCharacter(var1);
     }
 
+    @Override
     public void textValueChanged(TextEvent var1) {
         if (this.first && this.text.getCaretPosition() > 0) {
             this.first = false;
@@ -79,6 +82,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
 
     }
 
+    @Override
     public void run() {
         this.sendData();
     }
@@ -90,7 +94,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
 
             try {
                 this.owner.out.write(var1.getBytes());
-                this.counter.incrementValue((long) var2);
+                this.counter.incrementValue(var2);
                 this.owner.ctlSigs.showValues();
                 this.owner.ctlSigs.showErrorValues();
             } catch (IOException var4) {
@@ -116,6 +120,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
 
     }
 
+    @Override
     public void itemStateChanged(ItemEvent var1) {
         if (this.auto.getState() && this.thr == null && this.owner.open) {
             this.auto.setForeground(this.onColor);

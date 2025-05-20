@@ -1,3 +1,5 @@
+package examples.SerialDemo;
+
 import java.awt.Button;
 import java.awt.Dialog;
 import java.awt.FontMetrics;
@@ -10,7 +12,7 @@ import java.awt.event.ActionListener;
 
 public class PortRequestedDialog extends Dialog implements ActionListener {
 
-    private SerialDemo parent;
+    private final SerialDemo parent;
 
     public PortRequestedDialog(SerialDemo var1) {
         super(var1, "Port Requested!", true);
@@ -39,6 +41,7 @@ public class PortRequestedDialog extends Dialog implements ActionListener {
         this.setVisible(true);
     }
 
+    @Override
     public void actionPerformed(ActionEvent var1) {
         String var2 = var1.getActionCommand();
         if (var2.equals("Yes")) {

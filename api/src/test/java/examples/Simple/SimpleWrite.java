@@ -1,3 +1,5 @@
+package examples.Simple;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Enumeration;
@@ -9,9 +11,9 @@ import javax.comm.UnsupportedCommOperationException;
 
 public class SimpleWrite {
 
-    static Enumeration portList;
+    static Enumeration<CommPortIdentifier> portList;
     static CommPortIdentifier portId;
-    static String messageString = "Hello, world!";
+    static final String messageString = "Hello, world!";
     static SerialPort serialPort;
     static OutputStream outputStream;
     static boolean outputBufferEmptyFlag = false;
@@ -36,7 +38,7 @@ public class SimpleWrite {
                         return;
                     }
 
-                    portId = (CommPortIdentifier) portList.nextElement();
+                    portId = portList.nextElement();
                 } while (portId.getPortType() != 1);
             } while (!portId.getName().equals(var2));
 
@@ -52,19 +54,19 @@ public class SimpleWrite {
 
             try {
                 outputStream = serialPort.getOutputStream();
-            } catch (IOException var8) {
+            } catch (IOException ignored) {
             }
 
             try {
                 serialPort.setSerialPortParams(9600, 8, 1, 0);
-            } catch (UnsupportedCommOperationException var7) {
+            } catch (UnsupportedCommOperationException ignored) {
             }
 
             try {
                 serialPort.notifyOnOutputEmpty(true);
-            } catch (Exception var6) {
+            } catch (Exception e) {
                 System.out.println("Error setting event notification");
-                System.out.println(var6.toString());
+                System.out.println(e);
                 System.exit(-1);
             }
 
@@ -72,12 +74,12 @@ public class SimpleWrite {
 
             try {
                 outputStream.write(messageString.getBytes());
-            } catch (IOException var5) {
+            } catch (IOException ignored) {
             }
 
             try {
                 Thread.sleep(2000L);
-            } catch (Exception var4) {
+            } catch (Exception ignored) {
             }
 
             serialPort.close();

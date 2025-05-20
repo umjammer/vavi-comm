@@ -44,7 +44,7 @@ public class PortInUseException extends Exception {
      *
      * @since CommAPI 1.1
      */
-    public String currentOwner;
+    public final String currentOwner;
 
     PortInUseException(String owner) {
         super("Port currently owned by " + owner);

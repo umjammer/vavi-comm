@@ -1,26 +1,32 @@
+package examples.BlackBox;
+
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
 
 class ToggleMouseListener implements MouseListener {
 
-    CtlSigDisplay owner;
+    final FlowCtlDisplay owner;
 
-    public ToggleMouseListener(CtlSigDisplay var1) {
-        this.owner = var1;
+    public ToggleMouseListener(FlowCtlDisplay owner) {
+        this.owner = owner;
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
-        ToggleLabel var2 = (ToggleLabel) var1.getComponent();
+    @Override
+    public void mousePressed(MouseEvent event) {
+        ToggleLabel var2 = (ToggleLabel) event.getComponent();
         if (this.owner.port != null) {
             var2.setState(!var2.getState());
             if (var2 == this.owner.RTSLabel) {
@@ -31,9 +37,9 @@ class ToggleMouseListener implements MouseListener {
                 var2.setState(this.owner.port.isDTR());
             }
         }
-
     }
 
+    @Override
     public void mouseReleased(MouseEvent var1) {
     }
 }

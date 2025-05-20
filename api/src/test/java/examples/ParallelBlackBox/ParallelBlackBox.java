@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -28,93 +30,106 @@ public class ParallelBlackBox extends Frame implements WindowListener {
         this.addWindowListener(this);
     }
 
-    public void windowIconified(WindowEvent var1) {
+    @Override
+    public void windowIconified(WindowEvent event) {
     }
 
-    public void windowDeiconified(WindowEvent var1) {
+    @Override
+    public void windowDeiconified(WindowEvent event) {
     }
 
-    public void windowOpened(WindowEvent var1) {
+    @Override
+    public void windowOpened(WindowEvent event) {
     }
 
-    public void windowClosed(WindowEvent var1) {
+    @Override
+    public void windowClosed(WindowEvent event) {
     }
 
-    public void windowActivated(WindowEvent var1) {
+    @Override
+    public void windowActivated(WindowEvent event) {
     }
 
-    public void windowDeactivated(WindowEvent var1) {
+    @Override
+    public void windowDeactivated(WindowEvent event) {
     }
 
-    public void windowClosing(WindowEvent var1) {
-        this.cleanup();
+    @Override
+    public void windowClosing(WindowEvent event) {
+        ParallelBlackBox.cleanup();
         this.dispose();
         System.exit(0);
     }
 
-    public static void main(String[] var0) {
-        boolean var3 = true;
-        boolean var4 = false;
-        int var5 = 0;
+    public static void main(String[] args) {
+        boolean open = true;
+        boolean monitor = false;
+        int i = 0;
         win = new ParallelBlackBox();
         win.setLayout(new FlowLayout());
         win.setBackground(Color.gray);
 
-        CommPortIdentifier var2;
-        for (portDisp = new ParallelPortDisplay[4]; var0.length > var5; ++var5) {
-            if (var0[var5].equals("-h")) {
-                printUsage();
-            } else if (var0[var5].equals("-f")) {
-                friendly = true;
-                System.out.println("Friendly mode");
-            } else if (var0[var5].equals("-n")) {
-                threaded = false;
-                System.out.println("No threads");
-            } else if (var0[var5].equals("-l")) {
-                var4 = true;
-                System.out.println("Line Monitor mode");
-            } else if (var0[var5].equals("-d")) {
-                ++var5;
-                rcvDelay = new Integer(var0[var5]);
-                System.out.println("Receive delay = " + rcvDelay + " msecs");
-            } else {
-                if (var0[var5].equals("-p")) {
-                    ++var5;
+        CommPortIdentifier id;
+label:
+        for (portDisp = new ParallelPortDisplay[4]; args.length > i; ++i) {
+            switch (args[i]) {
+                case "-h" -> printUsage();
+                case "-f" -> {
+                    friendly = true;
+                    System.out.println("Friendly mode");
+                }
+                case "-n" -> {
+                    threaded = false;
+                    System.out.println("No threads");
+                }
+                case "-l" -> {
+                    monitor = true;
+                    System.out.println("Line Monitor mode");
+                }
+                case "-d" -> {
+                    ++i;
+                    rcvDelay = Integer.parseInt(args[i]);
+                    System.out.println("Receive delay = " + rcvDelay + " msecs");
+                }
+                default -> {
+                    if (args[i].equals("-p")) {
+                        ++i;
 
-                    for (; var0.length > var5; ++var5) {
-                        try {
-                            var2 = CommPortIdentifier.getPortIdentifier(var0[var5]);
-                            System.out.println("Opening port " + var2.getName());
-                            win.addPort(var2);
-                        } catch (NoSuchPortException var7) {
-                            System.out.println("Port " + var0[var5] + " not found!");
+                        for (; args.length > i; ++i) {
+                            try {
+                                id = CommPortIdentifier.getPortIdentifier(args[i]);
+                                System.out.println("Opening port " + id.getName());
+                                ParallelBlackBox.addPort(id);
+                            } catch (NoSuchPortException var7) {
+                                System.out.println("Port " + args[i] + " not found!");
+                            }
                         }
+
+                        open = false;
+                        break label;
                     }
 
-                    var3 = false;
-                    break;
+                    System.out.println("Unknown option " + args[i]);
+                    printUsage();
                 }
-
-                System.out.println("Unknown option " + var0[var5]);
-                printUsage();
             }
         }
 
-        if (var3) {
-            Enumeration var1 = CommPortIdentifier.getPortIdentifiers();
+        if (open) {
+            Enumeration<CommPortIdentifier> var1 = CommPortIdentifier.getPortIdentifiers();
             if (var1 == null) {
                 System.out.println("No comm ports found!");
                 return;
             }
 
             while (var1.hasMoreElements()) {
-                var2 = (CommPortIdentifier) var1.nextElement();
-                win.addPort(var2);
+                id = var1.nextElement();
+                ParallelBlackBox.addPort(id);
             }
         }
 
         if (portNum > 0) {
-            if (var4) {
+            if (monitor) {
                 if (portNum >= 2) {
                     portDisp[0].setLineMonitor(portDisp[1], true);
                 } else {
@@ -126,33 +141,31 @@ public class ParallelBlackBox extends Frame implements WindowListener {
             System.out.println("No parallel ports found!");
             System.exit(0);
         }
-
     }
 
-    private void addPort(CommPortIdentifier var1) {
-        if (var1.getPortType() == 2) {
-            if (var1.isCurrentlyOwned()) {
-                System.out.println("Detected " + var1.getName() + " in use by " + var1.getCurrentOwner());
+    private static void addPort(CommPortIdentifier portId) {
+        if (portId.getPortType() == 2) {
+            if (portId.isCurrentlyOwned()) {
+                System.out.println("Detected " + portId.getName() + " in use by " + portId.getCurrentOwner());
             }
 
             try {
-                portDisp[portNum] = new ParallelPortDisplay(var1, threaded, friendly, rcvDelay, win);
+                portDisp[portNum] = new ParallelPortDisplay(portId, threaded, friendly, rcvDelay, win);
                 ++portNum;
             } catch (PortInUseException var3) {
-                System.out.println(var1.getName() + " in use by " + var3.currentOwner);
+                System.out.println(portId.getName() + " in use by " + var3.currentOwner);
             }
         }
-
     }
 
-    public void addPanel(ParallelPortDisplay var1) {
-        win.add(var1);
+    public void addPanel(ParallelPortDisplay display) {
+        win.add(display);
         win.validate();
-        Dimension var2 = var1.getSize();
-        Insets var3 = win.getInsets();
-        var2.height = (panelNum + 1) * (var2.height + var3.top + var3.bottom) + 10;
-        var2.width = var2.width + var3.left + var3.right + 20;
-        win.setSize(var2);
+        Dimension size = display.getSize();
+        Insets insets = win.getInsets();
+        size.height = (panelNum + 1) * (size.height + insets.top + insets.bottom) + 10;
+        size.width = size.width + insets.left + insets.right + 20;
+        win.setSize(size);
         win.setVisible(true);
         ++panelNum;
     }
@@ -169,16 +182,15 @@ public class ParallelBlackBox extends Frame implements WindowListener {
         System.exit(0);
     }
 
-    private void cleanup() {
+    private static void cleanup() {
         while (portNum > 0) {
             --portNum;
             --panelNum;
-            ParallelPort var1 = portDisp[portNum].getPort();
-            if (var1 != null) {
-                System.out.println("Closing port " + portNum + " (" + var1.getName() + ")");
+            ParallelPort port = portDisp[portNum].getPort();
+            if (port != null) {
+                System.out.println("Closing port " + portNum + " (" + port.getName() + ")");
                 portDisp[portNum].closePBBPort();
             }
         }
-
     }
 }

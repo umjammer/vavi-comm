@@ -41,7 +41,7 @@ import java.util.StringTokenizer;
 
 public class CommProperties {
 
-    private static Properties commProps = new Properties();
+    private static final Properties commProps = new Properties();
     private static String propFilename = null;
 
     public static String getProperty(String propName) {
@@ -91,15 +91,15 @@ public class CommProperties {
 
     static {
         try {
-            if ((propFilename = findPropFile("javax.comm.properties")) != null) {
-                commProps.load(new BufferedInputStream(new FileInputStream(new File(propFilename))));
+            propFilename = findPropFile("javax.comm.properties");
+            if (propFilename != null) {
+                commProps.load(new BufferedInputStream(new FileInputStream(propFilename)));
             } else {
                 System.err.println("javax.comm:  Can't find javax.comm.properties!");
             }
-        } catch (Exception var1) {
+        } catch (Exception e) {
             System.err.println("javax.comm:  Error loading javax.comm.properties!");
-            System.err.println(var1.getMessage());
+            System.err.println(e.getMessage());
         }
-
     }
 }

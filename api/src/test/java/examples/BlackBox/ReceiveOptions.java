@@ -1,15 +1,17 @@
+package examples.BlackBox;
+
 import java.awt.FlowLayout;
 import java.awt.Panel;
-import javax.comm.ParallelPort;
+import javax.comm.SerialPort;
 
 
 public class ReceiveOptions extends Panel {
 
-    private ReceiveTimeout timeout;
-    private ReceiveThreshold threshold;
-    private ReceiveFraming framing;
+    private final ReceiveTimeout timeout;
+    private final ReceiveThreshold threshold;
+    private final ReceiveFraming framing;
 
-    public ReceiveOptions(ParallelPort var1) {
+    public ReceiveOptions(SerialPort var1) {
         this.setLayout(new FlowLayout());
         this.timeout = new ReceiveTimeout(6, var1);
         this.add(this.timeout);
@@ -19,7 +21,7 @@ public class ReceiveOptions extends Panel {
         this.add(this.framing);
     }
 
-    public void setPort(ParallelPort var1) {
+    public void setPort(SerialPort var1) {
         this.timeout.setPort(var1);
         this.threshold.setPort(var1);
         this.framing.setPort(var1);

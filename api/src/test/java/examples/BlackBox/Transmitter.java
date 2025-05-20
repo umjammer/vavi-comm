@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Checkbox;
 import java.awt.Color;
@@ -10,25 +12,25 @@ import java.awt.event.ItemListener;
 import java.awt.event.TextEvent;
 import java.awt.event.TextListener;
 import java.io.IOException;
-import javax.comm.ParallelPort;
+import javax.comm.SerialPort;
 
 
 public class Transmitter extends Panel implements TextListener, ItemListener, Runnable {
 
-    private Panel p;
-    private Panel p1;
-    private TextArea text;
-    private Checkbox auto;
-    private ByteStatistics counter;
-    private ParallelPortDisplay owner;
+    private final Panel p;
+    private final Panel p1;
+    private final TextArea text;
+    private final Checkbox auto;
+    private final ByteStatistics counter;
+    private final SerialPortDisplay owner;
     private Thread thr;
-    private Color onColor;
-    private Color offColor;
+    private final Color onColor;
+    private final Color offColor;
     private boolean first = true;
-    static String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
+    static final String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
 
-    public Transmitter(ParallelPortDisplay var1, int var2, int var3) {
-        this.owner = var1;
+    public Transmitter(SerialPortDisplay owner, int var2, int var3) {
+        this.owner = owner;
         this.setLayout(new BorderLayout());
         this.p = new Panel();
         this.p.setLayout(new FlowLayout());
@@ -44,14 +46,14 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.text.append("Type here");
         this.text.addTextListener(this);
         this.add("Center", this.text);
-        this.counter = new ByteStatistics("Bytes Sent", 10, var1.port, false);
+        this.counter = new ByteStatistics("Bytes Sent", 10, owner.getPort(), false);
         this.add("South", this.counter);
         this.thr = null;
         this.onColor = Color.green;
         this.offColor = Color.black;
     }
 
-    public void setPort(ParallelPort var1) {
+    public void setPort(SerialPort var1) {
         this.counter.setPort(var1);
     }
 
@@ -63,11 +65,12 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.counter.clearValues();
     }
 
-    public void setBitsPerCharacter(int var1) {
-        this.counter.setBitsPerCharacter(var1);
+    public void setBitsPerCharacter(int bitsPerCharacter) {
+        this.counter.setBitsPerCharacter(bitsPerCharacter);
     }
 
-    public void textValueChanged(TextEvent var1) {
+    @Override
+    public void textValueChanged(TextEvent event) {
         if (this.first && this.text.getCaretPosition() > 0) {
             this.first = false;
             this.text.replaceRange("", 0, this.text.getCaretPosition() - 1);
@@ -79,6 +82,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
 
     }
 
+    @Override
     public void run() {
         this.sendData();
     }
@@ -90,12 +94,12 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
 
             try {
                 this.owner.out.write(var1.getBytes());
-                this.counter.incrementValue((long) var2);
+                this.counter.incrementValue(var2);
                 this.owner.ctlSigs.showValues();
                 this.owner.ctlSigs.showErrorValues();
             } catch (IOException var4) {
                 if (this.owner.open) {
-                    System.out.println(this.owner.port.getName() + ": Cannot write to output stream");
+                    System.out.println(this.owner.getPort().getName() + ": Cannot write to output stream");
                     this.auto.setState(false);
                 }
             }
@@ -116,23 +120,22 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
 
     }
 
-    public void itemStateChanged(ItemEvent var1) {
+    @Override
+    public void itemStateChanged(ItemEvent event) {
         if (this.auto.getState() && this.thr == null && this.owner.open) {
             this.auto.setForeground(this.onColor);
             this.startTransmit();
         } else {
             this.stopTransmit();
         }
-
     }
 
     private void startTransmit() {
         if (this.owner.open && this.thr == null) {
             this.counter.resetRate();
-            this.thr = new Thread(this, "Xmt " + this.owner.port.getName());
+            this.thr = new Thread(this, "Xmt " + this.owner.getPort().getName());
             this.thr.start();
         }
-
     }
 
     public void stopTransmit() {

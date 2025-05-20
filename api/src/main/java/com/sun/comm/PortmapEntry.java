@@ -76,7 +76,7 @@ class PortmapEntry {
                 this.equatedName = st.nextToken();
             }
         } else {
-            StringBuffer sb = new StringBuffer(line);
+            StringBuilder sb = new StringBuilder(line);
             op = "=";
 
             while ((i = sb.toString().indexOf(" ")) > 0 || (i = sb.toString().indexOf("\t")) > 0) {
@@ -90,12 +90,12 @@ class PortmapEntry {
             }
         }
 
-        Enumeration e;
+        Enumeration<PortmapEntry> e;
         if (!this.logicalName.equals("[hide]")) {
             e = PortmapDatabase.elements();
 
             while (e.hasMoreElements()) {
-                PortmapEntry pme = (PortmapEntry) e.nextElement();
+                PortmapEntry pme = e.nextElement();
                 if (pme.getLogicalName().equals(this.logicalName)) {
                     throw new IOException("Duplicate definition enountered");
                 }
@@ -122,7 +122,7 @@ class PortmapEntry {
                             return;
                         }
 
-                        pme = (PortmapEntry) e.nextElement();
+                        pme = e.nextElement();
                     } while (!pme.getDTUterminalId().equals(this.terminalId));
 
                     throw new IOException("Duplicate DTU alias enountered");
@@ -138,7 +138,7 @@ class PortmapEntry {
                     this.sessionLocalALN = true;
                     this.alnAlias = alias;
                     this.alnPortType = 1;
-                    this.alnPath = this.getDonglePortPath(this.alnAlias, this.alnPortType, (String) null);
+                    this.alnPath = this.getDonglePortPath(this.alnAlias, this.alnPortType, null);
                     return;
                 }
 
@@ -150,7 +150,7 @@ class PortmapEntry {
                     this.sessionLocalALN = true;
                     this.alnAlias = alias;
                     this.alnPortType = 2;
-                    this.alnPath = this.getDonglePortPath(this.alnAlias, this.alnPortType, (String) null);
+                    this.alnPath = this.getDonglePortPath(this.alnAlias, this.alnPortType, null);
                     return;
                 }
 
@@ -296,7 +296,7 @@ class PortmapEntry {
             return false;
         } else {
             for (int i = 0; i < len; ++i) {
-                if ("0123456789abcdef".indexOf(tmp.substring(i, i + 1)) == -1) {
+                if (!"0123456789abcdef".contains(tmp.substring(i, i + 1))) {
                     return false;
                 }
             }

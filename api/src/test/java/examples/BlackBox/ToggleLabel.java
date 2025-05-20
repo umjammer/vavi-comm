@@ -1,11 +1,13 @@
+package examples.BlackBox;
+
 import java.awt.Color;
 import java.awt.Label;
 
 
 public class ToggleLabel extends Label {
 
-    private Color onColor;
-    private Color offColor;
+    private final Color onColor;
+    private final Color offColor;
     private boolean state;
 
     public ToggleLabel(String var1) {

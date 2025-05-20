@@ -1,3 +1,5 @@
+package examples.NullDriver;
+
 import java.io.IOException;
 import javax.comm.CommDriver;
 import javax.comm.CommPort;
@@ -6,23 +8,25 @@ import javax.comm.CommPortIdentifier;
 
 public class NullDriver implements CommDriver {
 
+    @Override
     public void initialize() {
         CommPortIdentifier.addPortName("SerialPort1", 1, this);
         CommPortIdentifier.addPortName("SerialPort2", 1, this);
     }
 
-    public CommPort getCommPort(String var1, int var2) {
-        NullSerialPort var3 = null;
+    @Override
+    public CommPort getCommPort(String portName, int portType) {
+        NullSerialPort nullSerialPort = null;
 
         try {
-            switch (var2) {
+            switch (portType) {
                 case 1:
-                    var3 = new NullSerialPort(var1);
+                    nullSerialPort = new NullSerialPort(portName);
                 case 2:
             }
-        } catch (IOException var5) {
+        } catch (IOException ignored) {
         }
 
-        return var3;
+        return nullSerialPort;
     }
 }

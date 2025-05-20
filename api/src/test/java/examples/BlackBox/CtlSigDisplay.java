@@ -1,26 +1,31 @@
+package examples.BlackBox;
+
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Label;
 import java.awt.Panel;
-import javax.comm.ParallelPort;
+import javax.comm.SerialPort;
 
 
 public class CtlSigDisplay extends Panel {
 
-    ParallelPort port = null;
-    Label SELLabel;
-    Label BSYLabel;
-    Label TOLabel;
-    Label PELabel;
-    Label POLabel;
-    Label BELabel;
+    SerialPort port = null;
+    final Label SELLabel;
+    final Label BSYLabel;
+    final Label TOLabel;
+    final ToggleLabel PELabel;
+    final Label POLabel;
+    final Label BELabel;
+    final ToggleLabel OELabel;
+    final ToggleLabel FELabel;
+    final ToggleLabel BILabel;
     boolean DA;
     boolean BE;
-    private Color onColor;
-    private Color offColor;
+    private final Color onColor;
+    private final Color offColor;
 
-    public CtlSigDisplay(ParallelPort var1) {
-        this.setPort(var1);
+    public CtlSigDisplay(SerialPort port) {
+        this.setPort(port);
         this.setLayout(new FlowLayout());
         this.SELLabel = new Label("SEL");
         this.add(this.SELLabel);
@@ -28,10 +33,13 @@ public class CtlSigDisplay extends Panel {
         this.add(this.BSYLabel);
         this.TOLabel = new Label("TO");
         this.add(this.TOLabel);
-        this.PELabel = new Label("PE");
+        this.PELabel = new ToggleLabel("PE");
         this.add(this.PELabel);
         this.POLabel = new Label("PO");
         this.add(this.POLabel);
+        this.OELabel = new ToggleLabel("OE");
+        this.FELabel = new ToggleLabel("FE");
+        this.BILabel = new ToggleLabel("BI");
         this.DA = false;
         this.BELabel = new Label("BE");
         this.add(this.BELabel);
@@ -40,26 +48,24 @@ public class CtlSigDisplay extends Panel {
         this.offColor = Color.black;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.port = var1;
+    public void setPort(SerialPort port) {
+        this.port = port;
     }
 
     public void showValues() {
         if (this.port != null) {
-            this.SELLabel.setForeground(this.port.isPrinterSelected() ? this.onColor : this.offColor);
-            this.BSYLabel.setForeground(this.port.isPrinterBusy() ? this.onColor : this.offColor);
+            this.SELLabel.setForeground(this.port.isDSR() ? this.onColor : this.offColor);
+            this.BSYLabel.setForeground(this.port.isRTS() ? this.onColor : this.offColor);
         }
-
     }
 
     public void showErrorValues() {
         if (this.port != null) {
-            this.TOLabel.setForeground(this.port.isPrinterTimedOut() ? this.onColor : this.offColor);
-            this.PELabel.setForeground(this.port.isPrinterError() ? this.onColor : this.offColor);
-            this.POLabel.setForeground(this.port.isPaperOut() ? this.onColor : this.offColor);
+            this.TOLabel.setForeground(this.port.isDTR() ? this.onColor : this.offColor);
+            this.PELabel.setForeground(this.port.isRTS() ? this.onColor : this.offColor);
+            this.POLabel.setForeground(this.port.isCD() ? this.onColor : this.offColor);
             this.BELabel.setForeground(this.BE ? this.onColor : this.offColor);
         }
-
     }
 
     public void clearValues() {

@@ -41,7 +41,7 @@ public class PathBundle {
 
     private File file;
     private int type;
-    private Vector rootPathVector = new Vector();
+    private final Vector<PathBundle> rootPathVector = new Vector<>();
     private boolean rootPort = false;
 
     public PathBundle() {
@@ -64,9 +64,9 @@ public class PathBundle {
             if (baseFile.isDirectory()) {
                 File[] files = baseFile.listFiles();
 
-                for (int i = 0; i < files.length; ++i) {
-                    if (Unix.isDevLink(files[i].getPath())) {
-                        new PathBundle(files[i], type, this);
+                for (File value : files) {
+                    if (Unix.isDevLink(value.getPath())) {
+                        new PathBundle(value, type, this);
                     }
                 }
             } else if (Unix.isDevLink(baseFile.getPath())) {
@@ -81,7 +81,7 @@ public class PathBundle {
             int portNbr = 0;
             pathList = new PathBundle[this.rootPathVector.size()];
 
-            for (Enumeration e = this.rootPathVector.elements(); e.hasMoreElements(); pathList[portNbr++] = (PathBundle) e.nextElement()) {
+            for (Enumeration<PathBundle> e = this.rootPathVector.elements(); e.hasMoreElements(); pathList[portNbr++] = e.nextElement()) {
             }
         } else {
             pathList = new PathBundle[] {this};

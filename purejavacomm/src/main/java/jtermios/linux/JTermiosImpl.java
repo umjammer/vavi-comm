@@ -2,42 +2,51 @@
  * Copyright (c) 2011, Kustaa Nyholm / SpareTimeLabs
  * All rights reserved.
  *
- * Redistribution and use in source and binary forms, with or without modification, 
+ * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
  *
- * Redistributions of source code must retain the above copyright notice, this list 
+ * Redistributions of source code must retain the above copyright notice, this list
  * of conditions and the following disclaimer.
- * 
- * Redistributions in binary form must reproduce the above copyright notice, this 
+ *
+ * Redistributions in binary form must reproduce the above copyright notice, this
  * list of conditions and the following disclaimer in the documentation and/or other
  * materials provided with the distribution.
- *  
- * Neither the name of the Kustaa Nyholm or SpareTimeLabs nor the names of its 
- * contributors may be used to endorse or promote products derived from this software 
+ *
+ * Neither the name of the Kustaa Nyholm or SpareTimeLabs nor the names of its
+ * contributors may be used to endorse or promote products derived from this software
  * without specific prior written permission.
- * 
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" 
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED 
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. 
- * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, 
- * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT 
- * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, 
- * OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, 
- * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) 
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,
+ * OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY
  * OF SUCH DAMAGE.
  */
+
 package jtermios.linux;
 
-import com.sun.jna.*;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.InputStreamReader;
 import java.io.IOException;
-
-import java.util.*;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.regex.Pattern;
+import com.sun.jna.Native;
+import com.sun.jna.NativeLibrary;
+import com.sun.jna.NativeLong;
+import com.sun.jna.Platform;
+import com.sun.jna.Pointer;
+import com.sun.jna.Structure;
 
 import jtermios.JTermios;
 import jtermios.Pollfd;
@@ -47,15 +56,16 @@ import jtermios.TimeVal;
 import static jtermios.JTermios.*;
 import static jtermios.JTermios.JTermiosLogging.log;
 
+
 public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
 
-    private static String DEVICE_DIR_PATH = "/dev/";
-    static C_lib_DirectMapping m_ClibDM;
-    static C_lib m_Clib;
-    static NonDirectCLib m_ClibND;
+    private static final String DEVICE_DIR_PATH = "/dev/";
+    static final C_lib_DirectMapping m_ClibDM;
+    static final C_lib m_Clib;
+    static final NonDirectCLib m_ClibND;
 
     static {
-        m_ClibND = (NonDirectCLib) Native.loadLibrary(Platform.C_LIBRARY_NAME, NonDirectCLib.class);
+        m_ClibND = Native.loadLibrary(Platform.C_LIBRARY_NAME, NonDirectCLib.class);
         Native.register(C_lib_DirectMapping.class, NativeLibrary.getInstance(Platform.C_LIBRARY_NAME));
         m_ClibDM = new C_lib_DirectMapping();
         m_Clib = m_ClibDM;
@@ -69,135 +79,154 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
 
     private final static int[] m_BaudRates
             = { //
-                50, 0000001, //
-                75, 0000002, //
-                110, 0000003, //
-                134, 0000004, //
-                150, 0000005, //
-                200, 0000006, //
-                300, 0000007, //
-                600, 0000010, //
-                1200, 0000011, //
-                1800, 0000012, //
-                2400, 0000013, //
-                4800, 0000014, //
-                9600, 0000015, //
-                19200, 0000016, //
-                38400, 0000017, //
-                57600, 0010001, //
-                115200, 0010002, //
-                230400, 0010003, //
-                460800, 0010004, //
-                500000, 0010005, //
-                576000, 0010006, //
-                921600, 0010007, //
-                1000000, 0010010, //
-                1152000, 0010011, //
-                1500000, 0010012, //
-                2000000, 0010013, //
-                2500000, 0010014, //
-                3000000, 0010015, //
-                3500000, 0010016, //
-                4000000, 0010017 //
-            };
+            50, 0000001, //
+            75, 0000002, //
+            110, 0000003, //
+            134, 0000004, //
+            150, 0000005, //
+            200, 0000006, //
+            300, 0000007, //
+            600, 0000010, //
+            1200, 0000011, //
+            1800, 0000012, //
+            2400, 0000013, //
+            4800, 0000014, //
+            9600, 0000015, //
+            19200, 0000016, //
+            38400, 0000017, //
+            57600, 0010001, //
+            115200, 0010002, //
+            230400, 0010003, //
+            460800, 0010004, //
+            500000, 0010005, //
+            576000, 0010006, //
+            921600, 0010007, //
+            1000000, 0010010, //
+            1152000, 0010011, //
+            1500000, 0010012, //
+            2000000, 0010013, //
+            2500000, 0010014, //
+            3000000, 0010015, //
+            3500000, 0010016, //
+            4000000, 0010017 //
+    };
 
     public static class C_lib_DirectMapping implements C_lib {
 
+        @Override
         native public int pipe(int[] fds);
 
+        @Override
         native public int tcdrain(int fd);
 
+        @Override
         native public void cfmakeraw(termios termios);
 
+        @Override
         native public int fcntl(int fd, int cmd, int arg);
 
+        @Override
         native public int ioctl(int fd, int cmd, int[] arg);
 
+        @Override
         native public int ioctl(int fd, int cmd, serial_struct arg);
 
+        @Override
         native public int open(String path, int flags);
 
+        @Override
         native public int close(int fd);
 
+        @Override
         native public int tcgetattr(int fd, termios termios);
 
+        @Override
         native public int tcsetattr(int fd, int cmd, termios termios);
 
+        @Override
         native public int cfsetispeed(termios termios, int i);
 
+        @Override
         native public int cfsetospeed(termios termios, int i);
 
+        @Override
         native public int cfgetispeed(termios termios);
 
+        @Override
         native public int cfgetospeed(termios termios);
 
+        @Override
         native public NativeSize write(int fd, byte[] buffer, NativeSize count);
 
+        @Override
         native public NativeSize read(int fd, byte[] buffer, NativeSize count);
 
+        @Override
         native public int tcflush(int fd, int qs);
 
+        @Override
         native public void perror(String msg);
 
+        @Override
         native public int tcsendbreak(int fd, int duration);
     }
 
     public interface C_lib extends com.sun.jna.Library {
 
-        public int pipe(int[] fds);
+        int pipe(int[] fds);
 
-        public int tcdrain(int fd);
+        int tcdrain(int fd);
 
-        public void cfmakeraw(termios termios);
+        void cfmakeraw(termios termios);
 
-        public int fcntl(int fd, int cmd, int arg);
+        int fcntl(int fd, int cmd, int arg);
 
-        public int ioctl(int fd, int cmd, int[] arg);
+        int ioctl(int fd, int cmd, int[] arg);
 
-        public int ioctl(int fd, int cmd, serial_struct arg);
+        int ioctl(int fd, int cmd, serial_struct arg);
 
-        public int open(String path, int flags);
+        int open(String path, int flags);
 
-        public int close(int fd);
+        int close(int fd);
 
-        public int tcgetattr(int fd, termios termios);
+        int tcgetattr(int fd, termios termios);
 
-        public int tcsetattr(int fd, int cmd, termios termios);
+        int tcsetattr(int fd, int cmd, termios termios);
 
-        public int cfsetispeed(termios termios, int i);
+        int cfsetispeed(termios termios, int i);
 
-        public int cfsetospeed(termios termios, int i);
+        int cfsetospeed(termios termios, int i);
 
-        public int cfgetispeed(termios termios);
+        int cfgetispeed(termios termios);
 
-        public int cfgetospeed(termios termios);
+        int cfgetospeed(termios termios);
 
-        public NativeSize write(int fd, byte[] buffer, NativeSize count);
+        NativeSize write(int fd, byte[] buffer, NativeSize count);
 
-        public NativeSize read(int fd, byte[] buffer, NativeSize count);
+        NativeSize read(int fd, byte[] buffer, NativeSize count);
 
-        public int tcflush(int fd, int qs);
+        int tcflush(int fd, int qs);
 
-        public void perror(String msg);
+        void perror(String msg);
 
-        public int tcsendbreak(int fd, int duration);
+        int tcsendbreak(int fd, int duration);
 
     }
 
     public interface NonDirectCLib extends com.sun.jna.Library {
 
-        public int select(int n, fd_set read, fd_set write, fd_set error, timeval timeout);
+        int select(int n, fd_set read, fd_set write, fd_set error, timeval timeout);
 
-        public int poll(pollfd.ByReference pfds, int nfds, int timeout);
+        int poll(pollfd.ByReference pfds, int nfds, int timeout);
     }
 
     static public class timeval extends Structure {
 
-        public NativeLong tv_sec;
-        public NativeLong tv_usec;
+        public final NativeLong tv_sec;
+        public final NativeLong tv_usec;
 
         @Override
-        protected List getFieldOrder() {
+        protected List<String> getFieldOrder() {
             return Arrays.asList(//
                     "tv_sec",//
                     "tv_usec"//
@@ -213,13 +242,15 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     static public class pollfd extends Structure {
 
         public static class ByReference extends pollfd implements Structure.ByReference {
+
         }
+
         public int fd;
         public short events;
         public short revents;
 
         @Override
-        protected List getFieldOrder() {
+        protected List<String> getFieldOrder() {
             return Arrays.asList(//
                     "fd",//
                     "events",//
@@ -241,7 +272,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
 
         private final static int NFBBITS = NativeLong.SIZE * 8;
         private final static int fd_count = 1024;
-        public NativeLong[] fd_array = new NativeLong[(fd_count + NFBBITS - 1) / NFBBITS];
+        public final NativeLong[] fd_array = new NativeLong[(fd_count + NFBBITS - 1) / NFBBITS];
 
         public fd_set() {
             for (int i = 0; i < fd_array.length; ++i) {
@@ -250,26 +281,30 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         }
 
         @Override
-        protected List getFieldOrder() {
-            return Arrays.asList(//
+        protected List<String> getFieldOrder() {
+            return List.of(//
                     "fd_array"//
             );
         }
 
+        @Override
         public void FD_SET(int fd) {
             fd_array[fd / NFBBITS].setValue(fd_array[fd / NFBBITS].longValue() | (1L << (fd % NFBBITS)));
         }
 
+        @Override
         public boolean FD_ISSET(int fd) {
             return (fd_array[fd / NFBBITS].longValue() & (1L << (fd % NFBBITS))) != 0;
         }
 
+        @Override
         public void FD_ZERO() {
             for (NativeLong fd : fd_array) {
                 fd.setValue(0L);
             }
         }
 
+        @Override
         public void FD_CLR(int fd) {
             fd_array[fd / NFBBITS].setValue(fd_array[fd / NFBBITS].longValue() & ~(1L << (fd % NFBBITS)));
         }
@@ -299,7 +334,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         public NativeLong iomap_base;
 
         @Override
-        protected List getFieldOrder() {
+        protected List<String> getFieldOrder() {
             return Arrays.asList(//
                     "type",//
                     "line",//
@@ -322,7 +357,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
                     "iomap_base"//
             );
         }
-    };
+    }
 
     static public class termios extends Structure {
 
@@ -331,12 +366,12 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         public int c_cflag;
         public int c_lflag;
         public byte c_line;
-        public byte[] c_cc = new byte[32];
+        public final byte[] c_cc = new byte[32];
         public int c_ispeed;
         public int c_ospeed;
 
         @Override
-        protected List getFieldOrder() {
+        protected List<String> getFieldOrder() {
             return Arrays.asList(//
                     "c_iflag",//
                     "c_oflag",//
@@ -483,32 +518,39 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         POLLNVAL = 0x0020;
     }
 
+    @Override
     public int errno() {
         return Native.getLastError();
     }
 
+    @Override
     public void cfmakeraw(Termios termios) {
         termios t = new termios(termios);
         m_Clib.cfmakeraw(t);
         t.update(termios);
     }
 
+    @Override
     public int fcntl(int fd, int cmd, int arg) {
         return m_Clib.fcntl(fd, cmd, arg);
     }
 
+    @Override
     public int tcdrain(int fd) {
         return m_Clib.tcdrain(fd);
     }
 
+    @Override
     public int cfgetispeed(Termios termios) {
         return m_Clib.cfgetispeed(new termios(termios));
     }
 
+    @Override
     public int cfgetospeed(Termios termios) {
         return m_Clib.cfgetospeed(new termios(termios));
     }
 
+    @Override
     public int cfsetispeed(Termios termios, int speed) {
         termios t = new termios(termios);
         int ret = m_Clib.cfsetispeed(t, speed);
@@ -516,6 +558,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return ret;
     }
 
+    @Override
     public int cfsetospeed(Termios termios, int speed) {
         termios t = new termios(termios);
         int ret = m_Clib.cfsetospeed(t, speed);
@@ -523,6 +566,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return ret;
     }
 
+    @Override
     public int open(String s, int t) {
         if (s != null && !s.startsWith("/")) {
             s = DEVICE_DIR_PATH + s;
@@ -530,22 +574,27 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return m_Clib.open(s, t);
     }
 
+    @Override
     public int read(int fd, byte[] buffer, int len) {
         return m_Clib.read(fd, buffer, new NativeSize(len)).intValue();
     }
 
+    @Override
     public int write(int fd, byte[] buffer, int len) {
         return m_Clib.write(fd, buffer, new NativeSize(len)).intValue();
     }
 
+    @Override
     public int close(int fd) {
         return m_Clib.close(fd);
     }
 
+    @Override
     public int tcflush(int fd, int b) {
         return m_Clib.tcflush(fd, b);
     }
 
+    @Override
     public int tcgetattr(int fd, Termios termios) {
         termios t = new termios();
         int ret = m_Clib.tcgetattr(fd, t);
@@ -553,20 +602,24 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return ret;
     }
 
+    @Override
     public void perror(String msg) {
         m_Clib.perror(msg);
     }
 
+    @Override
     public int tcsendbreak(int fd, int duration) {
         // If duration is not zero, it sends zero-valued bits for duration*N seconds,
         // where N is at least 0.25, and not more than 0.5.
         return m_Clib.tcsendbreak(fd, duration / 250);
     }
 
+    @Override
     public int tcsetattr(int fd, int cmd, Termios termios) {
         return m_Clib.tcsetattr(fd, cmd, new termios(termios));
     }
 
+    @Override
     public int select(int nfds, FDSet rfds, FDSet wfds, FDSet efds, TimeVal timeout) {
         timeval tout = null;
         if (timeout != null) {
@@ -576,7 +629,8 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return m_ClibND.select(nfds, (fd_set) rfds, (fd_set) wfds, (fd_set) efds, tout);
     }
 
-    public int poll(Pollfd fds[], int nfds, int timeout) {
+    @Override
+    public int poll(Pollfd[] fds, int nfds, int timeout) {
         if (nfds <= 0 || nfds > fds.length) {
             throw new java.lang.IllegalArgumentException("nfds " + nfds + " must be <= fds.length " + fds.length);
         }
@@ -593,20 +647,23 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return ret;
     }
 
+    @Override
     public boolean canPoll() {
         return true;
     }
 
+    @Override
     public FDSet newFDSet() {
         return new fd_set();
     }
 
+    @Override
     public int ioctl(int fd, int cmd, int... data) {
         return m_Clib.ioctl(fd, cmd, data);
-                }
+    }
 
     // This ioctl is Linux specific, so keep it private for now
-    private int ioctl(int fd, int cmd, serial_struct data) {
+    private static int ioctl(int fd, int cmd, serial_struct data) {
         // Do the logging here as this does not go through the JTermios which normally does the logging
         log = log && log(5, "> ioctl(%d,%d,%s)\n", fd, cmd, data);
         int ret = m_Clib.ioctl(fd, cmd, data);
@@ -614,13 +671,14 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return ret;
     }
 
+    @Override
     public String getPortNamePattern() {
         // First we have to determine which serial drivers exist and which
         // prefixes they use
-        final List<String> prefixes = new ArrayList<String>();
+        List<String> prefixes = new ArrayList<>();
 
         try {
-            BufferedReader drivers = new BufferedReader(new InputStreamReader(new FileInputStream("/proc/tty/drivers"), "US-ASCII"));
+            BufferedReader drivers = new BufferedReader(new InputStreamReader(new FileInputStream("/proc/tty/drivers"), StandardCharsets.US_ASCII));
             String line;
             while ((line = drivers.readLine()) != null) {
                 // /proc/tty/drivers contains the prefix in the second column
@@ -672,6 +730,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return pattern.toString();
     }
 
+    @Override
     public List<String> getPortList() {
         File dir = new File(DEVICE_DIR_PATH);
         if (!dir.isDirectory()) {
@@ -679,12 +738,11 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
             return null;
         }
         String[] devs = dir.list();
-        LinkedList<String> list = new LinkedList<String>();
+        LinkedList<String> list = new LinkedList<>();
 
         Pattern p = JTermios.getPortNamePattern(this);
         if (devs != null) {
-            for (int i = 0; i < devs.length; i++) {
-                String s = devs[i];
+            for (String s : devs) {
                 if (p.matcher(s).matches()) {
                     list.add(s);
                 }
@@ -693,10 +751,12 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return list;
     }
 
+    @Override
     public void shutDown() {
 
     }
 
+    @Override
     public int setspeed(int fd, Termios termios, int speed) {
         int c = speed;
         int r;
@@ -772,6 +832,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         return 0;
     }
 
+    @Override
     public int pipe(int[] fds) {
         return m_Clib.pipe(fds);
     }

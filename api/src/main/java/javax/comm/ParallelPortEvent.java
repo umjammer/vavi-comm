@@ -49,11 +49,11 @@ public class ParallelPortEvent extends EventObject {
      *
      * @deprecated
      */
-    public int eventType;
+    public final int eventType;
 
     private boolean oldValue;
 
-    private boolean newValue;
+    private final boolean newValue;
 
     /**
      * An error occurred on the port.
@@ -79,7 +79,7 @@ public class ParallelPortEvent extends EventObject {
     public ParallelPortEvent(ParallelPort srcport, int eventtype, boolean oldvalue, boolean newvalue) {
         super(srcport);
         this.eventType = eventtype;
-        this.oldValue = this.oldValue;
+        this.oldValue = oldValue;
         this.newValue = newvalue;
     }
 

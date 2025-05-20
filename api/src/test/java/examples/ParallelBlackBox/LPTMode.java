@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.Choice;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -7,7 +9,7 @@ import javax.comm.UnsupportedCommOperationException;
 
 class LPTMode extends Choice implements ItemListener {
 
-    private ParallelPortDisplay owner;
+    private final ParallelPortDisplay owner;
 
     public LPTMode(ParallelPortDisplay var1) {
         this.add("Unknown");
@@ -52,27 +54,25 @@ class LPTMode extends Choice implements ItemListener {
 
     }
 
+    @Override
     public void itemStateChanged(ItemEvent var1) {
         String var3 = (String) var1.getItem();
         boolean var4 = false;
         byte var7;
-        if (var3.equals("Any")) {
-            var7 = 0;
-        } else if (var3.equals("ECP")) {
-            var7 = 4;
-        } else if (var3.equals("EPP")) {
-            var7 = 3;
-        } else if (var3.equals("NIBBLE")) {
-            var7 = 5;
-        } else if (var3.equals("PS2")) {
-            var7 = 2;
-        } else {
-            if (!var3.equals("SPP")) {
-                this.showValue();
-                return;
-            }
+        switch (var3) {
+            case "Any" -> var7 = 0;
+            case "ECP" -> var7 = 4;
+            case "EPP" -> var7 = 3;
+            case "NIBBLE" -> var7 = 5;
+            case "PS2" -> var7 = 2;
+            default -> {
+                if (!var3.equals("SPP")) {
+                    this.showValue();
+                    return;
+                }
 
-            var7 = 1;
+                var7 = 1;
+            }
         }
 
         ParallelPort var2 = this.owner.port;

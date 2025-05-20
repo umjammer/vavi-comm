@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -8,6 +10,8 @@ import java.awt.event.MouseListener;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.TooManyListenersException;
 import javax.comm.CommPortIdentifier;
 import javax.comm.CommPortOwnershipListener;
@@ -16,24 +20,28 @@ import javax.comm.SerialPort;
 import javax.comm.SerialPortEvent;
 import javax.comm.SerialPortEventListener;
 
+import static java.lang.System.getLogger;
+
 
 public class SerialPortDisplay extends Panel implements SerialPortEventListener, MouseListener, CommPortOwnershipListener {
 
-    protected CommPortIdentifier portID;
-    protected SerialPort port = null;
+    private static final Logger logger = getLogger(SerialPortDisplay.class.getName());
+
+    protected final CommPortIdentifier portID;
+    public SerialPort port = null;
     protected InputStream in;
     protected OutputStream out;
     protected OutputStream outSave;
     protected boolean lineMonitor;
-    protected boolean silentReceive;
-    protected boolean modemMode;
+    protected final boolean silentReceive;
+    protected final boolean modemMode;
     protected boolean open = false;
     protected int numDataBits = 1;
-    private int rcvDelay;
+    private final int rcvDelay;
     private Thread rcvThread = null;
-    private BlackBox owner;
-    private boolean threadRcv;
-    private boolean friendly;
+    private final BlackBox owner;
+    private final boolean threadRcv;
+    private final boolean friendly;
     private boolean waiting = false;
     Panel display;
     Panel statePanel;
@@ -104,7 +112,7 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
             try {
                 this.port.addEventListener(this);
             } catch (TooManyListenersException var2) {
-                var2.printStackTrace();
+                logger.log(Level.ERROR, var2.getMessage(), var2);
             }
 
             this.port.notifyOnCTS(true);
@@ -228,9 +236,9 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
             this.add("South", this.statePanel);
             this.textPanel = new Panel();
             this.textPanel.setLayout(new BorderLayout());
-            this.receiver = new Receiver(this, 6, 40, this.rcvDelay, this.silentReceive);
+            this.receiver = new Receiver(this, 6, 40, this.rcvDelay /* , this.silentReceive */);
             this.textPanel.add("East", this.receiver);
-            this.transmitter = new Transmitter(this, 6, 40, this.modemMode);
+            this.transmitter = new Transmitter(this, 6, 40 /* , this.modemMode */);
             this.textPanel.add("West", this.transmitter);
             this.add("Center", this.textPanel);
             this.owner.addPanel(this);
@@ -252,11 +260,12 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
         this.ctlSigs.showErrorValues();
     }
 
-    public void serialEvent(SerialPortEvent var1) {
+    @Override
+    public void serialEvent(SerialPortEvent event) {
         if (this.port == null) {
             System.out.println(this.port.getName() + "got serial event on a closed port");
         } else {
-            switch (var1.getEventType()) {
+            switch (event.getEventType()) {
                 case 1:
                     this.ctlSigs.DA = true;
                     this.ctlSigs.showErrorValues();
@@ -283,46 +292,52 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
                     this.ctlSigs.showValues();
                     break;
                 case 7:
-                    this.ctlSigs.OELabel.setState(var1.getNewValue());
+                    this.ctlSigs.OELabel.setState(event.getNewValue());
                     break;
                 case 8:
-                    this.ctlSigs.PELabel.setState(var1.getNewValue());
+                    this.ctlSigs.PELabel.setState(event.getNewValue());
                     break;
                 case 9:
-                    this.ctlSigs.FELabel.setState(var1.getNewValue());
+                    this.ctlSigs.FELabel.setState(event.getNewValue());
                     break;
                 case 10:
-                    this.ctlSigs.BILabel.setState(var1.getNewValue());
+                    this.ctlSigs.BILabel.setState(event.getNewValue());
             }
 
         }
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
+    @Override
+    public void mousePressed(MouseEvent event) {
         if (this.open) {
             this.closeBBPort();
         } else {
             try {
                 this.openBBPort();
-            } catch (PortInUseException var3) {
-                System.out.println(this.portID.getName() + " is in use by " + var3.currentOwner);
+            } catch (PortInUseException e) {
+                System.out.println(this.portID.getName() + " is in use by " + e.currentOwner);
             }
         }
 
     }
 
-    public void mouseReleased(MouseEvent var1) {
+    @Override
+    public void mouseReleased(MouseEvent event) {
     }
 
+    @Override
     public void ownershipChange(int var1) {
         switch (var1) {
             case 1:
@@ -344,6 +359,5 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
                     this.closeBBPort();
                 }
         }
-
     }
 }

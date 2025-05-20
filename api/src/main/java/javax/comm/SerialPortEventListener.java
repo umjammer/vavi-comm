@@ -48,5 +48,5 @@ public interface SerialPortEventListener extends EventListener {
     /**
      * Propagates a SerialPortEvent event.
      */
-    void serialEvent(SerialPortEvent var1);
+    void serialEvent(SerialPortEvent event);
 }

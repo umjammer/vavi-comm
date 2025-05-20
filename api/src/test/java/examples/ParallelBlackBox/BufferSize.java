@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Label;
 import java.awt.Panel;
@@ -13,10 +15,10 @@ public class BufferSize extends Panel implements MouseListener, ActionListener {
 
     private int value;
     private int defaultValue;
-    private Label label;
-    private TextField data;
+    private final Label label;
+    private final TextField data;
     private ParallelPort port = null;
-    private boolean inputBuffer;
+    private final boolean inputBuffer;
 
     public BufferSize(int var1, ParallelPort var2, boolean var3) {
         this.setPort(var2);
@@ -25,15 +27,15 @@ public class BufferSize extends Panel implements MouseListener, ActionListener {
         this.label = new Label("Buffer Size");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField((new Integer(this.defaultValue)).toString(), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), var1);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.port = var1;
+    public void setPort(ParallelPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -51,51 +53,57 @@ public class BufferSize extends Panel implements MouseListener, ActionListener {
     }
 
     public void showValue() {
-        this.data.setText((new Integer(this.getValue())).toString());
+        this.data.setText(String.valueOf(this.getValue()));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int size) {
         if (this.port != null) {
             if (this.inputBuffer) {
-                this.port.setInputBufferSize(var1);
+                this.port.setInputBufferSize(size);
             } else {
-                this.port.setOutputBufferSize(var1);
+                this.port.setOutputBufferSize(size);
             }
         }
 
         this.showValue();
     }
 
-    public void setDefaultValue(int var1) {
-        this.defaultValue = var1;
+    public void setDefaultValue(int defaultValue) {
+        this.defaultValue = defaultValue;
     }
 
-    public void actionPerformed(ActionEvent var1) {
-        String var2 = var1.getActionCommand();
+    @Override
+    public void actionPerformed(ActionEvent event) {
+        String actionCommand = event.getActionCommand();
 
         try {
-            Integer var3 = new Integer(var2);
-            this.setValue(var3);
+            int size = Integer.parseInt(actionCommand);
+            this.setValue(size);
         } catch (NumberFormatException var4) {
-            System.out.println("Bad value = " + var1.getActionCommand());
+            System.out.println("Bad value = " + event.getActionCommand());
             this.showValue();
         }
 
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
+    @Override
+    public void mousePressed(MouseEvent event) {
         this.setValue(this.defaultValue);
     }
 
-    public void mouseReleased(MouseEvent var1) {
+    @Override
+    public void mouseReleased(MouseEvent event) {
     }
 }

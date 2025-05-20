@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -8,6 +10,8 @@ import java.awt.event.MouseListener;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.TooManyListenersException;
 import javax.comm.CommPortIdentifier;
 import javax.comm.CommPortOwnershipListener;
@@ -16,39 +20,43 @@ import javax.comm.ParallelPortEvent;
 import javax.comm.ParallelPortEventListener;
 import javax.comm.PortInUseException;
 
+import static java.lang.System.getLogger;
+
 
 public class ParallelPortDisplay extends Panel implements ParallelPortEventListener, MouseListener, CommPortOwnershipListener {
 
-    protected CommPortIdentifier portID;
+    private static final Logger logger = getLogger(ParallelPortDisplay.class.getName());
+
+    protected final CommPortIdentifier portID;
     protected ParallelPort port = null;
-    protected InputStream in;
-    protected OutputStream out;
+    public InputStream in;
+    public OutputStream out;
     protected OutputStream outSave;
-    protected boolean lineMonitor;
-    protected boolean open = false;
-    private int rcvDelay;
+    public boolean lineMonitor;
+    public boolean open = false;
+    private final int rcvDelay;
     private Thread rcvThread = null;
-    private ParallelBlackBox owner;
-    private boolean threadRcv;
-    private boolean friendly;
+    private final ParallelBlackBox owner;
+    private final boolean threadRcv;
+    private final boolean friendly;
     private boolean waiting = false;
     Panel display;
     Panel textPanel;
     Label portName = null;
     LPTMode mode;
-    CtlSigDisplay ctlSigs;
+    public CtlSigDisplay ctlSigs;
     Receiver receiver;
-    Transmitter transmitter;
+    public Transmitter transmitter;
 
-    public ParallelPortDisplay(CommPortIdentifier var1, boolean var2, boolean var3, int var4, ParallelBlackBox var5) throws PortInUseException {
+    public ParallelPortDisplay(CommPortIdentifier portID, boolean threadRcv, boolean friendly, int rcvDelay, ParallelBlackBox owner) throws PortInUseException {
         this.setLayout(new BorderLayout());
-        this.owner = var5;
+        this.owner = owner;
         this.lineMonitor = false;
         this.outSave = null;
-        this.portID = var1;
-        this.threadRcv = var2;
-        this.friendly = var3;
-        this.rcvDelay = var4;
+        this.portID = portID;
+        this.threadRcv = threadRcv;
+        this.friendly = friendly;
+        this.rcvDelay = rcvDelay;
         this.openPBBPort();
     }
 
@@ -99,7 +107,7 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
             try {
                 this.port.addEventListener(this);
             } catch (TooManyListenersException var2) {
-                var2.printStackTrace();
+                logger.log(Level.ERROR, var2.getMessage(), var2);
             }
 
             this.port.notifyOnBuffer(true);
@@ -146,7 +154,6 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
             this.ctlSigs.clearErrorValues();
             this.showValues();
         }
-
     }
 
     public ParallelPort getPort() {
@@ -172,7 +179,6 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
             var1.setOutputStream(this.getOutputStream());
             this.setOutputStream(this.outSave);
         }
-
     }
 
     private void createPanel() {
@@ -208,7 +214,6 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
             this.add("Center", this.textPanel);
             this.owner.addPanel(this);
         }
-
     }
 
     protected void showValues() {
@@ -219,11 +224,12 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
         this.ctlSigs.showErrorValues();
     }
 
-    public void parallelEvent(ParallelPortEvent var1) {
+    @Override
+    public void parallelEvent(ParallelPortEvent event) {
         if (this.port == null) {
             System.out.println(this.port.getName() + "got parallel event on a closed port");
         } else {
-            switch (var1.getEventType()) {
+            switch (event.getEventType()) {
                 case 1:
                     this.ctlSigs.showErrorValues();
                     break;
@@ -231,20 +237,23 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
                     this.ctlSigs.BE = true;
                     this.ctlSigs.showErrorValues();
             }
-
         }
     }
 
-    public void mouseClicked(MouseEvent var1) {
+    @Override
+    public void mouseClicked(MouseEvent event) {
     }
 
-    public void mouseEntered(MouseEvent var1) {
+    @Override
+    public void mouseEntered(MouseEvent event) {
     }
 
-    public void mouseExited(MouseEvent var1) {
+    @Override
+    public void mouseExited(MouseEvent event) {
     }
 
-    public void mousePressed(MouseEvent var1) {
+    @Override
+    public void mousePressed(MouseEvent event) {
         if (this.open) {
             this.closePBBPort();
         } else {
@@ -257,9 +266,11 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
 
     }
 
-    public void mouseReleased(MouseEvent var1) {
+    @Override
+    public void mouseReleased(MouseEvent event) {
     }
 
+    @Override
     public void ownershipChange(int var1) {
         switch (var1) {
             case 1:
@@ -281,6 +292,5 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
                     this.closePBBPort();
                 }
         }
-
     }
 }

@@ -1,3 +1,5 @@
+package examples.Simple;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Enumeration;
@@ -13,10 +15,10 @@ import javax.comm.UnsupportedCommOperationException;
 public class SimpleRead implements Runnable, SerialPortEventListener {
 
     static CommPortIdentifier portId;
-    static Enumeration portList;
+    static Enumeration<CommPortIdentifier> portList;
     InputStream inputStream;
     SerialPort serialPort;
-    Thread readThread;
+    final Thread readThread;
 
     public static void main(String[] var0) {
         boolean var1 = false;
@@ -28,7 +30,7 @@ public class SimpleRead implements Runnable, SerialPortEventListener {
         portList = CommPortIdentifier.getPortIdentifiers();
 
         while (portList.hasMoreElements()) {
-            portId = (CommPortIdentifier) portList.nextElement();
+            portId = portList.nextElement();
             if (portId.getPortType() == 1 && portId.getName().equals(var2)) {
                 System.out.println("Found port: " + var2);
                 var1 = true;
@@ -39,46 +41,47 @@ public class SimpleRead implements Runnable, SerialPortEventListener {
         if (!var1) {
             System.out.println("port " + var2 + " not found.");
         }
-
     }
 
     public SimpleRead() {
         try {
             this.serialPort = (SerialPort) portId.open("SimpleReadApp", 2000);
-        } catch (PortInUseException var5) {
+        } catch (PortInUseException ignored) {
         }
 
         try {
             this.inputStream = this.serialPort.getInputStream();
-        } catch (IOException var4) {
+        } catch (IOException ignored) {
         }
 
         try {
             this.serialPort.addEventListener(this);
-        } catch (TooManyListenersException var3) {
+        } catch (TooManyListenersException ignored) {
         }
 
         this.serialPort.notifyOnDataAvailable(true);
 
         try {
             this.serialPort.setSerialPortParams(9600, 8, 1, 0);
-        } catch (UnsupportedCommOperationException var2) {
+        } catch (UnsupportedCommOperationException ignored) {
         }
 
         this.readThread = new Thread(this);
         this.readThread.start();
     }
 
+    @Override
     public void run() {
         try {
             Thread.sleep(20000L);
-        } catch (InterruptedException var2) {
+        } catch (InterruptedException ignored) {
         }
 
     }
 
-    public void serialEvent(SerialPortEvent var1) {
-        switch (var1.getEventType()) {
+    @Override
+    public void serialEvent(SerialPortEvent event) {
+        switch (event.getEventType()) {
             case 1:
                 byte[] var2 = new byte[20];
 
@@ -88,7 +91,7 @@ public class SimpleRead implements Runnable, SerialPortEventListener {
                     }
 
                     System.out.print(new String(var2));
-                } catch (IOException var4) {
+                } catch (IOException ignored) {
                 }
             case 2:
             case 3:

@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.Checkbox;
 import java.awt.Color;
 import java.awt.GridLayout;
@@ -5,23 +7,30 @@ import java.awt.Label;
 import java.awt.Panel;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import javax.comm.SerialPort;
 import javax.comm.UnsupportedCommOperationException;
+
+import static java.lang.System.getLogger;
 
 
 public class FlowCtlDisplay extends Panel implements ItemListener {
 
+    private static final Logger logger = getLogger(FlowCtlDisplay.class.getName());
+
     SerialPort port = null;
-    Label RTSLabel;
-    Label XONLabel;
-    Label RCVLabel;
-    Label XMTLabel;
-    Checkbox RCVRTS;
-    Checkbox XMTRTS;
-    Checkbox RCVXON;
-    Checkbox XMTXON;
-    private Color onColor;
-    private Color offColor;
+    Label DTRLabel;
+    final Label RTSLabel;
+    final Label XONLabel;
+    final Label RCVLabel;
+    final Label XMTLabel;
+    final Checkbox RCVRTS;
+    final Checkbox XMTRTS;
+    final Checkbox RCVXON;
+    final Checkbox XMTXON;
+    private final Color onColor;
+    private final Color offColor;
 
     public FlowCtlDisplay(SerialPort var1) {
         this.setPort(var1);
@@ -92,9 +101,9 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
         } else {
             this.clearValues();
         }
-
     }
 
+    @Override
     public void itemStateChanged(ItemEvent var1) {
         String var2 = (String) var1.getItem();
         int var3 = 0;
@@ -118,7 +127,7 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
             try {
                 this.port.setFlowControlMode(var3);
             } catch (UnsupportedCommOperationException var5) {
-                var5.printStackTrace();
+                logger.log(Level.ERROR, var5.getMessage(), var5);
             }
         }
 

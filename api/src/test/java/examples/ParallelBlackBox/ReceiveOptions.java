@@ -1,3 +1,5 @@
+package examples.ParallelBlackBox;
+
 import java.awt.FlowLayout;
 import java.awt.Panel;
 import javax.comm.ParallelPort;
@@ -5,9 +7,9 @@ import javax.comm.ParallelPort;
 
 public class ReceiveOptions extends Panel {
 
-    private ReceiveTimeout timeout;
-    private ReceiveThreshold threshold;
-    private ReceiveFraming framing;
+    private final ReceiveTimeout timeout;
+    private final ReceiveThreshold threshold;
+    private final ReceiveFraming framing;
 
     public ReceiveOptions(ParallelPort var1) {
         this.setLayout(new FlowLayout());

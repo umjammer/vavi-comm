@@ -241,7 +241,7 @@ public abstract class CommPort {
     public void close() {
         try {
             CommPortIdentifier.getPortIdentifier(this).internalClosePort();
-        } catch (NoSuchPortException var2) {
+        } catch (NoSuchPortException ignore) {
         }
     }
 
@@ -269,7 +269,7 @@ public abstract class CommPort {
      * @throws javax.comm.UnsupportedCommOperationException is thrown if receive
      *                                                      threshold is not supported by the underlying driver.
      */
-    public abstract void enableReceiveThreshold(int var1) throws UnsupportedCommOperationException;
+    public abstract void enableReceiveThreshold(int thresh) throws UnsupportedCommOperationException;
 
     /**
      * Disables receive threshold.
@@ -404,7 +404,7 @@ public abstract class CommPort {
      *
      * @param size size of the input buffer
      */
-    public abstract void setInputBufferSize(int var1);
+    public abstract void setInputBufferSize(int size);
 
     /**
      * Gets the input buffer size.

@@ -1,3 +1,5 @@
+package examples.BlackBox;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -30,94 +32,109 @@ public class BlackBox extends Frame implements WindowListener {
         this.addWindowListener(this);
     }
 
-    public void windowIconified(WindowEvent var1) {
+    @Override
+    public void windowIconified(WindowEvent event) {
     }
 
-    public void windowDeiconified(WindowEvent var1) {
+    @Override
+    public void windowDeiconified(WindowEvent event) {
     }
 
-    public void windowOpened(WindowEvent var1) {
+    @Override
+    public void windowOpened(WindowEvent event) {
     }
 
-    public void windowClosed(WindowEvent var1) {
+    @Override
+    public void windowClosed(WindowEvent event) {
     }
 
-    public void windowActivated(WindowEvent var1) {
+    @Override
+    public void windowActivated(WindowEvent event) {
     }
 
-    public void windowDeactivated(WindowEvent var1) {
+    @Override
+    public void windowDeactivated(WindowEvent event) {
     }
 
-    public void windowClosing(WindowEvent var1) {
-        this.cleanup();
+    @Override
+    public void windowClosing(WindowEvent event) {
+        BlackBox.cleanup();
         this.dispose();
         System.exit(0);
     }
 
-    public static void main(String[] var0) {
+    public static void main(String[] args) {
         boolean var3 = true;
         boolean var4 = false;
-        int var5 = 0;
+        int i = 0;
         win = new BlackBox();
         win.setLayout(new FlowLayout());
         win.setBackground(Color.gray);
 
-        CommPortIdentifier var2;
-        for (portDisp = new SerialPortDisplay[40]; var0.length > var5; ++var5) {
-            if (var0[var5].equals("-h")) {
-                printUsage();
-            } else if (var0[var5].equals("-f")) {
-                friendly = true;
-                System.out.println("Friendly mode");
-            } else if (var0[var5].equals("-n")) {
-                threaded = false;
-                System.out.println("No threads");
-            } else if (var0[var5].equals("-l")) {
-                var4 = true;
-                System.out.println("Line Monitor mode");
-            } else if (var0[var5].equals("-m")) {
-                modemMode = true;
-                System.out.println("Modem mode");
-            } else if (var0[var5].equals("-s")) {
-                silentReceive = true;
-                System.out.println("Silent Reciever");
-            } else if (var0[var5].equals("-d")) {
-                ++var5;
-                rcvDelay = new Integer(var0[var5]);
-                System.out.println("Receive delay = " + rcvDelay + " msecs");
-            } else {
-                if (var0[var5].equals("-p")) {
-                    ++var5;
+        CommPortIdentifier id;
+label:
+        for (portDisp = new SerialPortDisplay[40]; args.length > i; ++i) {
+            switch (args[i]) {
+                case "-h" -> printUsage();
+                case "-f" -> {
+                    friendly = true;
+                    System.out.println("Friendly mode");
+                }
+                case "-n" -> {
+                    threaded = false;
+                    System.out.println("No threads");
+                }
+                case "-l" -> {
+                    var4 = true;
+                    System.out.println("Line Monitor mode");
+                }
+                case "-m" -> {
+                    modemMode = true;
+                    System.out.println("Modem mode");
+                }
+                case "-s" -> {
+                    silentReceive = true;
+                    System.out.println("Silent Reciever");
+                }
+                case "-d" -> {
+                    ++i;
+                    rcvDelay = Integer.parseInt(args[i]);
+                    System.out.println("Receive delay = " + rcvDelay + " msecs");
+                }
+                default -> {
+                    if (args[i].equals("-p")) {
+                        ++i;
 
-                    for (; var0.length > var5; ++var5) {
-                        try {
-                            var2 = CommPortIdentifier.getPortIdentifier(var0[var5]);
-                            System.out.println("Opening port " + var2.getName());
-                            win.addPort(var2);
-                        } catch (NoSuchPortException var7) {
-                            System.out.println("Port " + var0[var5] + " not found!");
+                        for (; args.length > i; ++i) {
+                            try {
+                                id = CommPortIdentifier.getPortIdentifier(args[i]);
+                                System.out.println("Opening port " + id.getName());
+                                BlackBox.addPort(id);
+                            } catch (NoSuchPortException var7) {
+                                System.out.println("Port " + args[i] + " not found!");
+                            }
                         }
+
+                        var3 = false;
+                        break label;
                     }
 
-                    var3 = false;
-                    break;
+                    System.out.println("Unknown option " + args[i]);
+                    printUsage();
                 }
-
-                System.out.println("Unknown option " + var0[var5]);
-                printUsage();
             }
         }
 
         if (var3) {
-            Enumeration var1 = CommPortIdentifier.getPortIdentifiers();
-            if (var1 == null) {
+            Enumeration<?> e = CommPortIdentifier.getPortIdentifiers();
+            if (e == null) {
                 System.out.println("No comm ports found!");
                 return;
             }
 
-            while (var1.hasMoreElements()) {
-                var2 = (CommPortIdentifier) var1.nextElement();
-                win.addPort(var2);
+            while (e.hasMoreElements()) {
+                id = (CommPortIdentifier) e.nextElement();
+                BlackBox.addPort(id);
             }
         }
 
@@ -134,33 +151,31 @@ public class BlackBox extends Frame implements WindowListener {
             System.out.println("No serial ports found!");
             System.exit(0);
         }
-
     }
 
-    private void addPort(CommPortIdentifier var1) {
-        if (var1.getPortType() == 1) {
-            if (var1.isCurrentlyOwned()) {
-                System.out.println("Detected " + var1.getName() + " in use by " + var1.getCurrentOwner());
+    private static void addPort(CommPortIdentifier id) {
+        if (id.getPortType() == 1) {
+            if (id.isCurrentlyOwned()) {
+                System.out.println("Detected " + id.getName() + " in use by " + id.getCurrentOwner());
             }
 
             try {
-                portDisp[portNum] = new SerialPortDisplay(var1, threaded, friendly, silentReceive, modemMode, rcvDelay, win);
+                portDisp[portNum] = new SerialPortDisplay(id, threaded, friendly, silentReceive, modemMode, rcvDelay, win);
                 ++portNum;
             } catch (PortInUseException var3) {
-                System.out.println(var1.getName() + " in use by " + var3.currentOwner);
+                System.out.println(id.getName() + " in use by " + var3.currentOwner);
             }
         }
-
     }
 
-    public void addPanel(SerialPortDisplay var1) {
-        win.add(var1);
+    public void addPanel(SerialPortDisplay display) {
+        win.add(display);
         win.validate();
-        Dimension var2 = var1.getSize();
+        Dimension size = display.getSize();
         Insets var3 = win.getInsets();
-        var2.height = (panelNum + 1) * (var2.height + var3.top + var3.bottom) + 10;
-        var2.width = var2.width + var3.left + var3.right + 20;
-        win.setSize(var2);
+        size.height = (panelNum + 1) * (size.height + var3.top + var3.bottom) + 10;
+        size.width = size.width + var3.left + var3.right + 20;
+        win.setSize(size);
         win.setVisible(true);
         ++panelNum;
     }
@@ -179,16 +194,15 @@ public class BlackBox extends Frame implements WindowListener {
         System.exit(0);
     }
 
-    private void cleanup() {
+    private static void cleanup() {
         while (portNum > 0) {
             --portNum;
             --panelNum;
-            SerialPort var1 = portDisp[portNum].getPort();
-            if (var1 != null) {
-                System.out.println("Closing port " + portNum + " (" + var1.getName() + ")");
+            SerialPort port = portDisp[portNum].getPort();
+            if (port != null) {
+                System.out.println("Closing port " + portNum + " (" + port.getName() + ")");
                 portDisp[portNum].closeBBPort();
             }
         }
-
     }
 }
