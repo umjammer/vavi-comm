@@ -46,7 +46,7 @@ public class PortInUseException extends Exception {
      */
     public final String currentOwner;
 
-    PortInUseException(String owner) {
+    public PortInUseException(String owner) {
         super("Port currently owned by " + owner);
         this.currentOwner = owner;
     }

@@ -11,8 +11,8 @@
   <artifactId>api</artifactId>
   <version>3.0.0u1</version>
 
-  <name>PureJavaComm</name>
-  <url>http://www.sparetimelabs.com/purejavacomm/purejavacomm.php</url>
+  <name>Java Communications API</name>
+  <url>https://www.oracle.com/java/technologies/java-communications-api.html</url>
 
   <build>
     <plugins>

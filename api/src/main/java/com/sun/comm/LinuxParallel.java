@@ -88,8 +88,8 @@ class LinuxParallel extends ParallelPort {
 
             try {
                 this.port_fd = this.nativeOpenPort(portName);
-            } catch (IOException var4) {
-                throw new IOException("  Error opening\"" + portName + "\"\n  " + var4.getMessage());
+            } catch (IOException e) {
+                throw new IOException("  Error opening\"" + portName + "\"\n  " + e.getMessage());
             }
         }
     }
@@ -273,8 +273,8 @@ class LinuxParallel extends ParallelPort {
 
             this.nativeClosePort(this.port_fd);
             this.port_fd = 0;
-        } catch (IOException var2) {
-            logger.log(Level.ERROR, var2.getMessage(), var2);
+        } catch (IOException e) {
+            logger.log(Level.ERROR, e.getMessage(), e);
         }
 
         super.close();

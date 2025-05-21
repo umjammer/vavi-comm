@@ -49,6 +49,7 @@ public class ParallelPortEvent extends EventObject {
      *
      * @deprecated
      */
+    @Deprecated
     public final int eventType;
 
     private boolean oldValue;

@@ -36,12 +36,18 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.Enumeration;
 import java.util.Vector;
 import javax.comm.CommPortIdentifier;
 
+import static java.lang.System.getLogger;
+
 
 class PortmapDatabase {
+
+    private static final Logger logger = getLogger(PortmapDatabase.class.getName());
 
     private static final Vector<PortmapEntry> portMapEntries = new Vector<>();
     private static final Vector<CommPortIdentifier> commPortIdentifiers = new Vector<>();
@@ -125,7 +131,7 @@ class PortmapDatabase {
         Enumeration<PortmapEntry> e = portMapEntries.elements();
 
         while (e.hasMoreElements()) {
-            System.out.println(e.nextElement());
+            logger.log(Level.DEBUG, e.nextElement());
         }
     }
 

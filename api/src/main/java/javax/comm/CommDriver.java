@@ -43,7 +43,7 @@ public interface CommDriver {
     /**
      * initialize() will be called by the CommPortIdentifier's static
      * initializer. The responsibility of this method is:
-     * 1) Ensure that that the hardware is present.
+     * 1) Ensure that the hardware is present.
      * 2) Load any required native libraries.
      * 3) Register the port names with the CommPortIdentifier.
      */

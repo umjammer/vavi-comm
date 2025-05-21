@@ -99,8 +99,8 @@ public class LinuxSerial extends SerialPort {
 
             try {
                 this.port_fd = this.nativeOpenPort(portName);
-            } catch (IOException var5) {
-                throw new IOException("  Error opening \"" + portName + "\"\n  " + var5.getMessage());
+            } catch (IOException e) {
+                throw new IOException("  Error opening \"" + portName + "\"\n  " + e.getMessage());
             }
 
             try {
@@ -403,8 +403,8 @@ public class LinuxSerial extends SerialPort {
                 try {
                     this.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, flowcontrol);
                     this.flowcontrol = flowcontrol;
-                } catch (Exception var3) {
-                    logger.log(Level.ERROR, var3.getMessage(), var3);
+                } catch (Exception e) {
+                    logger.log(Level.ERROR, e.getMessage(), e);
                 }
             }
         } else {
@@ -500,8 +500,8 @@ public class LinuxSerial extends SerialPort {
             try {
                 this.nativeClosePort(this.port_fd);
                 this.port_fd = 0;
-            } catch (Exception var5) {
-                logger.log(Level.ERROR, var5.getMessage(), var5);
+            } catch (Exception e) {
+                logger.log(Level.ERROR, e.getMessage(), e);
             } finally {
                 super.close();
             }
@@ -715,7 +715,6 @@ public class LinuxSerial extends SerialPort {
             if (LinuxSerial.this.listener != null && lastValue != newValue && (notificationMask & event_notify_bit) != 0) {
                 LinuxSerial.this.listener.serialEvent(new SerialPortEvent(LinuxSerial.this, event, lastValue, newValue));
             }
-
         }
 
         // $FF: synthetic method

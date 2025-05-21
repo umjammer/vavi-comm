@@ -48,5 +48,5 @@ public interface ParallelPortEventListener extends EventListener {
     /**
      * Propagates a ParallelPortEvent event.
      */
-    void parallelEvent(ParallelPortEvent var1);
+    void parallelEvent(ParallelPortEvent event);
 }

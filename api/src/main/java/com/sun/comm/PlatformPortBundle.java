@@ -35,8 +35,8 @@ package com.sun.comm;
 public class PlatformPortBundle extends PathBundle {
 
     public PlatformPortBundle() {
-        String portName = null;
-        String portPath = null;
+        String portName;
+        String portPath;
 
         int i;
         for (i = 0; i < 1024; ++i) {

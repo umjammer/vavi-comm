@@ -123,87 +123,45 @@ public abstract class CommPort {
      * </TR>
      *
      * <TR>
-     * <TD>
-     * disabled
-     * </TD>
+     * <TD>disabled</TD>
      * <TD>
      * -
      * </TD>
-     * <TD>
-     * disabled
-     * </TD>
+     * <TD>disabled</TD>
      * <TD>
      * -
      * </TD>
-     * <TD>
-     * n bytes
-     * </TD>
-     * <TD>
-     * block until any data is available
-     * </TD>
+     * <TD>n bytes</TD>
+     * <TD>block until any data is available</TD>
      * </TR>
      *
      * <TR>
-     * <TD>
-     * enabled
-     * </TD>
-     * <TD>
-     * m bytes
-     * </TD>
-     * <TD>
-     * disabled
-     * </TD>
-     * <TD>
-     * -
-     * </TD>
-     * <TD>
-     * n bytes
-     * </TD>
-     * <TD>
-     * block until min(<I>m</I>,<I>n</I>) bytes are available
-     * </TD>
+     * <TD>enabled</TD>
+     * <TD>m bytes</TD>
+     * <TD>disabled</TD>
+     * <TD>-</TD>
+     * <TD>n bytes</TD>
+     * <TD>block until min(<I>m</I>,<I>n</I>) bytes are available</TD>
      * </TR>
      *
      * <TR>
-     * <TD>
-     * disabled
-     * </TD>
+     * <TD>disabled</TD>
      * <TD>
      * -
      * </TD>
-     * <TD>
-     * enabled
-     * </TD>
-     * <TD>
-     * x ms
-     * </TD>
-     * <TD>
-     * n bytes
-     * </TD>
-     * <TD>
-     * block for <I>x</I> ms or until any data is available
-     * </TD>
+     * <TD>enabled</TD>
+     * <TD>x ms</TD>
+     * <TD>n bytes</TD>
+     * <TD>block for <I>x</I> ms or until any data is available</TD>
      * </TR>
      *
      * <TR>
-     * <TD>
-     * enabled
-     * </TD>
-     * <TD>
-     * m bytes
-     * </TD>
-     * <TD>
-     * enabled
-     * </TD>
-     * <TD>
-     * x ms
-     * </TD>
-     * <TD>
-     * n bytes
-     * </TD>
-     * <TD>
-     * block for <I>x</I> ms or until min(<I>m</I>,<I>n</I>) bytes are available
-     * </TD>
+     * <TD>enabled</TD>
+     * <TD>m bytes</TD>
+     * <TD>enabled</TD>
+     * <TD>x ms</TD>
+     * <TD>n bytes</TD>
+     * <TD>block for <I>x</I> ms or until min(<I>m</I>,<I>n</I>) bytes are available</TD>
      * </TR>
      *
      * </TABLE>

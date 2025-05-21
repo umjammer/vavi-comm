@@ -32,11 +32,19 @@
 
 package com.sun.comm;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
+import static java.lang.System.getLogger;
+
+
 public class Util {
+
+    private static final Logger logger = getLogger(Util.class.getName());
 
     public static void hexdump(byte[] buf, int size) {
         int bufoffset = 0;
-        System.out.println("\nDumping " + size + " bytes from input buffer:\n");
+        logger.log(Level.DEBUG, "\nDumping " + size + " bytes from input buffer:\n");
         int extraLoop = 0;
         if (size % 16 != 0) {
             extraLoop = 1;
@@ -44,19 +52,13 @@ public class Util {
 
         for (int i = 0; i < size / 16 + extraLoop; ++i) {
             String addr = Integer.toHexString(bufoffset);
-            switch (addr.length()) {
-                case 0:
-                    addr = "0000" + addr;
-                    break;
-                case 1:
-                    addr = "000" + addr;
-                    break;
-                case 2:
-                    addr = "00" + addr;
-                    break;
-                case 3:
-                    addr = "0" + addr;
-            }
+            addr = switch (addr.length()) {
+                case 0 -> "0000" + addr;
+                case 1 -> "000" + addr;
+                case 2 -> "00" + addr;
+                case 3 -> "0" + addr;
+                default -> addr;
+            };
 
             System.out.print(addr + ": ");
 

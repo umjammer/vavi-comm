@@ -56,8 +56,8 @@ class PortmapEntry {
 
     PortmapEntry(String line) throws IOException {
         String op = null;
-        int i;
-        if ((i = line.indexOf(35)) != -1) {
+        int i = line.indexOf(35);
+        if (i != -1) {
             line = line.substring(0, i);
         }
 

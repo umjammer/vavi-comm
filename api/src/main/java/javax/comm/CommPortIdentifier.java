@@ -142,10 +142,10 @@ public class CommPortIdentifier {
     private static CommDriver loadDriver(String className) throws IOException {
         if (className != null) {
             try {
-                CommDriver driverObj = (CommDriver) Class.forName(className).newInstance();
+                CommDriver driverObj = (CommDriver) Class.forName(className).getDeclaredConstructor().newInstance();
                 return driverObj;
-            } catch (Exception var3) {
-                throw new IOException("Error instantiating class " + className + "\n" + var3.getMessage());
+            } catch (Exception e) {
+                throw new IOException("Error instantiating class " + className + "\n" + e.getMessage());
             }
         } else {
             throw new IOException("javax.comm: platform driver class name = null\n                     (Check 'driver' property in javax.comm.properties)\n");
@@ -254,7 +254,7 @@ public class CommPortIdentifier {
                     throw new PortInUseException(this.getCurrentOwner());
                 }
             }
-        } catch (InterruptedException var4) {
+        } catch (InterruptedException e) {
             this.waitingForPortAvailablity = false;
             return null;
         }
@@ -382,9 +382,9 @@ public class CommPortIdentifier {
                 driverName = CommProperties.getProperty("Driver");
             }
             commDriver = loadDriver(driverName);
-        } catch (Throwable var5) {
+        } catch (Throwable t) {
             System.err.println();
-            logger.log(Level.ERROR, var5.getMessage(), var5);
+            logger.log(Level.ERROR, t.getMessage(), t);
         }
         if (commDriver != null) {
             commDriver.initialize();
@@ -392,13 +392,14 @@ public class CommPortIdentifier {
         }
         propFilename = CommProperties.getPropFilename();
         if (System.getProperty("props") != null) {
-            System.out.println("implementation version = 3.0");
-            System.out.println("javax.comm.properties  = " + propFilename);
-            System.out.println("portmap.conf           = " + portmapFilename);
-            System.out.println("Driver class name      = " + driverName);
+            logger.log(Level.DEBUG, "implementation version = 3.0");
+            logger.log(Level.DEBUG, "javax.comm.properties  = " + propFilename);
+            logger.log(Level.DEBUG, "portmap.conf           = " + portmapFilename);
+            logger.log(Level.DEBUG, "Driver class name      = " + driverName);
         }
         try {
             try {
+logger.log(Level.DEBUG, "driver: " + commDriver);
                 Portmapping.refreshPortDatabase(portmapFilename, commDriver, new PlatformPortBundle());
             } catch (Exception e) {
                 logger.log(Level.ERROR, e.getMessage(), e);

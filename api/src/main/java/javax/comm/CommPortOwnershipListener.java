@@ -63,10 +63,7 @@ import java.util.EventListener;
  * <p>
  * Note: When a close is called from within
  * a CommPortOwnership event callback,
- * a new CommPortOwnership event will
- *
- * <I>not</I>
- * be generated.
+ * a new CommPortOwnership event will <I>not</I> be generated.
  *
  * @author Jagane Sundar
  * @version 1.9, 21 Jan 1998
@@ -103,5 +100,5 @@ public interface CommPortOwnershipListener extends EventListener {
      * the variables PORT_OWNED, PORT_UNOWNED,
      * or PORT_OWNERSHIP_REQUESTED.
      */
-    void ownershipChange(int var1);
+    void ownershipChange(int ownership);
 }
