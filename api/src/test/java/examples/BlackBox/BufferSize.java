@@ -20,14 +20,14 @@ public class BufferSize extends Panel implements MouseListener, ActionListener {
     private SerialPort port = null;
     private final boolean inputBuffer;
 
-    public BufferSize(int var1, SerialPort port, boolean inputBuffer) {
+    public BufferSize(int columnSize, SerialPort port, boolean inputBuffer) {
         this.setPort(port);
         this.inputBuffer = inputBuffer;
         this.setLayout(new BorderLayout());
         this.label = new Label("Buffer Size");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columnSize);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();

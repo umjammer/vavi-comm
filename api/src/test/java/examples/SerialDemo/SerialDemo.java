@@ -60,18 +60,18 @@ public class SerialDemo extends Frame implements ActionListener {
     private final SerialConnection connection;
     private Properties props = null;
 
-    public static void main(String[] var0) {
-        if (var0.length > 0 && (var0[0].equals("-h") || var0[0].equals("-help"))) {
+    public static void main(String[] args) {
+        if (args.length > 0 && (args[0].equals("-h") || args[0].equals("-help"))) {
             System.out.println("usage: java SerialDemo [configuration File]");
             System.exit(1);
         }
 
-        SerialDemo var1 = new SerialDemo(var0);
-        var1.setVisible(true);
-        var1.repaint();
+        SerialDemo app = new SerialDemo(args);
+        app.setVisible(true);
+        app.repaint();
     }
 
-    public SerialDemo(String[] var1) {
+    public SerialDemo(String[] args) {
         super("Serial Demo");
         this.addWindowListener(new CloseHandler(this));
         this.mb = new MenuBar();
@@ -108,22 +108,22 @@ public class SerialDemo extends Frame implements ActionListener {
         this.breakButton.addActionListener(this);
         this.breakButton.setEnabled(false);
         this.buttonPanel.add(this.breakButton);
-        Panel var2 = new Panel();
-        GridBagLayout var3 = new GridBagLayout();
-        GridBagConstraints var4 = new GridBagConstraints();
-        var2.setLayout(var3);
-        var4.gridwidth = 0;
-        var3.setConstraints(this.configurationPanel, var4);
-        var4.weightx = 1.0;
-        var2.add(this.configurationPanel);
-        var3.setConstraints(this.buttonPanel, var4);
-        var2.add(this.buttonPanel);
-        this.add(var2, "South");
-        this.parseArgs(var1);
+        Panel panel = new Panel();
+        GridBagLayout gbl = new GridBagLayout();
+        GridBagConstraints gbc = new GridBagConstraints();
+        panel.setLayout(gbl);
+        gbc.gridwidth = 0;
+        gbl.setConstraints(this.configurationPanel, gbc);
+        gbc.weightx = 1.0;
+        panel.add(this.configurationPanel);
+        gbl.setConstraints(this.buttonPanel, gbc);
+        panel.add(this.buttonPanel);
+        this.add(panel, "South");
+        this.parseArgs(args);
         this.connection = new SerialConnection(this, this.parameters, this.messageAreaOut, this.messageAreaIn);
         this.setConfigurationPanel();
-        Dimension var5 = Toolkit.getDefaultToolkit().getScreenSize();
-        this.setLocation(var5.width / 2 - 205, var5.height / 2 - 225);
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        this.setLocation(screenSize.width / 2 - 205, screenSize.height / 2 - 225);
         this.setSize(WIDTH, HEIGHT);
     }
 
@@ -135,7 +135,7 @@ public class SerialDemo extends Frame implements ActionListener {
     public void actionPerformed(ActionEvent event) {
         String actionCommand = event.getActionCommand();
         FileDialog dialog;
-        String file2;
+        String filename;
         String dir;
         if (actionCommand.equals("Load")) {
             if (this.connection.isOpen()) {
@@ -143,10 +143,10 @@ public class SerialDemo extends Frame implements ActionListener {
             } else {
                 dialog = new FileDialog(this, "Load Port Configuration", 0);
                 dialog.setVisible(true);
-                file2 = dialog.getFile();
-                if (file2 != null) {
+                filename = dialog.getFile();
+                if (filename != null) {
                     dir = dialog.getDirectory();
-                    File file = new File(dir + file2);
+                    File file = new File(dir + filename);
 
                     try {
                         FileInputStream inputStream = new FileInputStream(file);
@@ -169,10 +169,10 @@ public class SerialDemo extends Frame implements ActionListener {
             dialog = new FileDialog(this, "Save Port Configuration", 1);
             dialog.setFile("serialdemo.properties");
             dialog.setVisible(true);
-            file2 = dialog.getFile();
+            filename = dialog.getFile();
             dir = dialog.getDirectory();
-            if (file2 != null && dir != null) {
-                this.writeFile(dir + file2);
+            if (filename != null && dir != null) {
+                this.writeFile(dir + filename);
             }
         }
 
@@ -188,8 +188,8 @@ public class SerialDemo extends Frame implements ActionListener {
 
             try {
                 this.connection.openConnection();
-            } catch (SerialConnectionException var8) {
-                new AlertDialog(this, "Error Opening Port!", "Error opening port,", var8.getMessage() + ".", "Select new settings, try again.");
+            } catch (SerialConnectionException e) {
+                new AlertDialog(this, "Error Opening Port!", "Error opening port,", e.getMessage() + ".", "Select new settings, try again.");
                 this.openButton.setEnabled(true);
                 this.setNewCursor(cursor);
                 return;
@@ -208,27 +208,25 @@ public class SerialDemo extends Frame implements ActionListener {
         }
     }
 
-    public synchronized void writeProps(Properties properties, String var2) {
+    public synchronized void writeProps(Properties properties, String description) {
         PrintWriter writer = new PrintWriter(System.out, true);
-        boolean var4 = false;
-        if (var2 != null) {
+        if (description != null) {
             writer.write(35);
-            writer.println(var2);
+            writer.println(description);
         }
 
         Enumeration<?> e = properties.keys();
 
         while (e.hasMoreElements()) {
-            String var6 = (String) e.nextElement();
-            writer.print(var6);
+            String key = (String) e.nextElement();
+            writer.print(key);
             writer.write(61);
-            String var7 = (String) properties.get(var6);
-            int len = var7.length();
-            boolean var9 = false;
+            String value = (String) properties.get(key);
+            int len = value.length();
 
             for (int i = 0; i < len; ++i) {
-                char var11 = var7.charAt(i);
-                switch (var11) {
+                char c = value.charAt(i);
+                switch (c) {
                     case '\t':
                         writer.write(92);
                         writer.write(116);
@@ -246,10 +244,8 @@ public class SerialDemo extends Frame implements ActionListener {
                         writer.write(92);
                         break;
                     default:
-                        writer.write(var11);
+                        writer.write(c);
                 }
-
-                var9 = false;
             }
 
             writer.write(10);
@@ -289,18 +285,18 @@ public class SerialDemo extends Frame implements ActionListener {
         try {
             os = new FileOutputStream(filename);
         } catch (IOException e) {
-            System.out.println("Could not open file for writiing");
+            System.out.println("Could not open file for writing");
         }
 
         try {
-            this.writeProps(properties, "Serial Demo poperties");
+            this.writeProps(properties, "Serial Demo properties");
         } catch (Exception e) {
         }
 
         try {
             os.close();
         } catch (IOException e) {
-            System.out.println("Could not close file for writiing");
+            System.out.println("Could not close file for writing");
         }
     }
 
@@ -309,24 +305,23 @@ public class SerialDemo extends Frame implements ActionListener {
         System.exit(1);
     }
 
-    private void parseArgs(String[] var1) {
-        if (var1.length >= 1) {
-            File var2 = new File(var1[0]);
-            if (!var2.exists()) {
-                var2 = new File(System.getProperty("user.dir") + System.getProperty("path.separator") + var1[0]);
+    private void parseArgs(String[] args) {
+        if (args.length >= 1) {
+            File file = new File(args[0]);
+            if (!file.exists()) {
+                file = new File(System.getProperty("user.dir") + System.getProperty("path.separator") + args[0]);
             }
 
-            if (var2.exists()) {
+            if (file.exists()) {
                 try {
-                    FileInputStream var3 = new FileInputStream(var2);
+                    FileInputStream is = new FileInputStream(file);
                     this.props = new Properties();
-                    this.props.load(var3);
-                    var3.close();
+                    this.props.load(is);
+                    is.close();
                     this.loadParams();
                 } catch (IOException ignored) {
                 }
             }
-
         }
     }
 
@@ -345,12 +340,12 @@ public class SerialDemo extends Frame implements ActionListener {
 
         final SerialDemo sd;
 
-        public CloseHandler(SerialDemo var2) {
-            this.sd = var2;
+        public CloseHandler(SerialDemo sd) {
+            this.sd = sd;
         }
 
         @Override
-        public void windowClosing(WindowEvent var1) {
+        public void windowClosing(WindowEvent event) {
             this.sd.shutdown();
         }
     }
@@ -373,8 +368,8 @@ public class SerialDemo extends Frame implements ActionListener {
         private final Label parityLabel;
         private final Choice parityChoice;
 
-        public ConfigurationPanel(Frame var2) {
-            this.parent = var2;
+        public ConfigurationPanel(Frame parent) {
+            this.parent = parent;
             this.setLayout(new GridLayout(4, 4));
             this.portNameLabel = new Label("Port Name:", 0);
             this.add(this.portNameLabel);
@@ -480,9 +475,9 @@ public class SerialDemo extends Frame implements ActionListener {
         }
 
         @Override
-        public void itemStateChanged(ItemEvent var1) {
+        public void itemStateChanged(ItemEvent event) {
             if (SerialDemo.this.connection.isOpen()) {
-                if (var1.getItemSelectable() == this.portChoice) {
+                if (event.getItemSelectable() == this.portChoice) {
                     new AlertDialog(this.parent, "Port Open!", "Port can not", "be changed", "while a port is open.");
                     this.setConfigurationPanel();
                     return;
@@ -492,7 +487,7 @@ public class SerialDemo extends Frame implements ActionListener {
 
                 try {
                     SerialDemo.this.connection.setConnectionParameters();
-                } catch (SerialConnectionException var4) {
+                } catch (SerialConnectionException e) {
                     new AlertDialog(this.parent, "Unsupported Configuration!", "Configuration Parameter unsupported,", "select new value.", "Returning to previous configuration.");
                     this.setConfigurationPanel();
                 }

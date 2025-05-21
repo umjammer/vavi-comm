@@ -26,20 +26,20 @@ class ToggleMouseListener implements MouseListener {
 
     @Override
     public void mousePressed(MouseEvent event) {
-        ToggleLabel var2 = (ToggleLabel) event.getComponent();
+        ToggleLabel component = (ToggleLabel) event.getComponent();
         if (this.owner.port != null) {
-            var2.setState(!var2.getState());
-            if (var2 == this.owner.RTSLabel) {
-                this.owner.port.setRTS(var2.getState());
-                var2.setState(this.owner.port.isRTS());
-            } else if (var2 == this.owner.DTRLabel) {
-                this.owner.port.setDTR(var2.getState());
-                var2.setState(this.owner.port.isDTR());
+            component.setState(!component.getState());
+            if (component == this.owner.RTSLabel) {
+                this.owner.port.setRTS(component.getState());
+                component.setState(this.owner.port.isRTS());
+            } else if (component == this.owner.DTRLabel) {
+                this.owner.port.setDTR(component.getState());
+                component.setState(this.owner.port.isDTR());
             }
         }
     }
 
     @Override
-    public void mouseReleased(MouseEvent var1) {
+    public void mouseReleased(MouseEvent event) {
     }
 }

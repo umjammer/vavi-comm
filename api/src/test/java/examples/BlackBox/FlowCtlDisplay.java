@@ -32,8 +32,8 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
     private final Color onColor;
     private final Color offColor;
 
-    public FlowCtlDisplay(SerialPort var1) {
-        this.setPort(var1);
+    public FlowCtlDisplay(SerialPort port) {
+        this.setPort(port);
         this.setLayout(new GridLayout(0, 3));
         this.add(new Label(""));
         this.RTSLabel = new Label("RTS/CTS");
@@ -60,14 +60,14 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
         this.offColor = Color.black;
     }
 
-    public void setPort(SerialPort var1) {
-        this.port = var1;
+    public void setPort(SerialPort port) {
+        this.port = port;
     }
 
     public void showValues() {
         if (this.port != null) {
-            int var1 = this.port.getFlowControlMode();
-            if ((var1 & 1) > 0) {
+            int mode = this.port.getFlowControlMode();
+            if ((mode & 1) > 0) {
                 this.RCVRTS.setState(true);
                 this.RCVRTS.setForeground(this.onColor);
             } else {
@@ -75,7 +75,7 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
                 this.RCVRTS.setForeground(this.offColor);
             }
 
-            if ((var1 & 4) > 0) {
+            if ((mode & 4) > 0) {
                 this.RCVXON.setState(true);
                 this.RCVXON.setForeground(this.onColor);
             } else {
@@ -83,7 +83,7 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
                 this.RCVXON.setForeground(this.offColor);
             }
 
-            if ((var1 & 2) > 0) {
+            if ((mode & 2) > 0) {
                 this.XMTRTS.setState(true);
                 this.XMTRTS.setForeground(this.onColor);
             } else {
@@ -91,7 +91,7 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
                 this.XMTRTS.setForeground(this.offColor);
             }
 
-            if ((var1 & 8) > 0) {
+            if ((mode & 8) > 0) {
                 this.XMTXON.setState(true);
                 this.XMTXON.setForeground(this.onColor);
             } else {
@@ -104,30 +104,30 @@ public class FlowCtlDisplay extends Panel implements ItemListener {
     }
 
     @Override
-    public void itemStateChanged(ItemEvent var1) {
-        String var2 = (String) var1.getItem();
-        int var3 = 0;
+    public void itemStateChanged(ItemEvent event) {
+        String item = (String) event.getItem();
+        int flowcontrol = 0;
         if (this.port != null) {
             if (this.RCVRTS.getState()) {
-                var3 |= 1;
+                flowcontrol |= 1;
             }
 
             if (this.RCVXON.getState()) {
-                var3 |= 4;
+                flowcontrol |= 4;
             }
 
             if (this.XMTRTS.getState()) {
-                var3 |= 2;
+                flowcontrol |= 2;
             }
 
             if (this.XMTXON.getState()) {
-                var3 |= 8;
+                flowcontrol |= 8;
             }
 
             try {
-                this.port.setFlowControlMode(var3);
-            } catch (UnsupportedCommOperationException var5) {
-                logger.log(Level.ERROR, var5.getMessage(), var5);
+                this.port.setFlowControlMode(flowcontrol);
+            } catch (UnsupportedCommOperationException e) {
+                logger.log(Level.ERROR, e.getMessage(), e);
             }
         }
 

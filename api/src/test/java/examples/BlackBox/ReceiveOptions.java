@@ -11,20 +11,20 @@ public class ReceiveOptions extends Panel {
     private final ReceiveThreshold threshold;
     private final ReceiveFraming framing;
 
-    public ReceiveOptions(SerialPort var1) {
+    public ReceiveOptions(SerialPort port) {
         this.setLayout(new FlowLayout());
-        this.timeout = new ReceiveTimeout(6, var1);
+        this.timeout = new ReceiveTimeout(6, port);
         this.add(this.timeout);
-        this.threshold = new ReceiveThreshold(6, var1);
+        this.threshold = new ReceiveThreshold(6, port);
         this.add(this.threshold);
-        this.framing = new ReceiveFraming(6, var1);
+        this.framing = new ReceiveFraming(6, port);
         this.add(this.framing);
     }
 
-    public void setPort(SerialPort var1) {
-        this.timeout.setPort(var1);
-        this.threshold.setPort(var1);
-        this.framing.setPort(var1);
+    public void setPort(SerialPort port) {
+        this.timeout.setPort(port);
+        this.threshold.setPort(port);
+        this.framing.setPort(port);
     }
 
     public void showValues() {

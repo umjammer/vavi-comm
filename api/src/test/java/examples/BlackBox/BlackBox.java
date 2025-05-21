@@ -64,8 +64,8 @@ public class BlackBox extends Frame implements WindowListener {
     }
 
     public static void main(String[] args) {
-        boolean var3 = true;
-        boolean var4 = false;
+        boolean noPort = true;
+        boolean lineMonitor = false;
         int i = 0;
         win = new BlackBox();
         win.setLayout(new FlowLayout());
@@ -85,7 +85,7 @@ label:
                     System.out.println("No threads");
                 }
                 case "-l" -> {
-                    var4 = true;
+                    lineMonitor = true;
                     System.out.println("Line Monitor mode");
                 }
                 case "-m" -> {
@@ -110,12 +110,12 @@ label:
                                 id = CommPortIdentifier.getPortIdentifier(args[i]);
                                 System.out.println("Opening port " + id.getName());
                                 BlackBox.addPort(id);
-                            } catch (NoSuchPortException var7) {
+                            } catch (NoSuchPortException e) {
                                 System.out.println("Port " + args[i] + " not found!");
                             }
                         }
 
-                        var3 = false;
+                        noPort = false;
                         break label;
                     }
 
@@ -125,7 +125,7 @@ label:
             }
         }
 
-        if (var3) {
+        if (noPort) {
             Enumeration<?> e = CommPortIdentifier.getPortIdentifiers();
             if (e == null) {
                 System.out.println("No comm ports found!");
@@ -139,7 +139,7 @@ label:
         }
 
         if (portNum > 0) {
-            if (var4) {
+            if (lineMonitor) {
                 if (portNum >= 2) {
                     portDisp[0].setLineMonitor(portDisp[1], true);
                 } else {
@@ -162,8 +162,8 @@ label:
             try {
                 portDisp[portNum] = new SerialPortDisplay(id, threaded, friendly, silentReceive, modemMode, rcvDelay, win);
                 ++portNum;
-            } catch (PortInUseException var3) {
-                System.out.println(id.getName() + " in use by " + var3.currentOwner);
+            } catch (PortInUseException e) {
+                System.out.println(id.getName() + " in use by " + e.currentOwner);
             }
         }
     }
@@ -172,9 +172,9 @@ label:
         win.add(display);
         win.validate();
         Dimension size = display.getSize();
-        Insets var3 = win.getInsets();
-        size.height = (panelNum + 1) * (size.height + var3.top + var3.bottom) + 10;
-        size.width = size.width + var3.left + var3.right + 20;
+        Insets insets = win.getInsets();
+        size.height = (panelNum + 1) * (size.height + insets.top + insets.bottom) + 10;
+        size.width = size.width + insets.left + insets.right + 20;
         win.setSize(size);
         win.setVisible(true);
         ++panelNum;

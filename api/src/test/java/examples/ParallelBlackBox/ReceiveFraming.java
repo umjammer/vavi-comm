@@ -27,21 +27,21 @@ public class ReceiveFraming extends Panel implements MouseListener, ActionListen
     private ParallelPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveFraming(int var1, ParallelPort port) {
+    public ReceiveFraming(int columns, ParallelPort port) {
         this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Framing");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columns);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.port = var1;
+    public void setPort(ParallelPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -58,13 +58,13 @@ public class ReceiveFraming extends Panel implements MouseListener, ActionListen
         this.data.setText("0x" + Integer.toString(this.getValue(), 16));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int framingByte) {
         if (this.port != null) {
-            if (var1 > 0) {
+            if (framingByte > 0) {
                 try {
-                    this.port.enableReceiveFraming(var1);
-                } catch (UnsupportedCommOperationException var3) {
-                    logger.log(Level.ERROR, var3.getMessage(), var3);
+                    this.port.enableReceiveFraming(framingByte);
+                } catch (UnsupportedCommOperationException e) {
+                    logger.log(Level.ERROR, e.getMessage(), e);
                 }
             } else {
                 this.port.disableReceiveFraming();
@@ -80,11 +80,11 @@ public class ReceiveFraming extends Panel implements MouseListener, ActionListen
 
     @Override
     public void actionPerformed(ActionEvent event) {
-        String var2 = event.getActionCommand();
+        String actionCommand = event.getActionCommand();
 
         try {
-            this.setValue(Integer.parseInt(var2, 16));
-        } catch (NumberFormatException var4) {
+            this.setValue(Integer.parseInt(actionCommand, 16));
+        } catch (NumberFormatException e) {
             System.out.println("Bad value = 0x" + event.getActionCommand());
             this.showValue();
         }

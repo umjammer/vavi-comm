@@ -27,21 +27,21 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
     private ParallelPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveTimeout(int var1, ParallelPort port) {
+    public ReceiveTimeout(int columns, ParallelPort port) {
         this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Timeout");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columns);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.port = var1;
+    public void setPort(ParallelPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -58,11 +58,11 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
         this.data.setText(String.valueOf(this.getValue()));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int rcvTimeout) {
         if (this.port != null) {
-            if (var1 > 0) {
+            if (rcvTimeout > 0) {
                 try {
-                    this.port.enableReceiveTimeout(var1);
+                    this.port.enableReceiveTimeout(rcvTimeout);
                 } catch (UnsupportedCommOperationException e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                 }
@@ -83,13 +83,12 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
         String actionCommand = event.getActionCommand();
 
         try {
-            Integer size = Integer.parseInt(actionCommand);
+            int size = Integer.parseInt(actionCommand);
             this.setValue(size);
-        } catch (NumberFormatException var4) {
+        } catch (NumberFormatException e) {
             System.out.println("Bad value = " + event.getActionCommand());
             this.showValue();
         }
-
     }
 
     @Override

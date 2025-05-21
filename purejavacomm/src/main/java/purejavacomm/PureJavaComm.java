@@ -11,5 +11,4 @@ public class PureJavaComm {
     public static String getFork() {
         return "SpareTimeLabs";
     }
-
 }

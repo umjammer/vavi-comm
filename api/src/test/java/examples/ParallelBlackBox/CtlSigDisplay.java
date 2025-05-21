@@ -21,8 +21,8 @@ public class CtlSigDisplay extends Panel {
     private final Color onColor;
     private final Color offColor;
 
-    public CtlSigDisplay(ParallelPort var1) {
-        this.setPort(var1);
+    public CtlSigDisplay(ParallelPort port) {
+        this.setPort(port);
         this.setLayout(new FlowLayout());
         this.SELLabel = new Label("SEL");
         this.add(this.SELLabel);
@@ -42,8 +42,8 @@ public class CtlSigDisplay extends Panel {
         this.offColor = Color.black;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.port = var1;
+    public void setPort(ParallelPort port) {
+        this.port = port;
     }
 
     public void showValues() {
@@ -51,7 +51,6 @@ public class CtlSigDisplay extends Panel {
             this.SELLabel.setForeground(this.port.isPrinterSelected() ? this.onColor : this.offColor);
             this.BSYLabel.setForeground(this.port.isPrinterBusy() ? this.onColor : this.offColor);
         }
-
     }
 
     public void showErrorValues() {
@@ -61,7 +60,6 @@ public class CtlSigDisplay extends Panel {
             this.POLabel.setForeground(this.port.isPaperOut() ? this.onColor : this.offColor);
             this.BELabel.setForeground(this.BE ? this.onColor : this.offColor);
         }
-
     }
 
     public void clearValues() {

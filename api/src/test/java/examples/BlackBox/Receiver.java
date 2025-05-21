@@ -17,7 +17,7 @@ public class Receiver extends Panel implements Runnable {
     private int textCount;
     private int delay;
 
-    public Receiver(SerialPortDisplay owner, int var2, int var3) {
+    public Receiver(SerialPortDisplay owner, int rows, int columns) {
         this.owner = owner;
         this.buffer = new byte[2048];
         this.setLayout(new BorderLayout());
@@ -25,15 +25,15 @@ public class Receiver extends Panel implements Runnable {
         this.add("North", this.options);
         this.counter = new ByteStatistics("Bytes Received", 10, owner.getPort(), true);
         this.add("South", this.counter);
-        this.text = new TextArea(var2, var3);
+        this.text = new TextArea(rows, columns);
         this.add("Center", this.text);
         this.textCount = 0;
         this.delay = 0;
     }
 
-    public Receiver(SerialPortDisplay owner, int var2, int var3, int var4) {
-        this(owner, var2, var3);
-        this.delay = var4;
+    public Receiver(SerialPortDisplay owner, int rows, int columns, int delay) {
+        this(owner, rows, columns);
+        this.delay = delay;
     }
 
     public void setPort(SerialPort port) {
@@ -52,8 +52,8 @@ public class Receiver extends Panel implements Runnable {
         this.options.clearValues();
     }
 
-    public void setBitsPerCharacter(int var1) {
-        this.counter.setBitsPerCharacter(var1);
+    public void setBitsPerCharacter(int bitsPerCharacter) {
+        this.counter.setBitsPerCharacter(bitsPerCharacter);
     }
 
     @Override
@@ -63,42 +63,41 @@ public class Receiver extends Panel implements Runnable {
                 synchronized (this) {
                     this.wait(10000L);
                 }
-            } catch (InterruptedException var4) {
+            } catch (InterruptedException e) {
             }
 
             if (this.owner.ctlSigs.DA) {
                 this.readData();
             }
         }
-
     }
 
-    private String displayText(byte[] var1, int var2) {
+    private String displayText(byte[] source, int length) {
         if (this.textCount > 5000) {
             this.text.setText("");
             this.textCount = 0;
         }
 
-        byte[] var6 = new byte[var2 * 4];
-        int var4 = 0;
+        byte[] buf = new byte[length * 4];
+        int i = 0;
 
-        int var5;
-        for (var5 = 0; var4 < var2; ++var4) {
-            if (Character.isISOControl((char) var1[var4]) && !Character.isWhitespace((char) var1[var4])) {
-                var6[var5++] = 60;
-                var6[var5++] = 94;
-                var6[var5++] = (byte) (var1[var4] + 64);
-                var6[var5++] = 62;
+        int p;
+        for (p = 0; i < length; ++i) {
+            if (Character.isISOControl((char) source[i]) && !Character.isWhitespace((char) source[i])) {
+                buf[p++] = 60;
+                buf[p++] = 94;
+                buf[p++] = (byte) (source[i] + 64);
+                buf[p++] = 62;
             } else {
-                var6[var5++] = var1[var4];
+                buf[p++] = source[i];
             }
         }
 
-        String var3 = new String(var6, 0, var5);
-        this.text.append(var3);
-        this.counter.incrementValue(var2);
-        this.textCount += var2;
-        return var3;
+        String result = new String(buf, 0, p);
+        this.text.append(result);
+        this.counter.incrementValue(length);
+        this.textCount += length;
+        return result;
     }
 
     public void readData() {
@@ -106,15 +105,15 @@ label43:
         while (true) {
             try {
                 if (this.owner.open && this.owner.in.available() > 0) {
-                    int var2 = this.owner.in.read(this.buffer);
-                    if (var2 > 0) {
-                        if (var2 > this.buffer.length) {
+                    int r = this.owner.in.read(this.buffer);
+                    if (r > 0) {
+                        if (r > this.buffer.length) {
                             System.out.println(this.owner.getPort().getName() + ": Input buffer overflow!");
                         }
 
-                        String var1 = this.displayText(this.buffer, var2);
+                        String displayText = this.displayText(this.buffer, r);
                         if (this.owner.lineMonitor) {
-                            this.owner.transmitter.sendString(var1);
+                            this.owner.transmitter.sendString(displayText);
                         }
                     }
 
@@ -122,26 +121,26 @@ label43:
                         continue;
                     }
 
-                    long var3 = System.currentTimeMillis() + (long) this.delay;
-                    long var5 = 0L;
+                    long until = System.currentTimeMillis() + (long) this.delay;
+                    long time = 0L;
 
                     while (true) {
-                        if (var5 >= var3) {
+                        if (time >= until) {
                             continue label43;
                         }
 
                         try {
                             Thread.sleep(this.delay);
-                        } catch (InterruptedException var8) {
+                        } catch (InterruptedException e) {
                         }
 
-                        var5 = System.currentTimeMillis();
+                        time = System.currentTimeMillis();
                     }
                 }
 
                 this.owner.ctlSigs.DA = false;
                 this.owner.ctlSigs.showErrorValues();
-            } catch (IOException var9) {
+            } catch (IOException e) {
                 System.out.println(this.owner.getPort().getName() + ": Cannot read input stream");
             }
 

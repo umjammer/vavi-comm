@@ -20,26 +20,26 @@ public class SimpleRead implements Runnable, SerialPortEventListener {
     SerialPort serialPort;
     final Thread readThread;
 
-    public static void main(String[] var0) {
-        boolean var1 = false;
-        String var2 = "/dev/term/a";
-        if (var0.length > 0) {
-            var2 = var0[0];
+    public static void main(String[] args) {
+        boolean found = false;
+        String port = "/dev/term/a";
+        if (args.length > 0) {
+            port = args[0];
         }
 
         portList = CommPortIdentifier.getPortIdentifiers();
 
         while (portList.hasMoreElements()) {
             portId = portList.nextElement();
-            if (portId.getPortType() == 1 && portId.getName().equals(var2)) {
-                System.out.println("Found port: " + var2);
-                var1 = true;
+            if (portId.getPortType() == 1 && portId.getName().equals(port)) {
+                System.out.println("Found port: " + port);
+                found = true;
                 new SimpleRead();
             }
         }
 
-        if (!var1) {
-            System.out.println("port " + var2 + " not found.");
+        if (!found) {
+            System.out.println("port " + port + " not found.");
         }
     }
 
@@ -83,14 +83,14 @@ public class SimpleRead implements Runnable, SerialPortEventListener {
     public void serialEvent(SerialPortEvent event) {
         switch (event.getEventType()) {
             case 1:
-                byte[] var2 = new byte[20];
+                byte[] buf = new byte[20];
 
                 try {
                     while (this.inputStream.available() > 0) {
-                        this.inputStream.read(var2);
+                        this.inputStream.read(buf);
                     }
 
-                    System.out.print(new String(var2));
+                    System.out.print(new String(buf));
                 } catch (IOException ignored) {
                 }
             case 2:

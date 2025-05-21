@@ -20,14 +20,14 @@ public class BufferSize extends Panel implements MouseListener, ActionListener {
     private ParallelPort port = null;
     private final boolean inputBuffer;
 
-    public BufferSize(int var1, ParallelPort var2, boolean var3) {
-        this.setPort(var2);
-        this.inputBuffer = var3;
+    public BufferSize(int columns, ParallelPort port, boolean inputBuffer) {
+        this.setPort(port);
+        this.inputBuffer = inputBuffer;
         this.setLayout(new BorderLayout());
         this.label = new Label("Buffer Size");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columns);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
@@ -79,11 +79,10 @@ public class BufferSize extends Panel implements MouseListener, ActionListener {
         try {
             int size = Integer.parseInt(actionCommand);
             this.setValue(size);
-        } catch (NumberFormatException var4) {
+        } catch (NumberFormatException e) {
             System.out.println("Bad value = " + event.getActionCommand());
             this.showValue();
         }
-
     }
 
     @Override

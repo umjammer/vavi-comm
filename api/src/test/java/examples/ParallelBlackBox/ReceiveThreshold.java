@@ -27,21 +27,21 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
     private ParallelPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveThreshold(int var1, ParallelPort port) {
+    public ReceiveThreshold(int columns, ParallelPort port) {
         this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Threshold");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columns);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.port = var1;
+    public void setPort(ParallelPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -58,11 +58,11 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
         this.data.setText(String.valueOf(this.getValue()));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int thresh) {
         if (this.port != null) {
-            if (var1 > 0) {
+            if (thresh > 0) {
                 try {
-                    this.port.enableReceiveThreshold(var1);
+                    this.port.enableReceiveThreshold(thresh);
                 } catch (UnsupportedCommOperationException e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                 }
@@ -74,8 +74,8 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
         this.showValue();
     }
 
-    public void setDefaultValue(int var1) {
-        this.defaultValue = var1;
+    public void setDefaultValue(int defaultValue) {
+        this.defaultValue = defaultValue;
     }
 
     @Override

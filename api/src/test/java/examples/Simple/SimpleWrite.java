@@ -18,11 +18,11 @@ public class SimpleWrite {
     static OutputStream outputStream;
     static boolean outputBufferEmptyFlag = false;
 
-    public static void main(String[] var0) {
-        boolean var1 = false;
-        String var2 = "/dev/term/a";
-        if (var0.length > 0) {
-            var2 = var0[0];
+    public static void main(String[] args) {
+        boolean found = false;
+        String port = "/dev/term/a";
+        if (args.length > 0) {
+            port = args[0];
         }
 
         portList = CommPortIdentifier.getPortIdentifiers();
@@ -31,8 +31,8 @@ public class SimpleWrite {
             do {
                 do {
                     if (!portList.hasMoreElements()) {
-                        if (!var1) {
-                            System.out.println("port " + var2 + " not found.");
+                        if (!found) {
+                            System.out.println("port " + port + " not found.");
                         }
 
                         return;
@@ -40,14 +40,14 @@ public class SimpleWrite {
 
                     portId = portList.nextElement();
                 } while (portId.getPortType() != 1);
-            } while (!portId.getName().equals(var2));
+            } while (!portId.getName().equals(port));
 
-            System.out.println("Found port " + var2);
-            var1 = true;
+            System.out.println("Found port " + port);
+            found = true;
 
             try {
                 serialPort = (SerialPort) portId.open("SimpleWrite", 2000);
-            } catch (PortInUseException var9) {
+            } catch (PortInUseException e) {
                 System.out.println("Port in use.");
                 continue;
             }

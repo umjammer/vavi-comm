@@ -5,6 +5,17 @@
 
 # vavi-comm
 
+## Install
+
+## Usage
+
+## References
+
+ * https://docs.oracle.com/cd/E17802_01/products/products/javacomm/reference/api/javax/comm/package-summary.html (api javadoc)
+ * https://github.com/csdl/wattdepot/tree/master/repository/javax/comm/comm/3.0-u1
+
+## TODO
+
 
 ---
 

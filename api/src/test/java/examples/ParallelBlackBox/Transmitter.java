@@ -29,8 +29,8 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
     private boolean first = true;
     static final String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
 
-    public Transmitter(ParallelPortDisplay var1, int var2, int var3) {
-        this.owner = var1;
+    public Transmitter(ParallelPortDisplay owner, int rows, int columns) {
+        this.owner = owner;
         this.setLayout(new BorderLayout());
         this.p = new Panel();
         this.p.setLayout(new FlowLayout());
@@ -42,19 +42,19 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.p1.add("East", this.auto);
         this.p.add(this.p1);
         this.add("North", this.p);
-        this.text = new TextArea(var2, var3);
+        this.text = new TextArea(rows, columns);
         this.text.append("Type here");
         this.text.addTextListener(this);
         this.add("Center", this.text);
-        this.counter = new ByteStatistics("Bytes Sent", 10, var1.port, false);
+        this.counter = new ByteStatistics("Bytes Sent", 10, owner.port, false);
         this.add("South", this.counter);
         this.thr = null;
         this.onColor = Color.green;
         this.offColor = Color.black;
     }
 
-    public void setPort(ParallelPort var1) {
-        this.counter.setPort(var1);
+    public void setPort(ParallelPort port) {
+        this.counter.setPort(port);
     }
 
     public void showValues() {
@@ -65,12 +65,12 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.counter.clearValues();
     }
 
-    public void setBitsPerCharacter(int var1) {
-        this.counter.setBitsPerCharacter(var1);
+    public void setBitsPerCharacter(int bitsPerCharacter) {
+        this.counter.setBitsPerCharacter(bitsPerCharacter);
     }
 
     @Override
-    public void textValueChanged(TextEvent var1) {
+    public void textValueChanged(TextEvent event) {
         if (this.first && this.text.getCaretPosition() > 0) {
             this.first = false;
             this.text.replaceRange("", 0, this.text.getCaretPosition() - 1);
@@ -87,24 +87,23 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.sendData();
     }
 
-    public void sendString(String var1) {
-        int var2 = var1.length();
-        if (var2 > 0) {
+    public void sendString(String string) {
+        int length = string.length();
+        if (length > 0) {
             this.owner.ctlSigs.BE = false;
 
             try {
-                this.owner.out.write(var1.getBytes());
-                this.counter.incrementValue(var2);
+                this.owner.out.write(string.getBytes());
+                this.counter.incrementValue(length);
                 this.owner.ctlSigs.showValues();
                 this.owner.ctlSigs.showErrorValues();
-            } catch (IOException var4) {
+            } catch (IOException e) {
                 if (this.owner.open) {
                     System.out.println(this.owner.port.getName() + ": Cannot write to output stream");
                     this.auto.setState(false);
                 }
             }
         }
-
     }
 
     private void sendData() {
@@ -113,22 +112,20 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
                 this.sendString(testString);
             }
         } else {
-            String var1 = this.text.getText();
-            this.sendString(var1);
+            String text = this.text.getText();
+            this.sendString(text);
             this.text.setText("");
         }
-
     }
 
     @Override
-    public void itemStateChanged(ItemEvent var1) {
+    public void itemStateChanged(ItemEvent event) {
         if (this.auto.getState() && this.thr == null && this.owner.open) {
             this.auto.setForeground(this.onColor);
             this.startTransmit();
         } else {
             this.stopTransmit();
         }
-
     }
 
     private void startTransmit() {
@@ -137,7 +134,6 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
             this.thr = new Thread(this, "Xmt " + this.owner.port.getName());
             this.thr.start();
         }
-
     }
 
     public void stopTransmit() {

@@ -27,21 +27,21 @@ public class ReceiveFraming extends Panel implements MouseListener, ActionListen
     private SerialPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveFraming(int var1, SerialPort port) {
+    public ReceiveFraming(int columns, SerialPort port) {
         this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Framing");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columns);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(SerialPort var1) {
-        this.port = var1;
+    public void setPort(SerialPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -58,11 +58,11 @@ public class ReceiveFraming extends Panel implements MouseListener, ActionListen
         this.data.setText("0x" + Integer.toString(this.getValue(), 16));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int framingByte) {
         if (this.port != null) {
-            if (var1 > 0) {
+            if (framingByte > 0) {
                 try {
-                    this.port.enableReceiveFraming(var1);
+                    this.port.enableReceiveFraming(framingByte);
                 } catch (UnsupportedCommOperationException e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                 }
@@ -84,7 +84,7 @@ public class ReceiveFraming extends Panel implements MouseListener, ActionListen
 
         try {
             this.setValue(Integer.parseInt(actionCommand, 16));
-        } catch (NumberFormatException var4) {
+        } catch (NumberFormatException e) {
             System.out.println("Bad value = 0x" + event.getActionCommand());
             this.showValue();
         }

@@ -100,7 +100,7 @@ label:
                                 id = CommPortIdentifier.getPortIdentifier(args[i]);
                                 System.out.println("Opening port " + id.getName());
                                 ParallelBlackBox.addPort(id);
-                            } catch (NoSuchPortException var7) {
+                            } catch (NoSuchPortException e) {
                                 System.out.println("Port " + args[i] + " not found!");
                             }
                         }
@@ -116,14 +116,14 @@ label:
         }
 
         if (open) {
-            Enumeration<CommPortIdentifier> var1 = CommPortIdentifier.getPortIdentifiers();
-            if (var1 == null) {
+            Enumeration<CommPortIdentifier> e = CommPortIdentifier.getPortIdentifiers();
+            if (e == null) {
                 System.out.println("No comm ports found!");
                 return;
             }
 
-            while (var1.hasMoreElements()) {
-                id = var1.nextElement();
+            while (e.hasMoreElements()) {
+                id = e.nextElement();
                 ParallelBlackBox.addPort(id);
             }
         }
@@ -152,8 +152,8 @@ label:
             try {
                 portDisp[portNum] = new ParallelPortDisplay(portId, threaded, friendly, rcvDelay, win);
                 ++portNum;
-            } catch (PortInUseException var3) {
-                System.out.println(portId.getName() + " in use by " + var3.currentOwner);
+            } catch (PortInUseException e) {
+                System.out.println(portId.getName() + " in use by " + e.currentOwner);
             }
         }
     }

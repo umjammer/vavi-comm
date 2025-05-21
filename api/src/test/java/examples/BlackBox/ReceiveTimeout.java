@@ -27,21 +27,21 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
     private SerialPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveTimeout(int var1, SerialPort port) {
+    public ReceiveTimeout(int columnSize, SerialPort port) {
         this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Timeout");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columnSize);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(SerialPort var1) {
-        this.port = var1;
+    public void setPort(SerialPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -58,11 +58,11 @@ public class ReceiveTimeout extends Panel implements MouseListener, ActionListen
         this.data.setText(String.valueOf(this.getValue()));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int rcvTimeout) {
         if (this.port != null) {
-            if (var1 > 0) {
+            if (rcvTimeout > 0) {
                 try {
-                    this.port.enableReceiveTimeout(var1);
+                    this.port.enableReceiveTimeout(rcvTimeout);
                 } catch (UnsupportedCommOperationException e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                 }

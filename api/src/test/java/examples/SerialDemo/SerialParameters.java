@@ -14,30 +14,30 @@ public class SerialParameters {
         this("", 9600, 0, 0, 8, 1, 0);
     }
 
-    public SerialParameters(String var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-        this.portName = var1;
-        this.baudRate = var2;
-        this.flowControlIn = var3;
-        this.flowControlOut = var4;
-        this.databits = var5;
-        this.stopbits = var6;
-        this.parity = var7;
+    public SerialParameters(String portName, int baudRate, int flowControlIn, int flowControlOut, int databits, int stopbits, int parity) {
+        this.portName = portName;
+        this.baudRate = baudRate;
+        this.flowControlIn = flowControlIn;
+        this.flowControlOut = flowControlOut;
+        this.databits = databits;
+        this.stopbits = stopbits;
+        this.parity = parity;
     }
 
-    public void setPortName(String var1) {
-        this.portName = var1;
+    public void setPortName(String portName) {
+        this.portName = portName;
     }
 
     public String getPortName() {
         return this.portName;
     }
 
-    public void setBaudRate(int var1) {
-        this.baudRate = var1;
+    public void setBaudRate(int baudRate) {
+        this.baudRate = baudRate;
     }
 
-    public void setBaudRate(String var1) {
-        this.baudRate = Integer.parseInt(var1);
+    public void setBaudRate(String baudRate) {
+        this.baudRate = Integer.parseInt(baudRate);
     }
 
     public int getBaudRate() {
@@ -48,12 +48,12 @@ public class SerialParameters {
         return Integer.toString(this.baudRate);
     }
 
-    public void setFlowControlIn(int var1) {
-        this.flowControlIn = var1;
+    public void setFlowControlIn(int flowControlIn) {
+        this.flowControlIn = flowControlIn;
     }
 
-    public void setFlowControlIn(String var1) {
-        this.flowControlIn = SerialParameters.stringToFlow(var1);
+    public void setFlowControlIn(String flowControlIn) {
+        this.flowControlIn = SerialParameters.stringToFlow(flowControlIn);
     }
 
     public int getFlowControlIn() {
@@ -64,12 +64,12 @@ public class SerialParameters {
         return this.flowToString(this.flowControlIn);
     }
 
-    public void setFlowControlOut(int var1) {
-        this.flowControlOut = var1;
+    public void setFlowControlOut(int flowControlOut) {
+        this.flowControlOut = flowControlOut;
     }
 
-    public void setFlowControlOut(String var1) {
-        this.flowControlOut = SerialParameters.stringToFlow(var1);
+    public void setFlowControlOut(String flowControlOut) {
+        this.flowControlOut = SerialParameters.stringToFlow(flowControlOut);
     }
 
     public int getFlowControlOut() {
@@ -80,27 +80,26 @@ public class SerialParameters {
         return this.flowToString(this.flowControlOut);
     }
 
-    public void setDatabits(int var1) {
-        this.databits = var1;
+    public void setDatabits(int databits) {
+        this.databits = databits;
     }
 
-    public void setDatabits(String var1) {
-        if (var1.equals("5")) {
+    public void setDatabits(String databits) {
+        if (databits.equals("5")) {
             this.databits = 5;
         }
 
-        if (var1.equals("6")) {
+        if (databits.equals("6")) {
             this.databits = 6;
         }
 
-        if (var1.equals("7")) {
+        if (databits.equals("7")) {
             this.databits = 7;
         }
 
-        if (var1.equals("8")) {
+        if (databits.equals("8")) {
             this.databits = 8;
         }
-
     }
 
     public int getDatabits() {
@@ -122,23 +121,22 @@ public class SerialParameters {
         }
     }
 
-    public void setStopbits(int var1) {
-        this.stopbits = var1;
+    public void setStopbits(int stopbits) {
+        this.stopbits = stopbits;
     }
 
-    public void setStopbits(String var1) {
-        if (var1.equals("1")) {
+    public void setStopbits(String stopbits) {
+        if (stopbits.equals("1")) {
             this.stopbits = 1;
         }
 
-        if (var1.equals("1.5")) {
+        if (stopbits.equals("1.5")) {
             this.stopbits = 3;
         }
 
-        if (var1.equals("2")) {
+        if (stopbits.equals("2")) {
             this.stopbits = 2;
         }
-
     }
 
     public int getStopbits() {
@@ -158,20 +156,20 @@ public class SerialParameters {
         }
     }
 
-    public void setParity(int var1) {
-        this.parity = var1;
+    public void setParity(int parity) {
+        this.parity = parity;
     }
 
-    public void setParity(String var1) {
-        if (var1.equals("None")) {
+    public void setParity(String parity) {
+        if (parity.equals("None")) {
             this.parity = 0;
         }
 
-        if (var1.equals("Even")) {
+        if (parity.equals("Even")) {
             this.parity = 2;
         }
 
-        if (var1.equals("Odd")) {
+        if (parity.equals("Odd")) {
             this.parity = 1;
         }
 
@@ -194,18 +192,18 @@ public class SerialParameters {
         }
     }
 
-    private static int stringToFlow(String var1) {
-        return switch (var1) {
+    private static int stringToFlow(String flow) {
+        return switch (flow) {
             case "None" -> 0;
             case "Xon/Xoff Out" -> 8;
             case "Xon/Xoff In" -> 4;
             case "RTS/CTS In" -> 1;
-            default -> var1.equals("RTS/CTS Out") ? 2 : 0;
+            default -> flow.equals("RTS/CTS Out") ? 2 : 0;
         };
     }
 
-    String flowToString(int var1) {
-        switch (var1) {
+    String flowToString(int flow) {
+        switch (flow) {
             case 0:
                 return "None";
             case 1:

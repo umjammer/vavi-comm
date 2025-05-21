@@ -14,37 +14,37 @@ public class PortRequestedDialog extends Dialog implements ActionListener {
 
     private final SerialDemo parent;
 
-    public PortRequestedDialog(SerialDemo var1) {
-        super(var1, "Port Requested!", true);
-        this.parent = var1;
-        String var2 = "Your port has been requested";
-        String var3 = "by an other application.";
-        String var4 = "Do you want to give up your port?";
-        Panel var5 = new Panel();
-        var5.setLayout(new GridLayout(3, 1));
-        var5.add(new Label(var2, 1));
-        var5.add(new Label(var3, 1));
-        var5.add(new Label(var4, 1));
-        this.add(var5, "Center");
-        Panel var6 = new Panel();
-        Button var7 = new Button("Yes");
-        var7.addActionListener(this);
-        var6.add(var7);
-        Button var8 = new Button("No");
-        var8.addActionListener(this);
-        var6.add(var8);
-        this.add(var6, "South");
-        FontMetrics var9 = this.getFontMetrics(this.getFont());
-        int var10 = Math.max(var9.stringWidth(var2), Math.max(var9.stringWidth(var3), var9.stringWidth(var4)));
-        this.setSize(var10 + 40, 150);
-        this.setLocation(var1.getLocationOnScreen().x + 30, var1.getLocationOnScreen().y + 30);
+    public PortRequestedDialog(SerialDemo owner) {
+        super(owner, "Port Requested!", true);
+        this.parent = owner;
+        String text1 = "Your port has been requested";
+        String text2 = "by an other application.";
+        String text3 = "Do you want to give up your port?";
+        Panel panel = new Panel();
+        panel.setLayout(new GridLayout(3, 1));
+        panel.add(new Label(text1, 1));
+        panel.add(new Label(text2, 1));
+        panel.add(new Label(text3, 1));
+        this.add(panel, "Center");
+        Panel centerPanel = new Panel();
+        Button buttonYes = new Button("Yes");
+        buttonYes.addActionListener(this);
+        centerPanel.add(buttonYes);
+        Button buttonNo = new Button("No");
+        buttonNo.addActionListener(this);
+        centerPanel.add(buttonNo);
+        this.add(centerPanel, "South");
+        FontMetrics fontMetrics = this.getFontMetrics(this.getFont());
+        int width = Math.max(fontMetrics.stringWidth(text1), Math.max(fontMetrics.stringWidth(text2), fontMetrics.stringWidth(text3)));
+        this.setSize(width + 40, 150);
+        this.setLocation(owner.getLocationOnScreen().x + 30, owner.getLocationOnScreen().y + 30);
         this.setVisible(true);
     }
 
     @Override
-    public void actionPerformed(ActionEvent var1) {
-        String var2 = var1.getActionCommand();
-        if (var2.equals("Yes")) {
+    public void actionPerformed(ActionEvent event) {
+        String actionCommand = event.getActionCommand();
+        if (actionCommand.equals("Yes")) {
             this.parent.portClosed();
         }
 

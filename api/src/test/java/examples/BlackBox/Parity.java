@@ -11,13 +11,13 @@ class Parity extends Choice implements ItemListener {
 
     private final SerialPortDisplay owner;
 
-    public Parity(SerialPortDisplay var1) {
+    public Parity(SerialPortDisplay owner) {
         this.add("Unknown");
         this.add("None");
         this.add("Odd");
         this.add("Even");
         this.addItemListener(this);
-        this.owner = var1;
+        this.owner = owner;
     }
 
     protected void showValue() {
@@ -42,22 +42,22 @@ class Parity extends Choice implements ItemListener {
     }
 
     @Override
-    public void itemStateChanged(ItemEvent var1) {
-        String var3 = (String) var1.getItem();
-        byte var4 = 0;
-        switch (var3) {
-            case "None" -> var4 = 0;
-            case "Odd" -> var4 = 1;
-            case "Even" -> var4 = 2;
+    public void itemStateChanged(ItemEvent event) {
+        String item = (String) event.getItem();
+        byte parity = 0;
+        switch (item) {
+            case "None" -> parity = 0;
+            case "Odd" -> parity = 1;
+            case "Even" -> parity = 2;
             default -> this.showValue();
         }
 
-        SerialPort var2 = this.owner.port;
-        if (var4 > 0 && var2 != null) {
+        SerialPort port = this.owner.port;
+        if (parity > 0 && port != null) {
             try {
-                var2.setSerialPortParams(var2.getBaudRate(), var2.getDataBits(), var2.getStopBits(), var4);
-            } catch (UnsupportedCommOperationException var6) {
-                System.out.println("Cannot set parity to " + var3 + " for port " + var2.getName());
+                port.setSerialPortParams(port.getBaudRate(), port.getDataBits(), port.getStopBits(), parity);
+            } catch (UnsupportedCommOperationException e) {
+                System.out.println("Cannot set parity to " + item + " for port " + port.getName());
             }
         }
 

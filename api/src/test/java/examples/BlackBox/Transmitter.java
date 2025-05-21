@@ -29,7 +29,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
     private boolean first = true;
     static final String testString = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\nabcdefghijklmnopqrstuvwxyz\r\n1234567890\r\n";
 
-    public Transmitter(SerialPortDisplay owner, int var2, int var3) {
+    public Transmitter(SerialPortDisplay owner, int rows, int columns) {
         this.owner = owner;
         this.setLayout(new BorderLayout());
         this.p = new Panel();
@@ -42,7 +42,7 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.p1.add("East", this.auto);
         this.p.add(this.p1);
         this.add("North", this.p);
-        this.text = new TextArea(var2, var3);
+        this.text = new TextArea(rows, columns);
         this.text.append("Type here");
         this.text.addTextListener(this);
         this.add("Center", this.text);
@@ -53,8 +53,8 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.offColor = Color.black;
     }
 
-    public void setPort(SerialPort var1) {
-        this.counter.setPort(var1);
+    public void setPort(SerialPort port) {
+        this.counter.setPort(port);
     }
 
     public void showValues() {
@@ -87,24 +87,23 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
         this.sendData();
     }
 
-    public void sendString(String var1) {
-        int var2 = var1.length();
-        if (var2 > 0) {
+    public void sendString(String string) {
+        int length = string.length();
+        if (length > 0) {
             this.owner.ctlSigs.BE = false;
 
             try {
-                this.owner.out.write(var1.getBytes());
-                this.counter.incrementValue(var2);
+                this.owner.out.write(string.getBytes());
+                this.counter.incrementValue(length);
                 this.owner.ctlSigs.showValues();
                 this.owner.ctlSigs.showErrorValues();
-            } catch (IOException var4) {
+            } catch (IOException e) {
                 if (this.owner.open) {
                     System.out.println(this.owner.getPort().getName() + ": Cannot write to output stream");
                     this.auto.setState(false);
                 }
             }
         }
-
     }
 
     private void sendData() {
@@ -113,11 +112,10 @@ public class Transmitter extends Panel implements TextListener, ItemListener, Ru
                 this.sendString(testString);
             }
         } else {
-            String var1 = this.text.getText();
-            this.sendString(var1);
+            String text = this.text.getText();
+            this.sendString(text);
             this.text.setText("");
         }
-
     }
 
     @Override

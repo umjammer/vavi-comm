@@ -15,19 +15,19 @@ public class ByteCounter extends Panel implements MouseListener {
     private final Label countLabel;
     private final TextField counter;
 
-    public ByteCounter(String label, int var2, int value) {
+    public ByteCounter(String text, int columns, int value) {
         this.setLayout(new BorderLayout());
-        this.countLabel = new Label(label);
+        this.countLabel = new Label(text);
         this.countLabel.addMouseListener(this);
         this.add("West", this.countLabel);
-        this.counter = new TextField(String.valueOf(value), var2);
+        this.counter = new TextField(String.valueOf(value), columns);
         this.add("East", this.counter);
         this.value = value;
         this.defaultValue = value;
     }
 
-    public ByteCounter(String label, int var2) {
-        this(label, var2, 0);
+    public ByteCounter(String text, int columns) {
+        this(text, columns, 0);
     }
 
     public long getValue() {
@@ -43,8 +43,8 @@ public class ByteCounter extends Panel implements MouseListener {
         this.defaultValue = defaultValue;
     }
 
-    public void incrementValue(long increment) {
-        this.value += increment;
+    public void incrementValue(long value) {
+        this.value += value;
         this.counter.setText(String.valueOf(this.value));
     }
 

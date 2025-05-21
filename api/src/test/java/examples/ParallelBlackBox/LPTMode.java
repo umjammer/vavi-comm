@@ -11,7 +11,7 @@ class LPTMode extends Choice implements ItemListener {
 
     private final ParallelPortDisplay owner;
 
-    public LPTMode(ParallelPortDisplay var1) {
+    public LPTMode(ParallelPortDisplay owner) {
         this.add("Unknown");
         this.add("Any");
         this.add("ECP");
@@ -20,11 +20,11 @@ class LPTMode extends Choice implements ItemListener {
         this.add("PS2");
         this.add("SPP");
         this.addItemListener(this);
-        this.owner = var1;
+        this.owner = owner;
     }
 
     protected void showValue() {
-        ParallelPort var1 = this.owner.port;
+        ParallelPort port = this.owner.port;
         if (this.owner.open) {
             switch (this.owner.port.getMode()) {
                 case 0:
@@ -51,36 +51,34 @@ class LPTMode extends Choice implements ItemListener {
         } else {
             this.select("Unknown");
         }
-
     }
 
     @Override
-    public void itemStateChanged(ItemEvent var1) {
-        String var3 = (String) var1.getItem();
-        boolean var4 = false;
-        byte var7;
-        switch (var3) {
-            case "Any" -> var7 = 0;
-            case "ECP" -> var7 = 4;
-            case "EPP" -> var7 = 3;
-            case "NIBBLE" -> var7 = 5;
-            case "PS2" -> var7 = 2;
+    public void itemStateChanged(ItemEvent event) {
+        String item = (String) event.getItem();
+        int mode;
+        switch (item) {
+            case "Any" -> mode = 0;
+            case "ECP" -> mode = 4;
+            case "EPP" -> mode = 3;
+            case "NIBBLE" -> mode = 5;
+            case "PS2" -> mode = 2;
             default -> {
-                if (!var3.equals("SPP")) {
+                if (!item.equals("SPP")) {
                     this.showValue();
                     return;
                 }
 
-                var7 = 1;
+                mode = 1;
             }
         }
 
-        ParallelPort var2 = this.owner.port;
-        if (var2 != null) {
+        ParallelPort port = this.owner.port;
+        if (port != null) {
             try {
-                var2.setMode(var7);
-            } catch (UnsupportedCommOperationException var6) {
-                System.out.println("Cannot set mode to " + var3 + " for port " + var2.getName());
+                port.setMode(mode);
+            } catch (UnsupportedCommOperationException e) {
+                System.out.println("Cannot set mode to " + item + " for port " + port.getName());
             }
         }
 

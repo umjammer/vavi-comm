@@ -13,28 +13,28 @@ import java.awt.event.ActionListener;
 
 public class AlertDialog extends Dialog implements ActionListener {
 
-    public AlertDialog(Frame var1, String var2, String var3, String var4, String var5) {
-        super(var1, var2, true);
-        Panel var6 = new Panel();
-        var6.setLayout(new GridLayout(3, 1));
-        var6.add(new Label(var3, 1));
-        var6.add(new Label(var4, 1));
-        var6.add(new Label(var5, 1));
-        this.add(var6, "Center");
-        Panel var7 = new Panel();
-        Button var8 = new Button("OK");
-        var8.addActionListener(this);
-        var7.add(var8);
-        this.add(var7, "South");
-        FontMetrics var9 = this.getFontMetrics(this.getFont());
-        int var10 = Math.max(var9.stringWidth(var3), Math.max(var9.stringWidth(var4), var9.stringWidth(var5)));
-        this.setSize(var10 + 40, 150);
-        this.setLocation(var1.getLocationOnScreen().x + 30, var1.getLocationOnScreen().y + 30);
+    public AlertDialog(Frame owner, String title, String lebel1, String lebel2, String lebel3) {
+        super(owner, title, true);
+        Panel centerPanel = new Panel();
+        centerPanel.setLayout(new GridLayout(3, 1));
+        centerPanel.add(new Label(lebel1, 1));
+        centerPanel.add(new Label(lebel2, 1));
+        centerPanel.add(new Label(lebel3, 1));
+        this.add(centerPanel, "Center");
+        Panel buttonPanel = new Panel();
+        Button button = new Button("OK");
+        button.addActionListener(this);
+        buttonPanel.add(button);
+        this.add(buttonPanel, "South");
+        FontMetrics fontMetrics = this.getFontMetrics(this.getFont());
+        int width = Math.max(fontMetrics.stringWidth(lebel1), Math.max(fontMetrics.stringWidth(lebel2), fontMetrics.stringWidth(lebel3)));
+        this.setSize(width + 40, 150);
+        this.setLocation(owner.getLocationOnScreen().x + 30, owner.getLocationOnScreen().y + 30);
         this.setVisible(true);
     }
 
     @Override
-    public void actionPerformed(ActionEvent var1) {
+    public void actionPerformed(ActionEvent event) {
         this.setVisible(false);
         this.dispose();
     }

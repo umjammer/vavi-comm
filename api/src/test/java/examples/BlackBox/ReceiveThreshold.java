@@ -27,21 +27,21 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
     private SerialPort port = null;
     private boolean inputBuffer;
 
-    public ReceiveThreshold(int var1, SerialPort port) {
+    public ReceiveThreshold(int columns, SerialPort port) {
         this.setPort(port);
         this.setLayout(new BorderLayout());
         this.label = new Label("Threshold");
         this.label.addMouseListener(this);
         this.add("West", this.label);
-        this.data = new TextField(String.valueOf(this.defaultValue), var1);
+        this.data = new TextField(String.valueOf(this.defaultValue), columns);
         this.data.addActionListener(this);
         this.add("East", this.data);
         this.showValue();
         this.defaultValue = this.value;
     }
 
-    public void setPort(SerialPort var1) {
-        this.port = var1;
+    public void setPort(SerialPort port) {
+        this.port = port;
     }
 
     public int getValue() {
@@ -58,13 +58,13 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
         this.data.setText(String.valueOf(this.getValue()));
     }
 
-    public void setValue(int var1) {
+    public void setValue(int thresh) {
         if (this.port != null) {
-            if (var1 > 0) {
+            if (thresh > 0) {
                 try {
-                    this.port.enableReceiveThreshold(var1);
-                } catch (UnsupportedCommOperationException var3) {
-                    logger.log(Level.ERROR, var3.getMessage(), var3);
+                    this.port.enableReceiveThreshold(thresh);
+                } catch (UnsupportedCommOperationException e) {
+                    logger.log(Level.ERROR, e.getMessage(), e);
                 }
             } else {
                 this.port.disableReceiveThreshold();
@@ -74,8 +74,8 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
         this.showValue();
     }
 
-    public void setDefaultValue(int var1) {
-        this.defaultValue = var1;
+    public void setDefaultValue(int defaultValue) {
+        this.defaultValue = defaultValue;
     }
 
     @Override
@@ -83,9 +83,9 @@ public class ReceiveThreshold extends Panel implements MouseListener, ActionList
         String actionCommand = event.getActionCommand();
 
         try {
-            int var3 = Integer.parseInt(actionCommand);
-            this.setValue(var3);
-        } catch (NumberFormatException var4) {
+            int thresh = Integer.parseInt(actionCommand);
+            this.setValue(thresh);
+        } catch (NumberFormatException e) {
             System.out.println("Bad value = " + event.getActionCommand());
             this.showValue();
         }

@@ -30,6 +30,10 @@
 
 package purejavacomm;
 
+import javax.comm.CommDriver;
+import javax.comm.CommPort;
+
+
 public class PureJavaCommDriver implements CommDriver {
 
     @Override

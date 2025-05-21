@@ -13,4 +13,6 @@
     <module>api</module>
     <module>purejavacomm</module>
   </modules>
+
+  <name>vavi-comm</name>
 </project>

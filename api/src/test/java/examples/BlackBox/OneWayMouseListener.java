@@ -8,29 +8,29 @@ class OneWayMouseListener implements MouseListener {
 
     final CtlSigDisplay owner;
 
-    public OneWayMouseListener(CtlSigDisplay var1) {
-        this.owner = var1;
+    public OneWayMouseListener(CtlSigDisplay owner) {
+        this.owner = owner;
     }
 
     @Override
-    public void mouseClicked(MouseEvent var1) {
+    public void mouseClicked(MouseEvent event) {
     }
 
     @Override
-    public void mouseEntered(MouseEvent var1) {
+    public void mouseEntered(MouseEvent event) {
     }
 
     @Override
-    public void mouseExited(MouseEvent var1) {
+    public void mouseExited(MouseEvent event) {
     }
 
     @Override
-    public void mousePressed(MouseEvent var1) {
-        ToggleLabel var2 = (ToggleLabel) var1.getComponent();
-        var2.setState(false);
+    public void mousePressed(MouseEvent event) {
+        ToggleLabel component = (ToggleLabel) event.getComponent();
+        component.setState(false);
     }
 
     @Override
-    public void mouseReleased(MouseEvent var1) {
+    public void mouseReleased(MouseEvent event) {
     }
 }

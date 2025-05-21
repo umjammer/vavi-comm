@@ -38,6 +38,11 @@ import java.io.OutputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.util.TooManyListenersException;
+import javax.comm.PortInUseException;
+import javax.comm.SerialPort;
+import javax.comm.SerialPortEvent;
+import javax.comm.SerialPortEventListener;
+import javax.comm.UnsupportedCommOperationException;
 import com.sun.jna.Native;
 
 import jtermios.JTermios;
@@ -437,7 +442,7 @@ public class PureJavaSerialPort extends SerialPort {
     synchronized public void setSerialPortParams(int baudRate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException {
         checkState();
         synchronized (m_Termios) {
-            Termios prev = new Termios();// (termios);
+            Termios prev = new Termios(); // (termios);
 
             // save a copy in case we need to restore it
             prev.set(m_Termios);
@@ -732,7 +737,7 @@ public class PureJavaSerialPort extends SerialPort {
                     checkState();
                     if (ioctl(m_FD, FIONREAD, im_Available) < 0) {
                         PureJavaSerialPort.this.close();
-                        System.out.println(Native.getLastError());
+                        logger.log(Level.DEBUG, Native.getLastError());
                         throw new IOException();
                     }
                     return im_Available[0];
@@ -1102,7 +1107,7 @@ public class PureJavaSerialPort extends SerialPort {
                 Thread.currentThread().interrupt();
             }
             if (tries-- < 0)
-                throw new PortInUseException("Unknown Application", errno);
+                throw new PortInUseException("Unknown Application: " + errno);
         }
 
         m_MinVTIME = Integer.getInteger("purejavacomm.minvtime", 100);

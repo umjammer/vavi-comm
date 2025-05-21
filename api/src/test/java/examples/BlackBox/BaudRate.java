@@ -36,9 +36,9 @@ class BaudRate extends Choice implements ItemListener {
     }
 
     protected void showValue() {
-        SerialPort var1 = this.owner.port;
+        SerialPort port = this.owner.port;
         if (this.owner.open) {
-            this.select(String.valueOf(var1.getBaudRate()));
+            this.select(String.valueOf(port.getBaudRate()));
         } else {
             this.select("Unknown");
         }
@@ -55,7 +55,7 @@ class BaudRate extends Choice implements ItemListener {
             if (baudRate > 0 && port != null) {
                 try {
                     port.setSerialPortParams(baudRate, port.getDataBits(), port.getStopBits(), port.getParity());
-                } catch (UnsupportedCommOperationException var6) {
+                } catch (UnsupportedCommOperationException e) {
                     System.out.println("Cannot set baud rate to " + item + " for port " + port.getName());
                 }
             }

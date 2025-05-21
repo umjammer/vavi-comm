@@ -9,8 +9,8 @@ class ConvertedOutputStream extends OutputStream {
     final OutputStream outstream;
     private int prev = 0;
 
-    ConvertedOutputStream(OutputStream var1) {
-        this.outstream = var1;
+    ConvertedOutputStream(OutputStream outstream) {
+        this.outstream = outstream;
     }
 
     @Override
@@ -19,16 +19,16 @@ class ConvertedOutputStream extends OutputStream {
     }
 
     @Override
-    public void write(int var1) throws IOException {
-        if (var1 == 10) {
+    public void write(int prev) throws IOException {
+        if (prev == 10) {
             if (this.prev != 13) {
                 this.outstream.write(13);
             }
-        } else if (var1 == 13 && this.prev != 10) {
+        } else if (prev == 13 && this.prev != 10) {
             this.outstream.write(10);
         }
 
-        this.prev = var1;
-        this.outstream.write(var1);
+        this.prev = prev;
+        this.outstream.write(prev);
     }
 }

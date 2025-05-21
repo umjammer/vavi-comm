@@ -10,8 +10,8 @@ public class ToggleLabel extends Label {
     private final Color offColor;
     private boolean state;
 
-    public ToggleLabel(String var1) {
-        super(var1);
+    public ToggleLabel(String text) {
+        super(text);
         this.onColor = Color.green;
         this.offColor = Color.black;
         this.state = false;
@@ -22,8 +22,8 @@ public class ToggleLabel extends Label {
         return this.state;
     }
 
-    public void setState(boolean var1) {
-        this.state = var1;
-        this.setForeground(var1 ? this.onColor : this.offColor);
+    public void setState(boolean state) {
+        this.state = state;
+        this.setForeground(state ? this.onColor : this.offColor);
     }
 }

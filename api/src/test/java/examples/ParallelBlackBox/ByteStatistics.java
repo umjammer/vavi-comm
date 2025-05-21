@@ -18,10 +18,10 @@ public class ByteStatistics extends Panel {
     private final boolean inputBuffer;
     private ParallelPort port;
 
-    public ByteStatistics(String var1, int var2, ParallelPort port, boolean inputBuffer, boolean var5) {
+    public ByteStatistics(String text, int columns, ParallelPort port, boolean inputBuffer, boolean avgRate) {
         this.inputBuffer = inputBuffer;
         this.setLayout(new BorderLayout());
-        this.counter = new ByteCounter(var1, var2);
+        this.counter = new ByteCounter(text, columns);
         this.add("West", this.counter);
         this.rate = new ByteCounter("Baud Rate", 6);
         this.add("East", this.rate);
@@ -32,16 +32,11 @@ public class ByteStatistics extends Panel {
         this.lastTime = 0L;
         this.lastCount = 0L;
         this.lastBaudRate = 0L;
-        if (var5) {
-            this.avgRate = true;
-        } else {
-            this.avgRate = false;
-        }
-
+        this.avgRate = avgRate;
     }
 
-    public ByteStatistics(String var1, int var2, ParallelPort port, boolean var4) {
-        this(var1, var2, port, var4, true);
+    public ByteStatistics(String text, int columns, ParallelPort port, boolean inputBuffer) {
+        this(text, columns, port, inputBuffer, true);
     }
 
     public void setPort(ParallelPort port) {
@@ -67,17 +62,17 @@ public class ByteStatistics extends Panel {
         return this.counter.getValue();
     }
 
-    public void setValue(long var1) {
-        if (var1 == 0L) {
+    public void setValue(long value) {
+        if (value == 0L) {
             this.resetRate();
         }
 
-        this.counter.setValue(var1);
+        this.counter.setValue(value);
         this.setRate();
     }
 
-    public void incrementValue(long var1) {
-        this.counter.incrementValue(var1);
+    public void incrementValue(long value) {
+        this.counter.incrementValue(value);
         this.setRate();
     }
 
@@ -87,31 +82,30 @@ public class ByteStatistics extends Panel {
     }
 
     private void setRate() {
-        long var3 = System.currentTimeMillis();
-        long var5 = this.counter.getValue();
+        long time = System.currentTimeMillis();
+        long value = this.counter.getValue();
         if (this.rate.getValue() == 0L && this.lastBaudRate != 0L) {
             this.resetRate();
         }
 
-        if (this.lastTime != 0L && var5 != 0L && var5 >= this.lastCount) {
-            if (var3 > this.lastTime) {
-                long var1 = (var5 - this.lastCount) * (long) this.bitsPerCharacter * 1000L / (var3 - this.lastTime);
+        if (this.lastTime != 0L && value != 0L && value >= this.lastCount) {
+            if (time > this.lastTime) {
+                long longValue = (value - this.lastCount) * (long) this.bitsPerCharacter * 1000L / (time - this.lastTime);
                 if (this.avgRate) {
-                    if (this.inputBuffer && var1 < 10L) {
+                    if (this.inputBuffer && longValue < 10L) {
                         this.resetRate();
                     }
                 } else {
-                    this.lastCount = var5;
-                    this.lastTime = var3;
+                    this.lastCount = value;
+                    this.lastTime = time;
                 }
 
-                this.rate.setValue((int) var1);
-                this.lastBaudRate = var1;
+                this.rate.setValue((int) longValue);
+                this.lastBaudRate = longValue;
             }
         } else {
-            this.lastTime = var3;
-            this.lastCount = var5;
+            this.lastTime = time;
+            this.lastCount = value;
         }
-
     }
 }

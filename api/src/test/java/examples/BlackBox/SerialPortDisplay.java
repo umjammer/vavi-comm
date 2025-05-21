@@ -56,17 +56,17 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
     Receiver receiver;
     Transmitter transmitter;
 
-    public SerialPortDisplay(CommPortIdentifier var1, boolean var2, boolean var3, boolean var4, boolean var5, int var6, BlackBox var7) throws PortInUseException {
+    public SerialPortDisplay(CommPortIdentifier portID, boolean threadRcv, boolean friendly, boolean silentReceive, boolean modemMode, int rcvDelay, BlackBox owner) throws PortInUseException {
         this.setLayout(new BorderLayout());
-        this.owner = var7;
+        this.owner = owner;
         this.lineMonitor = false;
         this.outSave = null;
-        this.portID = var1;
-        this.threadRcv = var2;
-        this.friendly = var3;
-        this.rcvDelay = var6;
-        this.silentReceive = var4;
-        this.modemMode = var5;
+        this.portID = portID;
+        this.threadRcv = threadRcv;
+        this.friendly = friendly;
+        this.rcvDelay = rcvDelay;
+        this.silentReceive = silentReceive;
+        this.modemMode = modemMode;
         this.openBBPort();
     }
 
@@ -92,7 +92,7 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
 
             try {
                 this.in = this.port.getInputStream();
-            } catch (IOException var4) {
+            } catch (IOException e) {
                 System.out.println("Cannot open input stream");
             }
 
@@ -102,7 +102,7 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
                 } else {
                     this.out = this.port.getOutputStream();
                 }
-            } catch (IOException var3) {
+            } catch (IOException e) {
                 System.out.println("Cannot open output stream");
             }
 
@@ -111,8 +111,8 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
 
             try {
                 this.port.addEventListener(this);
-            } catch (TooManyListenersException var2) {
-                logger.log(Level.ERROR, var2.getMessage(), var2);
+            } catch (TooManyListenersException e) {
+                logger.log(Level.ERROR, e.getMessage(), e);
             }
 
             this.port.notifyOnCTS(true);
@@ -131,8 +131,8 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
             } else {
                 this.rcvThread = null;
             }
-        } catch (PortInUseException var5) {
-            System.out.println("Queueing open for " + this.portID.getName() + ": port in use by " + var5.currentOwner);
+        } catch (PortInUseException e) {
+            System.out.println("Queueing open for " + this.portID.getName() + ": port in use by " + e.currentOwner);
             if (this.portName != null) {
                 this.portName.setForeground(Color.yellow);
             }
@@ -180,19 +180,19 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
         return this.out;
     }
 
-    private void setOutputStream(OutputStream var1) {
+    private void setOutputStream(OutputStream out) {
         this.outSave = this.getOutputStream();
-        this.out = var1;
+        this.out = out;
     }
 
-    public void setLineMonitor(SerialPortDisplay var1, boolean var2) {
-        this.lineMonitor = var2;
-        var1.lineMonitor = var2;
+    public void setLineMonitor(SerialPortDisplay display, boolean lineMonitor) {
+        this.lineMonitor = lineMonitor;
+        display.lineMonitor = lineMonitor;
         if (this.lineMonitor) {
-            this.setOutputStream(var1.getOutputStream());
-            var1.setOutputStream(this.outSave);
+            this.setOutputStream(display.getOutputStream());
+            display.setOutputStream(this.outSave);
         } else {
-            var1.setOutputStream(this.getOutputStream());
+            display.setOutputStream(this.getOutputStream());
             this.setOutputStream(this.outSave);
         }
 
@@ -338,8 +338,8 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
     }
 
     @Override
-    public void ownershipChange(int var1) {
-        switch (var1) {
+    public void ownershipChange(int ownership) {
+        switch (ownership) {
             case 1:
                 System.out.println(this.portID.getName() + ": PORT_OWNED [by this application]");
                 break;
@@ -348,8 +348,8 @@ public class SerialPortDisplay extends Panel implements SerialPortEventListener,
                 if (this.waiting) {
                     try {
                         this.openBBPort();
-                    } catch (PortInUseException var3) {
-                        System.out.println(this.portID.getName() + " s/b free but is in use by " + var3.currentOwner);
+                    } catch (PortInUseException e) {
+                        System.out.println(this.portID.getName() + " s/b free but is in use by " + e.currentOwner);
                     }
                 }
                 break;

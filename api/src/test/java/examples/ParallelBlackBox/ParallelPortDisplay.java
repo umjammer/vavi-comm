@@ -82,7 +82,7 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
 
             try {
                 this.in = this.port.getInputStream();
-            } catch (IOException var4) {
+            } catch (IOException e) {
                 System.out.println(this.portID.getName() + ": Input stream unavailable - warning only.");
             }
 
@@ -92,7 +92,7 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
 
             try {
                 this.out = this.port.getOutputStream();
-            } catch (IOException var3) {
+            } catch (IOException e) {
                 System.out.println("Fatal Error: Cannot open output stream");
                 System.exit(-1);
             }
@@ -106,8 +106,8 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
 
             try {
                 this.port.addEventListener(this);
-            } catch (TooManyListenersException var2) {
-                logger.log(Level.ERROR, var2.getMessage(), var2);
+            } catch (TooManyListenersException e) {
+                logger.log(Level.ERROR, e.getMessage(), e);
             }
 
             this.port.notifyOnBuffer(true);
@@ -118,8 +118,8 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
             } else {
                 this.rcvThread = null;
             }
-        } catch (PortInUseException var5) {
-            System.out.println("Queueing open for " + this.portID.getName() + ": port in use by " + var5.currentOwner);
+        } catch (PortInUseException e) {
+            System.out.println("Queueing open for " + this.portID.getName() + ": port in use by " + e.currentOwner);
             if (this.portName != null) {
                 this.portName.setForeground(Color.yellow);
             }
@@ -164,19 +164,19 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
         return this.out;
     }
 
-    private void setOutputStream(OutputStream var1) {
+    private void setOutputStream(OutputStream out) {
         this.outSave = this.getOutputStream();
-        this.out = var1;
+        this.out = out;
     }
 
-    public void setLineMonitor(ParallelPortDisplay var1, boolean var2) {
-        this.lineMonitor = var2;
-        var1.lineMonitor = var2;
+    public void setLineMonitor(ParallelPortDisplay display, boolean lineMonitor) {
+        this.lineMonitor = lineMonitor;
+        display.lineMonitor = lineMonitor;
         if (this.lineMonitor) {
-            this.setOutputStream(var1.getOutputStream());
-            var1.setOutputStream(this.outSave);
+            this.setOutputStream(display.getOutputStream());
+            display.setOutputStream(this.outSave);
         } else {
-            var1.setOutputStream(this.getOutputStream());
+            display.setOutputStream(this.getOutputStream());
             this.setOutputStream(this.outSave);
         }
     }
@@ -259,11 +259,10 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
         } else {
             try {
                 this.openPBBPort();
-            } catch (PortInUseException var3) {
-                System.out.println(this.portID.getName() + " is in use by " + var3.currentOwner);
+            } catch (PortInUseException e) {
+                System.out.println(this.portID.getName() + " is in use by " + e.currentOwner);
             }
         }
-
     }
 
     @Override
@@ -271,8 +270,8 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
     }
 
     @Override
-    public void ownershipChange(int var1) {
-        switch (var1) {
+    public void ownershipChange(int ownership) {
+        switch (ownership) {
             case 1:
                 System.out.println(this.portID.getName() + ": PORT_OWNED [by this application]");
                 break;
@@ -281,8 +280,8 @@ public class ParallelPortDisplay extends Panel implements ParallelPortEventListe
                 if (this.waiting) {
                     try {
                         this.openPBBPort();
-                    } catch (PortInUseException var3) {
-                        System.out.println(this.portID.getName() + " s/b free but is in use by " + var3.currentOwner);
+                    } catch (PortInUseException e) {
+                        System.out.println(this.portID.getName() + " s/b free but is in use by " + e.currentOwner);
                     }
                 }
                 break;
