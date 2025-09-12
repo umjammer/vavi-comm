@@ -12,6 +12,9 @@
   <modules>
     <module>api</module>
     <module>purejavacomm</module>
+    <module>jserialcomm</module>
+    <module>ri</module>
+    <module>jtermios</module>
   </modules>
 
   <name>vavi-comm</name>

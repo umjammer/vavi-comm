@@ -5,16 +5,39 @@
 
 # vavi-comm
 
+Jav Comm API and Implementations
+
+| name         | status | comment          |
+|--------------|:------:|------------------|
+| ri           |   🚧   | use jtermios     |
+| purejavacomm |   🚧   | pty doesn't work |
+| jseialcomm   |   ✅️   |                  |
+
 ## Install
 
+ * [maven](https://jitpack.io/#umjammer/vavi-comm) 
+
 ## Usage
+
+```shell
+ $ socat -d -d pty,raw,echo=0,link=/tmp/vsp1,crnl,hupcl=0,clocal=1 pty,raw,echo=0,link=/tmp/vsp2,crnl,hupcl=0,clocal=1
+```
 
 ## References
 
  * https://docs.oracle.com/cd/E17802_01/products/products/javacomm/reference/api/javax/comm/package-summary.html (api javadoc)
  * https://github.com/csdl/wattdepot/tree/master/repository/javax/comm/comm/3.0-u1
+ * https://github.com/fracturedsoftware/Virtual-Serial-Port-for-OSX/tree/master/Virtual%20Serial%20Port%20for%20OSX
+ * https://github.com/nyholku/purejavacomm
+ * https://github.com/Fazecast/jSerialComm
+ * https://github.com/mkhudyakov/dosbox-serial-rs232
+ * https://github.com/StanleyAtFiServ/SimEcrTcp (rs232c ↔ tcp/ip)
 
 ## TODO
+
+ * terminal
+   * https://github.com/jline/jline3
+   * https://github.com/JetBrains/jediterm
 
 
 ---
