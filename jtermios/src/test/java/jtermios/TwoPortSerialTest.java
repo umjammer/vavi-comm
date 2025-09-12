@@ -4,9 +4,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import javax.comm.CommPortIdentifier;
 import javax.comm.SerialPort;
-
-import purejavacomm.PureJavaCommPortIdentifier;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -89,7 +88,7 @@ public class TwoPortSerialTest {
             return;
         }
 
-        SerialPort p = (SerialPort) PureJavaCommPortIdentifier.getPortIdentifier(
+        SerialPort p = (SerialPort) CommPortIdentifier.getPortIdentifier(
                 args[0]).open(TwoPortSerialTest.class.getName(), 0);
 
         p.setSerialPortParams(baudRate, dataBits, stopBits, parity);
@@ -157,7 +156,7 @@ public class TwoPortSerialTest {
             return;
         }
 
-        SerialPort p = (SerialPort) PureJavaCommPortIdentifier.getPortIdentifier(
+        SerialPort p = (SerialPort) CommPortIdentifier.getPortIdentifier(
                 args[0]).open(TwoPortSerialTest.class.getName(), 0);
 
         p.setSerialPortParams(baudRate, dataBits + requiredExtraBits,

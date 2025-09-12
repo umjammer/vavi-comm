@@ -33,11 +33,14 @@ package purejavacomm;
 import java.util.Enumeration;
 import javax.comm.CommPortIdentifier;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test16 extends TestBase {
 
     @Test
@@ -56,7 +59,7 @@ public class Test16 extends TestBase {
 
             // Check ownership of the id of our test port first
             {
-                PureJavaCommPortIdentifier id = PureJavaCommPortIdentifier.getPortIdentifier(m_Port);
+                CommPortIdentifier id = CommPortIdentifier.getPortIdentifier(m_Port);
                 if (id == null) {
                     fail("No id for this serial port");
                 }
@@ -69,24 +72,24 @@ public class Test16 extends TestBase {
             }
 
             //first call to enumerate port identifiers
-            cpiEnum = PureJavaCommPortIdentifier.getPortIdentifiers();
+            cpiEnum = CommPortIdentifier.getPortIdentifiers();
 
             //get original owner name
             while (cpiEnum.hasMoreElements()) {
-                PureJavaCommPortIdentifier cpi = (PureJavaCommPortIdentifier) cpiEnum.nextElement();
-                if (cpi.getName().equals(getPortName())) {
+                CommPortIdentifier cpi = cpiEnum.nextElement();
+                if (cpi.getName().equals(portName)) {
                     origOwnerName = cpi.getCurrentOwner();
                     break;
                 }
             }
 
             //second call to enumerate port identifiers
-            cpiEnum = PureJavaCommPortIdentifier.getPortIdentifiers();
+            cpiEnum = CommPortIdentifier.getPortIdentifiers();
 
             //get owner name again
             while (cpiEnum.hasMoreElements()) {
-                PureJavaCommPortIdentifier cpi = (PureJavaCommPortIdentifier) cpiEnum.nextElement();
-                if (cpi.getName().equals(getPortName())) {
+                CommPortIdentifier cpi = cpiEnum.nextElement();
+                if (cpi.getName().equals(portName)) {
                     checkOwnerName = cpi.getCurrentOwner();
                     break;
                 }

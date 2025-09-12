@@ -35,27 +35,43 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
-
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import javax.comm.CommPortIdentifier;
 import javax.comm.NoSuchPortException;
 import javax.comm.SerialPort;
 
+import vavi.util.Debug;
+import vavi.util.properties.annotation.Property;
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 
 import static java.lang.System.getLogger;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TestBase {
+class TestBase {
 
     private static final Logger logger = getLogger(TestBase.class.getName());
 
-    static class TestFailedException extends Exception {
-
+    static boolean localPropertiesExists() {
+logger.log(Level.DEBUG, Files.exists(Paths.get("local.properties")) + ", " + System.getProperty("user.dir"));
+        return Files.exists(Paths.get("local.properties"));
     }
+
+    @Property
+    String portDir;
+
+    @Property
+    String portName;
+
+    @Property
+    String portNamePattern;
 
     public static final String APPLICATION_NAME = "PureJavaCommTestSuite";
 
-    protected static volatile String m_TestPortName;
     protected static volatile SerialPort m_Port;
     private static volatile long m_T0;
     protected static volatile OutputStream m_Out;
@@ -70,8 +86,17 @@ public class TestBase {
         // System.setProperty("purejavacomm.usepoll", "true");
         // System.setProperty("purejavacomm.rawreadmode", "true");
 
-        init(new String[0]);
-        System.out.println("Using port: " + TestBase.getPortName());
+//        CommPortIdentifier.addPortName();
+    }
+
+    @BeforeEach
+    protected void before() throws Exception {
+        if (localPropertiesExists()) {
+            PropsEntity.Util.bind(this);
+        }
+
+        System.setProperty("purejavacomm.device.dir", portDir);
+        System.setProperty("purejavacomm.portnamepattern", portNamePattern);
     }
 
     protected static void sync(int N) throws InterruptedException {
@@ -86,15 +111,20 @@ public class TestBase {
         }
     }
 
-    static protected void openPort() throws Exception {
+    protected void openPort() throws Exception {
+        openPort(portName);
+    }
+
+    static protected void openPort(String portName) throws Exception {
         try {
-            PureJavaCommPortIdentifier portid = PureJavaCommPortIdentifier.getPortIdentifier(m_TestPortName);
+            CommPortIdentifier portid = CommPortIdentifier.getPortIdentifier(portName);
             m_Port = (SerialPort) portid.open(APPLICATION_NAME, 1000);
             m_Out = m_Port.getOutputStream();
             m_In = m_Port.getInputStream();
+Debug.print("m_In: " + m_In);
             drain(m_In);
         } catch (NoSuchPortException e) {
-            fail("could no open port '%s'".formatted(m_TestPortName));
+            fail("could no open port '%s'".formatted(portName));
         }
     }
 
@@ -167,15 +197,5 @@ public class TestBase {
             System.out.print(".");
         System.out.printf(" OK " + format, args);
         System.out.println();
-    }
-
-    static public void init(String[] args) {
-        m_TestPortName = "cu.usbserial-FTOXM3NX";
-        if (args.length > 0)
-            m_TestPortName = args[0];
-    }
-
-    static public String getPortName() {
-        return m_TestPortName;
     }
 }

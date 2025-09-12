@@ -37,6 +37,8 @@ import java.util.Random;
 import javax.comm.SerialPort;
 import javax.comm.SerialPortEvent;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -44,6 +46,7 @@ import static java.lang.System.getLogger;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test2 extends TestBase {
 
     private static final Logger logger = getLogger(Test2.class.getName());

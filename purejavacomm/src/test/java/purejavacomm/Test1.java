@@ -35,12 +35,17 @@ import java.lang.System.Logger.Level;
 
 import javax.comm.SerialPortEvent;
 
+import vavi.util.Debug;
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static java.lang.System.getLogger;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test1 extends TestBase {
 
     private static final Logger logger = getLogger(Test1.class.getName());
@@ -49,7 +54,7 @@ public class Test1 extends TestBase {
     void run() throws Exception {
         try {
             begin("Test1 - control lines ");
-            openPort();
+            openPort(portName);
             m_Port.setRTS(false);
             m_Port.setDTR(false);
             sleep();
@@ -88,6 +93,33 @@ public class Test1 extends TestBase {
             if (counts[SerialPortEvent.CD] != N / 2 - 1)
                 fail("CTS loopback failed, expected %d toggles, got %d".formatted(N / 2 - 1, counts[SerialPortEvent.CD]));
             finishedOK();
+        } finally {
+            closePort();
+        }
+    }
+
+    @Test
+    void run2() throws Exception {
+        try {
+            begin("Test2 - control lines ");
+            openPort(portName);
+
+            // In a virtual port setup (like with socat and clocal=1),
+            // the control lines are typically reported as always asserted.
+            // This test verifies that we can read those states.
+            // For a physical loopback test, these lines would toggle.
+            if (m_Port.getName().contains(portName)) { // or some other indicator for virtual port
+                logger.log(Level.INFO, "Running virtual port control line check on {0}", m_Port.getName());
+                assertTrue(m_Port.isCTS(), "CTS should be asserted on virtual port");
+                assertTrue(m_Port.isDSR(), "DSR should be asserted on virtual port");
+                assertTrue(m_Port.isCD(), "CD should be asserted on virtual port");
+                // RI is often not emulated, so we don't check it.
+            }
+
+            finishedOK();
+Debug.print("DONE");
+        } catch (Exception e) {
+Debug.printStackTrace(e);
         } finally {
             closePort();
         }

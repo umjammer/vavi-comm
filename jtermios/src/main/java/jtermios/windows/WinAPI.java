@@ -30,6 +30,8 @@
 
 package jtermios.windows;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.Arrays;
 import java.util.List;
 import com.sun.jna.FromNativeContext;
@@ -43,8 +45,9 @@ import com.sun.jna.Structure;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.win32.StdCallLibrary;
 
-import static jtermios.JTermios.JTermiosLogging.log;
-import static jtermios.JTermios.JTermiosLogging.ref;
+import static java.lang.System.getLogger;
+import static jtermios.JTermios.log;
+import static jtermios.JTermios.ref;
 
 
 /**
@@ -101,6 +104,8 @@ import static jtermios.JTermios.JTermiosLogging.ref;
 
 public class WinAPI {
 
+    private static final Logger logger = getLogger(WinAPI.class.getName());
+
     private static final Windows_kernel32_lib m_K32lib;
     private static final Windows_kernel32_lib_Direct m_K32libDM;
     private static final WaitMultiple m_K32libWM;
@@ -108,7 +113,7 @@ public class WinAPI {
     static {
         // Moved to static per JNA recommendations
         // This had to be separated out for Direct Mapping (no non-primative arrays)
-        m_K32libWM = Native.loadLibrary("kernel32", WaitMultiple.class, com.sun.jna.win32.W32APIOptions.ASCII_OPTIONS);
+        m_K32libWM = Native.load("kernel32", WaitMultiple.class, com.sun.jna.win32.W32APIOptions.ASCII_OPTIONS);
         // Added com.sun.jna.win32.W32APIOptions.ASCII_OPTIONS so we don't mix/match WString and String
         Native.register(Windows_kernel32_lib_Direct.class, NativeLibrary.getInstance("kernel32", com.sun.jna.win32.W32APIOptions.ASCII_OPTIONS));
         m_K32libDM = new Windows_kernel32_lib_Direct();
@@ -637,7 +642,7 @@ public class WinAPI {
     }
 
     static public HANDLE CreateFile(String name, int access, int sharing, SECURITY_ATTRIBUTES security, int create, int attribs, Pointer template) {
-        log = log && log(5, "> CreateFileA(%s, 0x%08X, 0x%08X, %s, 0x%08X, 0x%08X,%s)\n", name, access, sharing, security, create, attribs, template);
+        logger.log(Level.TRACE, "> CreateFileA(%s, 0x%08X, 0x%08X, %s, 0x%08X, 0x%08X,%s)".formatted(name, access, sharing, security, create, attribs, template));
         HANDLE h;
         try {
             h = m_K32lib.CreateFile(name, access, sharing, security, create, attribs, template);
@@ -646,13 +651,13 @@ public class WinAPI {
             h = INVALID_HANDLE_VALUE;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< CreateFileA(%s, 0x%08X, 0x%08X, %s, 0x%08X, 0x%08X,%s) => %s\n", name, access, sharing, security, create, attribs, template, h);
+        logger.log(Level.TRACE, "< CreateFileA(%s, 0x%08X, 0x%08X, %s, 0x%08X, 0x%08X,%s) => %s".formatted(name, access, sharing, security, create, attribs, template, h));
         return h;
     }
 
     // This is for synchronous writes only
     static public boolean WriteFile(HANDLE hFile, byte[] buf, int wrn, int[] nwrtn) {
-        log = log && log(5, "> WriteFile(%s, %s, %d, [%d])\n", hFile, log(buf, wrn), wrn, nwrtn[0]);
+        logger.log(Level.TRACE, "> WriteFile(%s, %s, %d, [%d])".formatted(hFile, log(buf, wrn), wrn, nwrtn[0]));
         boolean res;
         try {
             res = m_K32lib.WriteFile(hFile, buf, wrn, nwrtn, null);
@@ -661,13 +666,13 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< WriteFile(%s, %s, %d, [%d]) => %s\n", hFile, log(buf, wrn), wrn, nwrtn[0], res);
+        logger.log(Level.TRACE, "< WriteFile(%s, %s, %d, [%d]) => %s".formatted(hFile, log(buf, wrn), wrn, nwrtn[0], res));
         return res;
     }
 
     // This can be used with synchronous as well as overlapped writes
     static public boolean WriteFile(HANDLE hFile, Pointer buf, int wrn, int[] nwrtn, OVERLAPPED ovrlp) {
-        log = log && log(5, "> WriteFile(%s, %s, %d, [%d], %s)\n", hFile, log(buf.getByteArray(0, wrn), 5), wrn, nwrtn[0], ref(ovrlp));
+        logger.log(Level.TRACE, "> WriteFile(%s, %s, %d, [%d], %s)".formatted(hFile, log(buf.getByteArray(0, wrn), 5), wrn, nwrtn[0], ref(ovrlp)));
         boolean res;
         try {
             res = m_K32lib.WriteFile(hFile, buf, wrn, nwrtn, ovrlp.getPointer());
@@ -676,13 +681,13 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< WriteFile(%s, %s, %d, [%d], %s) => %s\n", hFile, log(buf.getByteArray(0, wrn), 5), wrn, nwrtn[0], ref(ovrlp), res);
+        logger.log(Level.TRACE, "< WriteFile(%s, %s, %d, [%d], %s) => %s".formatted(hFile, log(buf.getByteArray(0, wrn), 5), wrn, nwrtn[0], ref(ovrlp), res));
         return res;
     }
 
     // This is for synchronous reads only
     static public boolean ReadFile(HANDLE hFile, byte[] buf, int rdn, int[] nrd) {
-        log = log && log(5, "> ReadFile(%s, %s, %d, [%d])\n", hFile, log(buf, rdn), rdn, nrd[0]);
+        logger.log(Level.TRACE, "> ReadFile(%s, %s, %d, [%d])".formatted(hFile, log(buf, rdn), rdn, nrd[0]));
         boolean res;
         try {
             res = m_K32lib.ReadFile(hFile, buf, rdn, nrd, null);
@@ -691,13 +696,13 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< ReadFile(%s, %s, %d, [%d]) => %s\n", hFile, log(buf, rdn), rdn, nrd[0], res);
+        logger.log(Level.TRACE, "< ReadFile(%s, %s, %d, [%d]) => %s".formatted(hFile, log(buf, rdn), rdn, nrd[0], res));
         return res;
     }
 
     // This can be used with synchronous as well as overlapped reads
     static public boolean ReadFile(HANDLE hFile, Pointer buf, int rdn, int[] nrd, OVERLAPPED ovrlp) {
-        log = log && log(5, "> ReadFile(%s, %s, %d, [%d], %s)\n", hFile, log(buf.getByteArray(0, rdn), 5), rdn, nrd[0], ref(ovrlp));
+        logger.log(Level.TRACE, "> ReadFile(%s, %s, %d, [%d], %s)".formatted(hFile, log(buf.getByteArray(0, rdn), 5), rdn, nrd[0], ref(ovrlp)));
         boolean res;
         try {
             res = m_K32lib.ReadFile(hFile, buf, rdn, nrd, ovrlp.getPointer());
@@ -706,12 +711,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< ReadFile(%s, %s, %d, [%d], %s) => %s\n", hFile, log(buf.getByteArray(0, rdn), 5), rdn, nrd[0], ref(ovrlp), res);
+        logger.log(Level.TRACE, "< ReadFile(%s, %s, %d, [%d], %s) => %s".formatted(hFile, log(buf.getByteArray(0, rdn), 5), rdn, nrd[0], ref(ovrlp), res));
         return res;
     }
 
     static public boolean FlushFileBuffers(HANDLE hFile) {
-        log = log && log(5, "> FlushFileBuffers(%s)\n", hFile);
+        logger.log(Level.TRACE, "> FlushFileBuffers(%s)".formatted(hFile));
         boolean res;
         try {
             res = m_K32lib.FlushFileBuffers(hFile);
@@ -720,12 +725,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< FlushFileBuffers(%s) => %s\n", hFile, res);
+        logger.log(Level.TRACE, "< FlushFileBuffers(%s) => %s".formatted(hFile, res));
         return res;
     }
 
     static public boolean PurgeComm(HANDLE hFile, int qmask) {
-        log = log && log(5, "> PurgeComm(%s,0x%08X)\n", hFile, qmask);
+        logger.log(Level.TRACE, "> PurgeComm(%s,0x%08X)".formatted(hFile, qmask));
         boolean res;
         try {
             res = m_K32lib.PurgeComm(hFile, qmask);
@@ -734,12 +739,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< PurgeComm(%s,0x%08X) => %s\n", hFile, qmask, res);
+        logger.log(Level.TRACE, "< PurgeComm(%s,0x%08X) => %s".formatted(hFile, qmask, res));
         return res;
     }
 
     static public boolean CancelIo(HANDLE hFile) {
-        log = log && log(5, "> CancelIo(%s)\n", hFile);
+        logger.log(Level.TRACE, "> CancelIo(%s)".formatted(hFile));
         boolean res;
         try {
             res = m_K32lib.CancelIo(hFile);
@@ -748,12 +753,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< CancelIo(%s) => %s\n", hFile, res);
+        logger.log(Level.TRACE, "< CancelIo(%s) => %s".formatted(hFile, res));
         return res;
     }
 
     static public boolean CloseHandle(HANDLE hFile) {
-        log = log && log(5, "> CloseHandle(%s)\n", hFile);
+        logger.log(Level.TRACE, "> CloseHandle(%s)".formatted(hFile));
         boolean res;
         try {
             res = m_K32lib.CloseHandle(hFile);
@@ -762,12 +767,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< CloseHandle(%s) => %s\n", hFile, res);
+        logger.log(Level.TRACE, "< CloseHandle(%s) => %s".formatted(hFile, res));
         return res;
     }
 
     static public boolean ClearCommError(HANDLE hFile, int[] n, COMSTAT s) {
-        log = log && log(5, "> ClearCommError(%s, [%d], %s)\n", hFile, n[0], s);
+        logger.log(Level.TRACE, "> ClearCommError(%s, [%d], %s)".formatted(hFile, n[0], s));
         boolean res;
         try {
             res = m_K32lib.ClearCommError(hFile, n, s);
@@ -776,12 +781,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< ClearCommError(%s, [%d], %s) => %s\n", hFile, n[0], s, res);
+        logger.log(Level.TRACE, "< ClearCommError(%s, [%d], %s) => %s".formatted(hFile, n[0], s, res));
         return res;
     }
 
     static public boolean SetCommMask(HANDLE hFile, int mask) {
-        log = log && log(5, "> SetCommMask(%s, 0x%08X)\n", hFile, mask);
+        logger.log(Level.TRACE, "> SetCommMask(%s, 0x%08X)".formatted(hFile, mask));
         boolean res;
         try {
             res = m_K32lib.SetCommMask(hFile, mask);
@@ -790,12 +795,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< SetCommMask(%s, 0x%08X) => %s\n", hFile, mask, res);
+        logger.log(Level.TRACE, "< SetCommMask(%s, 0x%08X) => %s".formatted(hFile, mask, res));
         return res;
     }
 
     static public boolean GetCommMask(HANDLE hFile, int[] mask) {
-        log = log && log(5, "> GetCommMask(%s, [0x%08X])\n", hFile, mask[0]);
+        logger.log(Level.TRACE, "> GetCommMask(%s, [0x%08X])".formatted(hFile, mask[0]));
         boolean res;
         try {
             res = m_K32lib.GetCommMask(hFile, mask);
@@ -804,12 +809,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< GetCommMask(%s, [0x%08X]) => %s\n", hFile, mask[0], res);
+        logger.log(Level.TRACE, "< GetCommMask(%s, [0x%08X]) => %s".formatted(hFile, mask[0], res));
         return res;
     }
 
     static public boolean GetCommState(HANDLE hFile, DCB dcb) {
-        log = log && log(5, "> GetCommState(%s, %s)\n", hFile, dcb);
+        logger.log(Level.TRACE, "> GetCommState(%s, %s)".formatted(hFile, dcb));
         boolean res;
         try {
             res = m_K32lib.GetCommState(hFile, dcb);
@@ -818,12 +823,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< GetCommState(%s, %s) => %s\n", hFile, dcb, res);
+        logger.log(Level.TRACE, "< GetCommState(%s, %s) => %s".formatted(hFile, dcb, res));
         return res;
     }
 
     static public boolean SetCommState(HANDLE hFile, DCB dcb) {
-        log = log && log(5, "> SetCommState(%s, %s)\n", hFile, dcb);
+        logger.log(Level.TRACE, "> SetCommState(%s, %s)".formatted(hFile, dcb));
         boolean res;
         try {
             res = m_K32lib.SetCommState(hFile, dcb);
@@ -832,12 +837,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< SetCommState(%s, %s) => %s\n", hFile, dcb, res);
+        logger.log(Level.TRACE, "< SetCommState(%s, %s) => %s".formatted(hFile, dcb, res));
         return res;
     }
 
     static public boolean SetCommTimeouts(HANDLE hFile, COMMTIMEOUTS touts) {
-        log = log && log(5, "> SetCommTimeouts(%s, %s)\n", hFile, touts);
+        logger.log(Level.TRACE, "> SetCommTimeouts(%s, %s)".formatted(hFile, touts));
         boolean res;
         try {
             res = m_K32lib.SetCommTimeouts(hFile, touts);
@@ -846,12 +851,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< SetCommTimeouts(%s, %s) => %s\n", hFile, touts, res);
+        logger.log(Level.TRACE, "< SetCommTimeouts(%s, %s) => %s".formatted(hFile, touts, res));
         return res;
     }
 
     static public boolean SetupComm(HANDLE hFile, int inQueueSz, int outQueueSz) {
-        log = log && log(5, "> SetCommTimeouts(%s, %d, %d)\n", hFile, inQueueSz, outQueueSz);
+        logger.log(Level.TRACE, "> SetCommTimeouts(%s, %d, %d)".formatted(hFile, inQueueSz, outQueueSz));
         boolean res;
         try {
             res = m_K32lib.SetupComm(hFile, inQueueSz, outQueueSz);
@@ -860,12 +865,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< SetCommTimeouts(%s, %d, %d) => %s\n", hFile, inQueueSz, outQueueSz, res);
+        logger.log(Level.TRACE, "< SetCommTimeouts(%s, %d, %d) => %s".formatted(hFile, inQueueSz, outQueueSz, res));
         return res;
     }
 
     static public boolean SetCommBreak(HANDLE hFile) {
-        log = log && log(5, "> SetCommBreak(%s)\n", hFile);
+        logger.log(Level.TRACE, "> SetCommBreak(%s)".formatted(hFile));
         boolean res;
         try {
             res = m_K32lib.SetCommBreak(hFile);
@@ -874,12 +879,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< SetCommBreak(%s) => %s\n", hFile, res);
+        logger.log(Level.TRACE, "< SetCommBreak(%s) => %s".formatted(hFile, res));
         return res;
     }
 
     static public boolean ClearCommBreak(HANDLE hFile) {
-        log = log && log(5, "> ClearCommBreak(%s)\n", hFile);
+        logger.log(Level.TRACE, "> ClearCommBreak(%s)".formatted(hFile));
         boolean res;
         try {
             res = m_K32lib.ClearCommBreak(hFile);
@@ -888,12 +893,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< ClearCommBreak(%s) => %s\n", hFile, res);
+        logger.log(Level.TRACE, "< ClearCommBreak(%s) => %s".formatted(hFile, res));
         return res;
     }
 
     static public boolean GetCommModemStatus(HANDLE hFile, int[] stat) {
-        log = log && log(5, "> GetCommModemStatus(%s,0x%08X)\n", hFile, stat[0]);
+        logger.log(Level.TRACE, "> GetCommModemStatus(%s,0x%08X)".formatted(hFile, stat[0]));
         boolean res;
         try {
             res = m_K32lib.GetCommModemStatus(hFile, stat);
@@ -902,12 +907,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< GetCommModemStatus(%s,0x%08X) => %s\n", hFile, stat[0], res);
+        logger.log(Level.TRACE, "< GetCommModemStatus(%s,0x%08X) => %s".formatted(hFile, stat[0], res));
         return res;
     }
 
     static public boolean EscapeCommFunction(HANDLE hFile, int func) {
-        log = log && log(5, "> EscapeCommFunction(%s,0x%08X)\n", hFile, func);
+        logger.log(Level.TRACE, "> EscapeCommFunction(%s,0x%08X)".formatted(hFile, func));
         boolean res;
         try {
             res = m_K32lib.EscapeCommFunction(hFile, func);
@@ -916,12 +921,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< EscapeCommFunction(%s,0x%08X) => %s\n", hFile, func, res);
+        logger.log(Level.TRACE, "< EscapeCommFunction(%s,0x%08X) => %s".formatted(hFile, func, res));
         return res;
     }
 
     static public HANDLE CreateEvent(SECURITY_ATTRIBUTES security, boolean manual, boolean initial, String name) {
-        log = log && log(5, "> CreateEventA(%s, %s, %s, %s)\n", ref(security), manual, initial, name);
+        logger.log(Level.TRACE, "> CreateEventA(%s, %s, %s, %s)".formatted(ref(security), manual, initial, name));
         HANDLE h;
         try {
             h = m_K32lib.CreateEvent(security, manual, initial, name);
@@ -930,12 +935,12 @@ public class WinAPI {
             h = INVALID_HANDLE_VALUE;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< CreateEventA(%s, %s, %s, %s) => %s\n", ref(security), manual, initial, name, h);
+        logger.log(Level.TRACE, "< CreateEventA(%s, %s, %s, %s) => %s".formatted(ref(security), manual, initial, name, h));
         return h;
     }
 
     static public boolean SetEvent(HANDLE hEvent) {
-        log = log && log(5, "> SetEvent(%s)\n", hEvent);
+        logger.log(Level.TRACE, "> SetEvent(%s)".formatted(hEvent));
         boolean res;
         try {
             res = m_K32lib.SetEvent(hEvent);
@@ -944,12 +949,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< SetEvent(%s) => %s\n", hEvent, res);
+        logger.log(Level.TRACE, "< SetEvent(%s) => %s".formatted(hEvent, res));
         return res;
     }
 
     static public boolean ResetEvent(HANDLE hEvent) {
-        log = log && log(5, "> ResetEvent(%s)\n", hEvent);
+        logger.log(Level.TRACE, "> ResetEvent(%s)".formatted(hEvent));
         boolean res;
         try {
             res = m_K32lib.ResetEvent(hEvent);
@@ -958,12 +963,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< ResetEvent(%s) => %s\n", hEvent, res);
+        logger.log(Level.TRACE, "< ResetEvent(%s) => %s".formatted(hEvent, res));
         return res;
     }
 
     static public boolean WaitCommEvent(HANDLE hFile, IntByReference lpEvtMask, OVERLAPPED ovl) {
-        log = log && log(5, "> WaitCommEvent(%s, [%d], %s)\n", hFile, lpEvtMask.getValue(), ref(ovl));
+        logger.log(Level.TRACE, "> WaitCommEvent(%s, [%d], %s)".formatted(hFile, lpEvtMask.getValue(), ref(ovl)));
         boolean res;
         try {
             res = m_K32lib.WaitCommEvent(hFile, lpEvtMask, ovl.getPointer());
@@ -972,12 +977,12 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< WaitCommEvent(%s, [%d], %s) => %s\n", hFile, lpEvtMask.getValue(), ref(ovl), res);
+        logger.log(Level.TRACE, "< WaitCommEvent(%s, [%d], %s) => %s".formatted(hFile, lpEvtMask.getValue(), ref(ovl), res));
         return res;
     }
 
     static public boolean WaitCommEvent(HANDLE hFile, int[] lpEvtMask) {
-        log = log && log(5, "> WaitCommEvent(%s, [%d], %s) => %s\n", hFile, lpEvtMask[0], null);
+        logger.log(Level.TRACE, "> WaitCommEvent(%s, [%d]) => %s".formatted(hFile, lpEvtMask[0], null));
         IntByReference brlpEvtMask = new IntByReference(lpEvtMask[0]);
         boolean res;
         try {
@@ -988,26 +993,26 @@ public class WinAPI {
             LastError.get()[0] = le.getErrorCode();
         }
         lpEvtMask[0] = brlpEvtMask.getValue();
-        log = log && log(4, "< WaitCommEvent(%s, [%d], %s) => %s\n", hFile, lpEvtMask[0], null, res);
+        logger.log(Level.TRACE, "< WaitCommEvent(%s, [%d], %s) => %s".formatted(hFile, lpEvtMask[0], null, res));
         return res;
     }
 
     static public int WaitForSingleObject(HANDLE hHandle, int dwMilliseconds) {
-        log = log && log(5, "> WaitForSingleObject(%s, %d)\n", hHandle, dwMilliseconds);
+        logger.log(Level.TRACE, "> WaitForSingleObject(%s, %d)".formatted(hHandle, dwMilliseconds));
         int res = m_K32lib.WaitForSingleObject(hHandle, dwMilliseconds);
-        log = log && log(4, "< WaitForSingleObject(%s, %d) => %s\n", hHandle, dwMilliseconds, res);
+        logger.log(Level.TRACE, "< WaitForSingleObject(%s, %d) => %s".formatted(hHandle, dwMilliseconds, res));
         return res;
     }
 
     static public int WaitForMultipleObjects(int nCount, HANDLE[] lpHandles, boolean bWaitAll, int dwMilliseconds) {
-        log = log && log(5, "> WaitForMultipleObjects(%d, %s, %s, %d)\n", nCount, log(lpHandles, 3), bWaitAll, dwMilliseconds);
+        logger.log(Level.TRACE, "> WaitForMultipleObjects(%d, %s, %s, %d)".formatted(nCount, log(lpHandles, 3), bWaitAll, dwMilliseconds));
         int res = m_K32libWM.WaitForMultipleObjects(nCount, lpHandles, bWaitAll, dwMilliseconds);
-        log = log && log(4, "< WaitForMultipleObjects(%d, %s, %s, %d) => %s\n", nCount, log(lpHandles, 3), bWaitAll, dwMilliseconds, res);
+        logger.log(Level.TRACE, "< WaitForMultipleObjects(%d, %s, %s, %d) => %s".formatted(nCount, log(lpHandles, 3), bWaitAll, dwMilliseconds, res));
         return res;
     }
 
     static public boolean GetOverlappedResult(HANDLE hFile, OVERLAPPED ovl, int[] ntfrd, boolean wait) {
-        log = log && log(5, "> GetOverlappedResult(%s, %s, [%d], %s)\n", hFile, ref(ovl), ntfrd[0], wait);
+        logger.log(Level.TRACE, "> GetOverlappedResult(%s, %s, [%d], %s)".formatted(hFile, ref(ovl), ntfrd[0], wait));
         boolean res;
         try {
             res = m_K32lib.GetOverlappedResult(hFile, ovl.getPointer(), ntfrd, wait);
@@ -1016,26 +1021,26 @@ public class WinAPI {
             res = false;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< GetOverlappedResult(%s, %s, [%d], %s) => %s\n", hFile, ref(ovl), ntfrd[0], wait, res);
+        logger.log(Level.TRACE, "< GetOverlappedResult(%s, %s, [%d], %s) => %s".formatted(hFile, ref(ovl), ntfrd[0], wait, res));
         return res;
     }
 
     static public int GetLastError() {
-        log = log && log(5, "> GetLastError()\n");
+        logger.log(Level.TRACE, "> GetLastError()\n");
         int res = LastError.get()[0]; // This prevents multiple retrying to create this function per JNA rules
-        log = log && log(4, "< GetLastError() => %d\n", res);
+        logger.log(Level.TRACE, "< GetLastError() => %d".formatted(res));
         return res;
     }
 
     static public int FormatMessageW(int flags, Pointer src, int msgId, int langId, Pointer dst, int sze, Pointer va_list) {
-        log = log && log(5, "> FormatMessageW(%08x, %08x, %d, %d, %s, %d, %s)\n", flags, src, msgId, langId, dst, sze, va_list);
+        logger.log(Level.TRACE, "> FormatMessageW(%08x, %08x, %d, %d, %s, %d, %s)".formatted(flags, src, msgId, langId, dst, sze, va_list));
         int res = m_K32lib.FormatMessageW(flags, src, msgId, langId, dst, sze, va_list);
-        log = log && log(4, "< FormatMessageW(%08x, %08x, %d, %d, %s, %d, %s) => %d\n", flags, src, msgId, langId, dst, sze, va_list, res);
+        logger.log(Level.TRACE, "< FormatMessageW(%08x, %08x, %d, %d, %s, %d, %s) => %d".formatted(flags, src, msgId, langId, dst, sze, va_list, res));
         return res;
     }
 
     static public int QueryDosDevice(String name, byte[] buffer, int bsize) {
-        log = log && log(5, "> QueryDosDeviceA(%s, %s, %d)\n", name, buffer, bsize);
+        logger.log(Level.TRACE, "> QueryDosDeviceA(%s, %s, %d)".formatted(name, buffer, bsize));
         int res;
         try {
             res = m_K32lib.QueryDosDevice(name, buffer, bsize);
@@ -1044,7 +1049,7 @@ public class WinAPI {
             res = 0;
             LastError.get()[0] = le.getErrorCode();
         }
-        log = log && log(4, "< QueryDosDeviceA(%s, %s, %d) => %d\n", name, buffer, bsize, res);
+        logger.log(Level.TRACE, "< QueryDosDeviceA(%s, %s, %d) => %d".formatted(name, buffer, bsize, res));
         return res;
     }
 

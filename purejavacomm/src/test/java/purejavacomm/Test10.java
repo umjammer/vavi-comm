@@ -34,12 +34,15 @@ import java.io.IOException;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static java.lang.System.getLogger;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test10 extends TestBase {
 
     private static final Logger logger = getLogger(Test10.class.getName());

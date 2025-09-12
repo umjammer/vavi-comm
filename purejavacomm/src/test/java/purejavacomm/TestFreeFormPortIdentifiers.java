@@ -1,6 +1,7 @@
 package purejavacomm;
 
 import java.io.File;
+import javax.comm.CommPortIdentifier;
 import javax.comm.NoSuchPortException;
 
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * provide a free-form entry to provide the serial device name.
  * <p>
  * The API that takes this device name and returns an identifier is
- * {@link PureJavaCommPortIdentifier#getPortIdentifier(String)}.
+ * {@link CommPortIdentifier#getPortIdentifier(String)}.
  */
 public class TestFreeFormPortIdentifiers extends TestBase {
 
@@ -26,7 +27,7 @@ public class TestFreeFormPortIdentifiers extends TestBase {
         // Must throw NoSuchPortException
 
         assertThrows(NoSuchPortException.class, () ->  {
-            PureJavaCommPortIdentifier.getPortIdentifier("blablub");
+            CommPortIdentifier.getPortIdentifier("blablub");
         }, "Got an identifier for non-exisiting path");
 
         finishedOK();
@@ -39,7 +40,7 @@ public class TestFreeFormPortIdentifiers extends TestBase {
         // Must return an identifier
 
         assertThrows(NoSuchPortException.class, () ->  {
-            PureJavaCommPortIdentifier.getPortIdentifier(getPortName());
+            CommPortIdentifier.getPortIdentifier(portName);
         }, "Couldn't obtain identifier for device path");
 
         finishedOK();
@@ -55,7 +56,7 @@ public class TestFreeFormPortIdentifiers extends TestBase {
         tempFile.deleteOnExit();
 
         assertThrows(NoSuchPortException.class, () -> {
-            PureJavaCommPortIdentifier.getPortIdentifier(tempFile.getAbsolutePath());
+            CommPortIdentifier.getPortIdentifier(tempFile.getAbsolutePath());
         }, "Got an identifier for an invalid device");
 
         finishedOK();

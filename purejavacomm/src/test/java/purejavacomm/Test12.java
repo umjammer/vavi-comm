@@ -30,11 +30,14 @@
 
 package purejavacomm;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test12 extends TestBase {
 
     @Test

@@ -31,6 +31,8 @@
 package jtermios;
 
 import java.io.Serial;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -40,7 +42,7 @@ import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 import com.sun.jna.Structure;
 
-import static jtermios.JTermios.JTermiosLogging.log;
+import static java.lang.System.getLogger;
 
 
 /**
@@ -50,6 +52,8 @@ import static jtermios.JTermios.JTermiosLogging.log;
  * @author nyholku
  */
 public class JTermios {
+
+    private static final Logger logger = getLogger(JTermios.class.getName());
 
     // Note About the read/write methods and the buffers
     //
@@ -150,10 +154,10 @@ public class JTermios {
     public static int TCIFLUSH = 0x00000001;
     public static int TCOFLUSH = 0x00000002;
     public static int TCIOFLUSH = 0x00000003;
-    public static int CS5 = 0x00000000;
-    public static int CS6 = 0x00000100;
-    public static int CS7 = 0x00000200;
-    public static int CS8 = 0x00000300;
+    public static final int CS5 = 0x00000000;
+    public static final int CS6 = 0x00000100;
+    public static final int CS7 = 0x00000200;
+    public static final int CS8 = 0x00000300;
     public static int CSTOPB = 0x00000400;
     public static int CREAD = 0x00000800;
     public static int PARENB = 0x00001000;
@@ -303,7 +307,6 @@ public class JTermios {
         List<String> getPortList();
 
         String getPortNamePattern();
-
     }
 
     public void shutdown() {
@@ -323,132 +326,132 @@ public class JTermios {
         } else if (Platform.isFreeBSD()) {
             m_Termios = new jtermios.freebsd.JTermiosImpl();
         } else {
-            log(0, "JTermios has no support for OS %s\n", System.getProperty("os.name"));
+            logger.log(Level.ERROR, "JTermios has no support for OS %s".formatted(System.getProperty("os.name")));
         }
     }
 
     static public int errno() {
-        log = log && log(5, "> errno()\n");
+        logger.log(Level.TRACE, "> errno()");
         int ret = m_Termios.errno();
-        log = log && log(3, "< errno() => %d\n", ret);
+        logger.log(Level.TRACE, "< errno() => %d".formatted(ret));
         return ret;
     }
 
     static public int fcntl(int fd, int cmd, int arg) {
-        log = log && log(5, "> fcntl(%d, %d, %d)\n", fd, cmd, arg);
+        logger.log(Level.TRACE, "> fcntl(%d, %d, %d)".formatted(fd, cmd, arg));
         int ret = m_Termios.fcntl(fd, cmd, arg);
-        log = log && log(3, "< fcntl(%d, %d, %d) => %d\n", fd, cmd, arg, ret);
+        logger.log(Level.TRACE, "< fcntl(%d, %d, %d) => %d".formatted(fd, cmd, arg, ret));
         return ret;
     }
 
     static public int cfgetispeed(Termios termios) {
-        log = log && log(5, "> cfgetispeed(%s)\n", termios);
+        logger.log(Level.TRACE, "> cfgetispeed(%s)".formatted(termios));
         int ret = m_Termios.cfgetispeed(termios);
-        log = log && log(3, "< cfgetispeed(%s) => %d\n", termios, ret);
+        logger.log(Level.TRACE, "< cfgetispeed(%s) => %d".formatted(termios, ret));
         return ret;
     }
 
     static public int cfgetospeed(Termios termios) {
-        log = log && log(5, "> cfgetospeed(%s)\n", termios);
+        logger.log(Level.TRACE, "> cfgetospeed(%s)".formatted(termios));
         int ret = m_Termios.cfgetospeed(termios);
-        log = log && log(3, "< cfgetospeed(%s) => %d\n", termios, ret);
+        logger.log(Level.TRACE, "< cfgetospeed(%s) => %d".formatted(termios, ret));
         return ret;
     }
 
     static public int cfsetispeed(Termios termios, int speed) {
-        log = log && log(5, "> cfgetospeed(%s,%d)\n", termios, speed);
+        logger.log(Level.TRACE, "> cfgetospeed(%s,%d)".formatted(termios, speed));
         int ret = m_Termios.cfsetispeed(termios, speed);
-        log = log && log(3, "< cfgetospeed(%s,%d) => %d\n", termios, speed, ret);
+        logger.log(Level.TRACE, "< cfgetospeed(%s,%d) => %d".formatted(termios, speed, ret));
         return ret;
     }
 
     static public int cfsetospeed(Termios termios, int speed) {
-        log = log && log(5, "> cfgetospeed(%s,%d)\n", termios, speed);
+        logger.log(Level.TRACE, "> cfgetospeed(%s,%d)".formatted(termios, speed));
         int ret = m_Termios.cfsetospeed(termios, speed);
-        log = log && log(3, "< cfgetospeed(%s,%d) => %d\n", termios, speed, ret);
+        logger.log(Level.TRACE, "< cfgetospeed(%s,%d) => %d".formatted(termios, speed, ret));
         return ret;
     }
 
     static public int setspeed(int fd, Termios termios, int speed) {
-        log = log && log(5, "> setspeed(%d,%s,%d)\n", fd, termios, speed);
+        logger.log(Level.TRACE, "> setspeed(%d,%s,%d)".formatted(fd, termios, speed));
         int ret = m_Termios.setspeed(fd, termios, speed);
-        log = log && log(3, "< setspeed(%d,%s,%d) => %d\n", fd, termios, speed, ret);
+        logger.log(Level.TRACE, "< setspeed(%d,%s,%d) => %d".formatted(fd, termios, speed, ret));
         return ret;
     }
 
     static public int tcflush(int a, int b) {
-        log = log && log(5, "> tcflush(%d,%d)\n", a, b);
+        logger.log(Level.TRACE, "> tcflush(%d,%d)".formatted(a, b));
         int ret = m_Termios.tcflush(a, b);
-        log = log && log(3, "< tcflush(%d,%d) => %d\n", a, b, ret);
+        logger.log(Level.TRACE, "< tcflush(%d,%d) => %d".formatted(a, b, ret));
         return ret;
     }
 
     static public int tcdrain(int fd) {
-        log = log && log(5, "> tcdrain(%d)\n", fd);
+        logger.log(Level.TRACE, "> tcdrain(%d)".formatted(fd));
         int ret = m_Termios.tcdrain(fd);
-        log = log && log(3, "< tcdrain(%d) => %d\n", fd, ret);
+        logger.log(Level.TRACE, "< tcdrain(%d) => %d".formatted(fd, ret));
         return ret;
     }
 
     static public void cfmakeraw(int fd, Termios termios) {
-        log = log && log(5, "> cfmakeraw(%d,%s)\n", fd, termios);
+        logger.log(Level.TRACE, "> cfmakeraw(%d,%s)".formatted(fd, termios));
         m_Termios.cfmakeraw(termios);
-        log = log && log(3, "< cfmakeraw(%d,%s)\n", fd, termios);
+        logger.log(Level.TRACE, "< cfmakeraw(%d,%s)".formatted(fd, termios));
     }
 
     static public int tcgetattr(int fd, Termios termios) {
-        log = log && log(5, "> tcgetattr(%d,%s)\n", fd, termios);
+        logger.log(Level.TRACE, "> tcgetattr(%d,%s)".formatted(fd, termios));
         int ret = m_Termios.tcgetattr(fd, termios);
-        log = log && log(3, "< tcgetattr(%d,%s) => %d\n", fd, termios, ret);
+        logger.log(Level.TRACE, "< tcgetattr(%d,%s) => %d".formatted(fd, termios, ret));
         return ret;
     }
 
     static public int tcsetattr(int fd, int cmd, Termios termios) {
-        log = log && log(5, "> tcsetattr(%d,%d,%s)\n", fd, cmd, termios);
+        logger.log(Level.TRACE, "> tcsetattr(%d,%d,%s)".formatted(fd, cmd, termios));
         int ret = m_Termios.tcsetattr(fd, cmd, termios);
-        log = log && log(3, "< tcsetattr(%d,%d,%s) => %d\n", fd, cmd, termios, ret);
+        logger.log(Level.TRACE, "< tcsetattr(%d,%d,%s) => %d".formatted(fd, cmd, termios, ret));
         return ret;
     }
 
     static public int tcsendbreak(int fd, int duration) {
-        log = log && log(5, "> tcsendbreak(%d,%d,%s)\n", fd, duration);
+        logger.log(Level.TRACE, "> tcsendbreak(%d,%d)".formatted(fd, duration));
         int ret = m_Termios.tcsendbreak(fd, duration);
-        log = log && log(3, "< tcsendbreak(%d,%d,%s) => %d\n", fd, duration, ret);
+        logger.log(Level.TRACE, "< tcsendbreak(%d,%d) => %d".formatted(fd, duration, ret));
         return ret;
     }
 
     static public int open(String s, int t) {
-        log = log && log(5, "> open('%s',%08X)\n", s, t);
+        logger.log(Level.TRACE, "> open('%s',%08X)".formatted(s, t));
         int ret = m_Termios.open(s, t);
-        log = log && log(3, "< open('%s',%08X) => %d\n", s, t, ret);
+        logger.log(Level.TRACE, "< open('%s',%08X) => %d".formatted(s, t, ret));
         return ret;
     }
 
     static public int close(int fd) {
-        log = log && log(5, "> close(%d)\n", fd);
+        logger.log(Level.TRACE, "> close(%d)".formatted(fd));
         int ret = m_Termios.close(fd);
-        log = log && log(3, "< close(%d) => %d\n", fd, ret);
+        logger.log(Level.TRACE, "< close(%d) => %d".formatted(fd, ret));
         return ret;
     }
 
     static public int write(int fd, byte[] buffer, int len) {
-        log = log && log(5, "> write(%d,%s,%d)\n", fd, log(buffer, 8), len);
+        logger.log(Level.TRACE, "> write(%d,%s,%d)".formatted(fd, log(buffer, 8), len));
         int ret = m_Termios.write(fd, buffer, len);
-        log = log && log(3, "< write(%d,%s,%d) => %d\n", fd, log(buffer, 8), len, ret);
+        logger.log(Level.TRACE, "< write(%d,%s,%d) => %d".formatted(fd, log(buffer, 8), len, ret));
         return ret;
     }
 
     static public int read(int fd, byte[] buffer, int len) {
-        log = log && log(5, "> read(%d,%s,%d)\n", fd, log(buffer, 8), len);
+        logger.log(Level.TRACE, "> read(%d,%s,%d)".formatted(fd, log(buffer, 8), len));
         int ret = m_Termios.read(fd, buffer, len);
-        log = log && log(3, "< read(%d,%s,%d) => %d\n", fd, log(buffer, 8), len, ret);
+        logger.log(Level.TRACE, "< read(%d,%s,%d) => %d".formatted(fd, log(buffer, 8), len, ret));
         return ret;
     }
 
     static public int ioctl(int fd, int cmd, int... data) {
-        log = log && log(5, "> ioctl(%d,%d,[%s])\n", fd, cmd, Arrays.toString(data));
+        logger.log(Level.TRACE, "> ioctl(%d,%d,[%s])".formatted(fd, cmd, Arrays.toString(data)));
         int ret = m_Termios.ioctl(fd, cmd, data);
-        log = log && log(3, "< ioctl(%d,%d,[%s]) => %d\n", fd, cmd, Arrays.toString(data), ret);
+        logger.log(Level.TRACE, "< ioctl(%d,%d,[%s]) => %d".formatted(fd, cmd, Arrays.toString(data), ret));
         return ret;
     }
 
@@ -468,16 +471,16 @@ public class JTermios {
      * Unlike Linux select this does not modify 'timeout' so it can be re-used.
      */
     static public int select(int n, FDSet read, FDSet write, FDSet error, TimeVal timeout) {
-        log = log && log(5, "> select(%d,%s,%s,%s,%s)\n", n, toString(n, read), toString(n, write), toString(n, error), timeout);
+        logger.log(Level.TRACE, "> select(%d,%s,%s,%s,%s)".formatted(n, toString(n, read), toString(n, write), toString(n, error), timeout));
         int ret = m_Termios.select(n, read, write, error, timeout);
-        log = log && log(3, "< select(%d,%s,%s,%s,%s) => %d\n", n, toString(n, read), toString(n, write), toString(n, error), timeout, ret);
+        logger.log(Level.TRACE, "< select(%d,%s,%s,%s,%s) => %d".formatted(n, toString(n, read), toString(n, write), toString(n, error), timeout, ret));
         return ret;
     }
 
     static public int poll(Pollfd[] fds, int nfds, int timeout) {
-        log = log && log(5, "> poll(%s,%d,%d)\n", log(fds, 8), nfds, timeout);
+        logger.log(Level.TRACE, "> poll(%s,%d,%d)".formatted(log(fds, 8), nfds, timeout));
         int ret = m_Termios.poll(fds, nfds, timeout);
-        log = log && log(3, "< poll(%s,%d,%d) => %d\n", log(fds, 8), nfds, timeout, ret);
+        logger.log(Level.TRACE, "< poll(%s,%d,%d) => %d".formatted(log(fds, 8), nfds, timeout, ret));
         return ret;
     }
 
@@ -486,9 +489,9 @@ public class JTermios {
     }
 
     static public int pipe(int[] fds) {
-        log = log && log(5, "> pipe([%d,%d,%d])\n", fds.length, fds[0], fds[1]);
+        logger.log(Level.TRACE, "> pipe([%d,%d,%d])".formatted(fds.length, fds[0], fds[1]));
         int ret = m_Termios.pipe(fds);
-        log = log && log(3, "< pipe([%d,%d,%d]) => %d\n", fds.length, fds[0], fds[1], ret);
+        logger.log(Level.TRACE, "< pipe([%d,%d,%d]) => %d".formatted(fds.length, fds[0], fds[1], ret));
         return ret;
     }
 
@@ -527,6 +530,7 @@ public class JTermios {
     }
 
     static public Pattern getPortNamePattern(jtermios.JTermios.JTermiosInterface jtermios) {
+logger.log(Level.TRACE, "class: purejavacomm.portnamepattern." + jtermios.getClass().getName());
         String ps = System.getProperty("purejavacomm.portnamepattern." + jtermios.getClass().getName());
         if (ps == null)
             ps = System.getProperty("purejavacomm.portnamepattern");
@@ -535,135 +539,80 @@ public class JTermios {
         return Pattern.compile(ps);
     }
 
-    public static class JTermiosLogging {
-
-        private static int LOG_MASK = 1;
-        public static boolean log = false;
-
-        static { // initialization
-            String loglevel = System.getProperty("purejavacomm.loglevel");
-            if (loglevel != null)
-                setLogLevel(Integer.parseInt(loglevel));
-        }
-
-        public static String lineno() {
-            return lineno(0);
-        }
-
-        public static String lineno(int n) {
-            StackTraceElement e = Thread.currentThread().getStackTrace()[2 + n];
-            return String.format("class %s line% d", e.getClassName(), e.getLineNumber());
-        }
-
-        public static String ref(Pointer pointer) {
-            if (pointer == null)
-                return "null";
-            else
-                return pointer.toString();
-        }
-
-        public static String ref(Structure struct) {
-            if (struct == null)
-                return "null";
-            else
-                return struct.getPointer().toString();
-        }
-
-        public static String log(byte[] bts, int n) {
-            StringBuilder b = new StringBuilder();
-            if (n < 0 || n > bts.length)
-                n = bts.length;
-            b.append(String.format("[%d", bts.length));
-            for (int i = 0; i < n; i++)
-                b.append(String.format(",0x%02X", bts[i]));
-            if (n < bts.length)
-                b.append("...");
-            b.append("]");
-            return b.toString();
-        }
-
-        public static String log(int[] ints, int n) {
-            StringBuilder b = new StringBuilder();
-            if (n < 0 || n > ints.length)
-                n = ints.length;
-            b.append(String.format("[%d", ints.length));
-            for (int i = 0; i < n; i++)
-                b.append(String.format(",0x%08X", ints[i]));
-            if (n < ints.length)
-                b.append("...");
-            b.append("]");
-            return b.toString();
-        }
-
-        public static String log(char[] bts, int n) {
-            StringBuilder b = new StringBuilder();
-            if (n < 0 || n > bts.length)
-                n = bts.length;
-            b.append(String.format("[%d", bts.length));
-            for (int i = 0; i < n; i++)
-                b.append(String.format(",%c", bts[i]));
-            if (n < bts.length)
-                b.append("...");
-            b.append("]");
-            return b.toString();
-        }
-
-        public static String log(Object[] bts, int n) {
-            StringBuilder b = new StringBuilder();
-            if (n < 0 || n > bts.length)
-                n = bts.length;
-            b.append(String.format("[%d", bts.length));
-            for (int i = 0; i < n; i++) {
-                b.append(",");
-                b.append(bts[i] != null ? bts[i].toString() : "null");
-            }
-            if (n < bts.length)
-                b.append("...");
-            b.append("]");
-            return b.toString();
-        }
-
-        static private final StringBuffer buffer = new StringBuffer();
-
-        static public boolean log(int l, String format, Object... args) {
-            if (l == 0 || LOG_MASK != 0) {
-                synchronized (buffer) {
-                    buffer.setLength(0);
-                    if ((LOG_MASK & (1 << (5))) != 0)
-                        buffer.append(String.format("%06d,", System.currentTimeMillis() % 1000000));
-                    if ((LOG_MASK & (1 << (6))) != 0) {
-                        buffer.append(lineno(2));
-                        buffer.append(", ");
-                    }
-                    if ((LOG_MASK & (1 << (7))) != 0) {
-                        buffer.append("thread id ");
-                        buffer.append(Thread.currentThread().getId());
-                        buffer.append(", ");
-                        buffer.append(Thread.currentThread().getName());
-                        buffer.append(", ");
-                    }
-                    if (l == 0 || (LOG_MASK & (1 << (l - 1))) != 0)
-                        buffer.append(String.format(format, args));
-                    if (!buffer.isEmpty()) {
-                        System.err.printf("log: " + buffer);
-                    }
-                }
-            }
-            return true;
-        }
-
-        public static void setLogLevel(int l) {
-            LOG_MASK = 0;
-            for (int i = 0; i < l; i++) {
-                LOG_MASK = (LOG_MASK << 1) + 1;
-            }
-            log = LOG_MASK != 0;
-        }
-
-        public static void setLogMask(int mask) {
-            LOG_MASK = mask;
-            log = LOG_MASK != 0;
-        }
+    public static String lineno() {
+        return lineno(0);
     }
 
+    public static String lineno(int n) {
+        StackTraceElement e = Thread.currentThread().getStackTrace()[2 + n];
+        return String.format("class %s line% d", e.getClassName(), e.getLineNumber());
+    }
+
+    public static String ref(Pointer pointer) {
+        if (pointer == null)
+            return "null";
+        else
+            return pointer.toString();
+    }
+
+    public static String ref(Structure struct) {
+        if (struct == null)
+            return "null";
+        else
+            return struct.getPointer().toString();
+    }
+
+    public static String log(byte[] bts, int n) {
+        StringBuilder b = new StringBuilder();
+        if (n < 0 || n > bts.length)
+            n = bts.length;
+        b.append(String.format("[%d", bts.length));
+        for (int i = 0; i < n; i++)
+            b.append(String.format(",0x%02X", bts[i]));
+        if (n < bts.length)
+            b.append("...");
+        b.append("]");
+        return b.toString();
+    }
+
+    public static String log(int[] ints, int n) {
+        StringBuilder b = new StringBuilder();
+        if (n < 0 || n > ints.length)
+            n = ints.length;
+        b.append(String.format("[%d", ints.length));
+        for (int i = 0; i < n; i++)
+            b.append(String.format(",0x%08X", ints[i]));
+        if (n < ints.length)
+            b.append("...");
+        b.append("]");
+        return b.toString();
+    }
+
+    public static String log(char[] bts, int n) {
+        StringBuilder b = new StringBuilder();
+        if (n < 0 || n > bts.length)
+            n = bts.length;
+        b.append(String.format("[%d", bts.length));
+        for (int i = 0; i < n; i++)
+            b.append(String.format(",%c", bts[i]));
+        if (n < bts.length)
+            b.append("...");
+        b.append("]");
+        return b.toString();
+    }
+
+    public static String log(Object[] bts, int n) {
+        StringBuilder b = new StringBuilder();
+        if (n < 0 || n > bts.length)
+            n = bts.length;
+        b.append(String.format("[%d", bts.length));
+        for (int i = 0; i < n; i++) {
+            b.append(",");
+            b.append(bts[i] != null ? bts[i].toString() : "null");
+        }
+        if (n < bts.length)
+            b.append("...");
+        b.append("]");
+        return b.toString();
+    }
 }

@@ -52,8 +52,6 @@ import jtermios.TimeVal;
 
 import static java.lang.System.getLogger;
 import static jtermios.JTermios.*;
-import static jtermios.JTermios.JTermiosLogging.lineno;
-import static jtermios.JTermios.JTermiosLogging.log;
 
 
 public class PureJavaSerialPort extends SerialPort {
@@ -142,7 +140,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void addEventListener(SerialPortEventListener eventListener) throws TooManyListenersException {
+    public synchronized void addEventListener(SerialPortEventListener eventListener) throws TooManyListenersException {
         checkState();
         if (eventListener == null)
             throw new IllegalArgumentException("eventListener cannot be null");
@@ -156,79 +154,79 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public int getBaudRate() {
+    public synchronized int getBaudRate() {
         checkState();
         return m_BaudRate;
     }
 
     @Override
-    synchronized public int getDataBits() {
+    public synchronized int getDataBits() {
         checkState();
         return m_DataBits;
     }
 
     @Override
-    synchronized public int getFlowControlMode() {
+    public synchronized int getFlowControlMode() {
         checkState();
         return m_FlowControlMode;
     }
 
     @Override
-    synchronized public int getParity() {
+    public synchronized int getParity() {
         checkState();
         return m_Parity;
     }
 
     @Override
-    synchronized public int getStopBits() {
+    public synchronized int getStopBits() {
         checkState();
         return m_StopBits;
     }
 
     @Override
-    synchronized public boolean isCD() {
+    public synchronized boolean isCD() {
         checkState();
         return getControlLineState(TIOCM_CD);
     }
 
     @Override
-    synchronized public boolean isCTS() {
+    public synchronized boolean isCTS() {
         checkState();
         return getControlLineState(TIOCM_CTS);
     }
 
     @Override
-    synchronized public boolean isDSR() {
+    public synchronized boolean isDSR() {
         checkState();
         return getControlLineState(TIOCM_DSR);
     }
 
     @Override
-    synchronized public boolean isDTR() {
+    public synchronized boolean isDTR() {
         checkState();
         return getControlLineState(TIOCM_DTR);
     }
 
     @Override
-    synchronized public boolean isRI() {
+    public synchronized boolean isRI() {
         checkState();
         return getControlLineState(TIOCM_RI);
     }
 
     @Override
-    synchronized public boolean isRTS() {
+    public synchronized boolean isRTS() {
         checkState();
         return getControlLineState(TIOCM_RTS);
     }
 
     @Override
-    synchronized public void notifyOnBreakInterrupt(boolean x) {
+    public synchronized void notifyOnBreakInterrupt(boolean x) {
         checkState();
         m_NotifyOnBreakInterrupt = x;
     }
 
     @Override
-    synchronized public void notifyOnCTS(boolean x) {
+    public synchronized void notifyOnCTS(boolean x) {
         checkState();
         if (x)
             updateControlLineState(TIOCM_CTS);
@@ -237,7 +235,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void notifyOnCarrierDetect(boolean x) {
+    public synchronized void notifyOnCarrierDetect(boolean x) {
         checkState();
         if (x)
             updateControlLineState(TIOCM_CD);
@@ -246,7 +244,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void notifyOnDSR(boolean x) {
+    public synchronized void notifyOnDSR(boolean x) {
         checkState();
         if (x)
             updateControlLineState(TIOCM_DSR);
@@ -255,39 +253,39 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void notifyOnDataAvailable(boolean x) {
+    public synchronized void notifyOnDataAvailable(boolean x) {
         checkState();
         m_NotifyOnDataAvailable = x;
         nudgePipe();
     }
 
     @Override
-    synchronized public void notifyOnFramingError(boolean x) {
+    public synchronized void notifyOnFramingError(boolean x) {
         checkState();
         m_NotifyOnFramingError = x;
     }
 
     @Override
-    synchronized public void notifyOnOutputEmpty(boolean x) {
+    public synchronized void notifyOnOutputEmpty(boolean x) {
         checkState();
         m_NotifyOnOutputEmpty = x;
         nudgePipe();
     }
 
     @Override
-    synchronized public void notifyOnOverrunError(boolean x) {
+    public synchronized void notifyOnOverrunError(boolean x) {
         checkState();
         m_NotifyOnOverrunError = x;
     }
 
     @Override
-    synchronized public void notifyOnParityError(boolean x) {
+    public synchronized void notifyOnParityError(boolean x) {
         checkState();
         m_NotifyOnParityError = x;
     }
 
     @Override
-    synchronized public void notifyOnRingIndicator(boolean x) {
+    public synchronized void notifyOnRingIndicator(boolean x) {
         checkState();
         if (x)
             updateControlLineState(TIOCM_RI);
@@ -296,13 +294,13 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void removeEventListener() {
+    public synchronized void removeEventListener() {
         checkState();
         m_EventListener = null;
     }
 
     @Override
-    synchronized public void sendBreak(int duration) {
+    public synchronized void sendBreak(int duration) {
         checkState();
         // FIXME POSIX does not specify how duration is interpreted
         // Opengroup POSIX says:
@@ -321,25 +319,25 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void setDTR(boolean x) {
+    public synchronized void setDTR(boolean x) {
         checkState();
         setControlLineState(TIOCM_DTR, x);
     }
 
     @Override
-    synchronized public void setRTS(boolean x) {
+    public synchronized void setRTS(boolean x) {
         checkState();
         setControlLineState(TIOCM_RTS, x);
     }
 
     @Override
-    synchronized public void disableReceiveFraming() {
+    public synchronized void disableReceiveFraming() {
         checkState();
         // Not supported
     }
 
     @Override
-    synchronized public void disableReceiveThreshold() {
+    public synchronized void disableReceiveThreshold() {
         checkState();
         synchronized (m_ThresholdTimeoutLock) {
             m_ReceiveThresholdEnabled = false;
@@ -348,7 +346,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void disableReceiveTimeout() {
+    public synchronized void disableReceiveTimeout() {
         checkState();
         synchronized (m_ThresholdTimeoutLock) {
             m_ReceiveTimeoutEnabled = false;
@@ -357,7 +355,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void enableReceiveThreshold(int value) throws UnsupportedCommOperationException {
+    public synchronized void enableReceiveThreshold(int value) throws UnsupportedCommOperationException {
         checkState();
         if (value < 0)
             throw new IllegalArgumentException("threshold" + value + " < 0 ");
@@ -371,7 +369,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void enableReceiveTimeout(int value) throws UnsupportedCommOperationException {
+    public synchronized void enableReceiveTimeout(int value) throws UnsupportedCommOperationException {
         if (value < 0)
             throw new IllegalArgumentException("threshold" + value + " < 0 ");
         if (value > 25500)
@@ -386,7 +384,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void enableReceiveFraming(int arg0) throws UnsupportedCommOperationException {
+    public synchronized void enableReceiveFraming(int arg0) throws UnsupportedCommOperationException {
         checkState();
         throw new UnsupportedCommOperationException("receive framing not supported/implemented");
     }
@@ -398,21 +396,21 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public int getInputBufferSize() {
+    public synchronized int getInputBufferSize() {
         checkState();
         // Not supported
         return 0;
     }
 
     @Override
-    synchronized public int getOutputBufferSize() {
+    public synchronized int getOutputBufferSize() {
         checkState();
         // Not supported
         return 0;
     }
 
     @Override
-    synchronized public void setFlowControlMode(int mode) throws UnsupportedCommOperationException {
+    public synchronized void setFlowControlMode(int mode) throws UnsupportedCommOperationException {
         checkState();
         synchronized (m_Termios) {
             m_Termios.c_iflag &= ~IXANY;
@@ -439,7 +437,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void setSerialPortParams(int baudRate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException {
+    public synchronized void setSerialPortParams(int baudRate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException {
         checkState();
         synchronized (m_Termios) {
             Termios prev = new Termios(); // (termios);
@@ -542,18 +540,10 @@ public class PureJavaSerialPort extends SerialPort {
                 m_Parity = parity;
                 m_DataBits = dataBits;
                 m_StopBits = stopBits;
-            } catch (UnsupportedCommOperationException e) {
+            } catch (IllegalStateException | UnsupportedCommOperationException e) {
                 m_Termios.set(prev);
                 checkReturnCode(tcsetattr(m_FD, TCSANOW, m_Termios));
                 throw e;
-            } catch (IllegalStateException e) {
-                m_Termios.set(prev);
-                checkReturnCode(tcsetattr(m_FD, TCSANOW, m_Termios));
-                if (e instanceof PureJavaIllegalStateException) {
-                    throw e;
-                } else {
-                    throw new PureJavaIllegalStateException(e);
-                }
             }
         }
     }
@@ -621,7 +611,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public OutputStream getOutputStream() throws IOException {
+    public synchronized OutputStream getOutputStream() throws IOException {
         checkState();
         if (m_OutputStream == null) {
             m_OutputStream = new OutputStream() {
@@ -689,7 +679,7 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public InputStream getInputStream() throws IOException {
+    public synchronized InputStream getInputStream() throws IOException {
         checkState();
         if (m_InputStream == null) {
             // NOTE: Windows and unixes are so different that it actually might
@@ -735,10 +725,11 @@ public class PureJavaSerialPort extends SerialPort {
                     if (m_FD < 0)
                         return 0;
                     checkState();
-                    if (ioctl(m_FD, FIONREAD, im_Available) < 0) {
+                    int r = ioctl(m_FD, FIONREAD, im_Available);
+                    if (r < 0) {
                         PureJavaSerialPort.this.close();
-                        logger.log(Level.DEBUG, Native.getLastError());
-                        throw new IOException();
+                        logger.log(Level.DEBUG, "lastError: " + Native.getLastError());
+                        throw new IOException("m_FD: " + m_FD + ", ioctl: " + r);
                     }
                     return im_Available[0];
                 }
@@ -966,51 +957,51 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public int getReceiveFramingByte() {
+    public synchronized int getReceiveFramingByte() {
         checkState();
         // Not supported
         return 0;
     }
 
     @Override
-    synchronized public int getReceiveThreshold() {
+    public synchronized int getReceiveThreshold() {
         checkState();
         return m_ReceiveThresholdValue;
     }
 
     @Override
-    synchronized public int getReceiveTimeout() {
+    public synchronized int getReceiveTimeout() {
         checkState();
         return m_ReceiveTimeoutValue;
     }
 
     @Override
-    synchronized public boolean isReceiveFramingEnabled() {
+    public synchronized boolean isReceiveFramingEnabled() {
         checkState();
         // Not supported
         return false;
     }
 
     @Override
-    synchronized public boolean isReceiveThresholdEnabled() {
+    public synchronized boolean isReceiveThresholdEnabled() {
         checkState();
         return m_ReceiveThresholdEnabled;
     }
 
     @Override
-    synchronized public boolean isReceiveTimeoutEnabled() {
+    public synchronized boolean isReceiveTimeoutEnabled() {
         checkState();
         return m_ReceiveTimeoutEnabled;
     }
 
     @Override
-    synchronized public void setInputBufferSize(int arg0) {
+    public synchronized void setInputBufferSize(int arg0) {
         checkState();
         // Not supported
     }
 
     @Override
-    synchronized public void setOutputBufferSize(int arg0) {
+    public synchronized void setOutputBufferSize(int arg0) {
         checkState();
         // Not supported
     }
@@ -1021,15 +1012,16 @@ public class PureJavaSerialPort extends SerialPort {
     }
 
     @Override
-    synchronized public void close() {
+    public synchronized void close() {
         int fd = m_FD;
         if (fd != -1) {
             m_FD = -1;
+logger.log(Level.DEBUG, "m_FD = -1");
             try {
                 if (m_InputStream != null)
                     m_InputStream.close();
             } catch (IOException e) {
-                log = log && log(1, "m_InputStream.close threw an IOException %s\n", e.getMessage());
+                logger.log(Level.WARNING, "m_InputStream.close threw an IOException %s".formatted(e.getMessage()));
             } finally {
                 m_InputStream = null;
             }
@@ -1037,7 +1029,7 @@ public class PureJavaSerialPort extends SerialPort {
                 if (m_OutputStream != null)
                     m_OutputStream.close();
             } catch (IOException e) {
-                log = log && log(1, "m_OutputStream.close threw an IOException %s\n", e.getMessage());
+                logger.log(Level.WARNING, "m_OutputStream.close threw an IOException %s".formatted(e.getMessage()));
             } finally {
                 m_OutputStream = null;
             }
@@ -1046,21 +1038,21 @@ public class PureJavaSerialPort extends SerialPort {
             flags |= O_NONBLOCK;
             int fcres = fcntl(fd, F_SETFL, flags);
             if (fcres != 0) // not much we can do if this fails, so just log it
-                log = log && log(1, "fcntl(%d,%d,%d) returned %d\n", fd, F_SETFL, flags, fcres);
+                logger.log(Level.WARNING, "fcntl(%d,%d,%d) returned %d".formatted(fd, F_SETFL, flags, fcres));
 
             if (m_Thread != null)
                 m_Thread.interrupt();
             int err = jtermios.JTermios.close(fd);
             if (err < 0)
-                log = log && log(1, "JTermios.close returned %d, errno %d\n", err, errno());
+                logger.log(Level.WARNING, "JTermios.close returned %d, errno %d".formatted(err, errno()));
 
             if (m_HaveNudgePipe) {
                 err = jtermios.JTermios.close(m_PipeRdFD);
                 if (err < 0)
-                    log = log && log(1, "JTermios.close returned %d, errno %d\n", err, errno());
+                    logger.log(Level.WARNING, "JTermios.close returned %d, errno %d".formatted(err, errno()));
                 err = jtermios.JTermios.close(m_PipeWrFD);
                 if (err < 0)
-                    log = log && log(1, "JTermios.close returned %d, errno %d\n", err, errno());
+                    logger.log(Level.WARNING, "JTermios.close returned %d, errno %d".formatted(err, errno()));
             }
             long t0 = System.currentTimeMillis();
             while (m_ThreadRunning) {
@@ -1076,7 +1068,7 @@ public class PureJavaSerialPort extends SerialPort {
         }
     }
 
-    /* package */PureJavaSerialPort(String name, int timeout) throws PortInUseException {
+    /* package */ PureJavaSerialPort(String name, int timeout) throws PortInUseException {
         super();
 
         boolean usepoll = false;
@@ -1085,7 +1077,7 @@ public class PureJavaSerialPort extends SerialPort {
             String key2 = "purejavacomm.usepoll";
             if (System.getProperty(key1) != null) {
                 usepoll = Boolean.getBoolean(key1);
-                log = log && log(1, "use of '%s' is deprecated, use '%s' instead\n", key1, key2);
+                logger.log(Level.WARNING, "use of '%s' is deprecated, use '%s' instead".formatted(key1, key2));
             } else if (System.getProperty(key2) != null)
                 usepoll = Boolean.getBoolean(key2);
             else
@@ -1109,6 +1101,7 @@ public class PureJavaSerialPort extends SerialPort {
             if (tries-- < 0)
                 throw new PortInUseException("Unknown Application: " + errno);
         }
+logger.log(Level.DEBUG, "m_FD: " + m_FD);
 
         m_MinVTIME = Integer.getInteger("purejavacomm.minvtime", 100);
         int flags = fcntl(m_FD, F_GETFL, 0);
@@ -1155,7 +1148,7 @@ public class PureJavaSerialPort extends SerialPort {
         if (res == 0)
             m_ControlLineStates = m_ioctl[0];
         else
-            log = log && log(1, "ioctl(TIOCMGET) returned %d, errno %d\n", res, errno());
+            logger.log(Level.WARNING, "ioctl(TIOCMGET) returned %d, errno %d".formatted(res, errno()));
 
         String nudgekey = "purejavacomm.usenudgepipe";
         if (System.getProperty(nudgekey) == null || Boolean.getBoolean(nudgekey)) {
@@ -1218,7 +1211,7 @@ public class PureJavaSerialPort extends SerialPort {
                             int re = pollfd[1].revents;
 
                             if ((re & POLLNVAL) != 0) {
-                                log = log && log(1, "poll() returned POLLNVAL, errno %d\n", errno());
+                                logger.log(Level.WARNING, "poll() returned POLLNVAL, errno %d".formatted(errno()));
                                 break;
                             }
 
@@ -1227,7 +1220,7 @@ public class PureJavaSerialPort extends SerialPort {
 
                             re = pollfd[0].revents;
                             if ((re & POLLNVAL) != 0) {
-                                log = log && log(1, "poll() returned POLLNVAL, errno %d\n", errno());
+                                logger.log(Level.WARNING, "poll() returned POLLNVAL, errno %d".formatted(errno()));
                                 break;
                             }
                             read = read && (re & POLLIN) != 0;
@@ -1249,7 +1242,7 @@ public class PureJavaSerialPort extends SerialPort {
                         if (m_FD < 0)
                             break;
                         if (n < 0) {
-                            log = log && log(1, "select() or poll() returned %d, errno %d\n", n, errno());
+                            logger.log(Level.WARNING, "select() or poll() returned %d, errno %d".formatted(n, errno()));
                             close();
                             break;
                         }
@@ -1273,37 +1266,37 @@ public class PureJavaSerialPort extends SerialPort {
         m_Thread.setDaemon(true);
     }
 
-    synchronized private void updateControlLineState(int line) {
+    private synchronized void updateControlLineState(int line) {
         checkState();
 
         if (ioctl(m_FD, TIOCMGET, m_ioctl) == -1)
-            throw new PureJavaIllegalStateException("ioctl(m_FD, TIOCMGET, m_ioctl) == -1");
+            throw new IllegalStateException("ioctl(m_FD, TIOCMGET, m_ioctl) == -1");
 
         m_ControlLineStates = (m_ioctl[0] & line) + (m_ControlLineStates & ~line);
     }
 
-    synchronized private boolean getControlLineState(int line) {
+    private synchronized boolean getControlLineState(int line) {
         checkState();
         if (ioctl(m_FD, TIOCMGET, m_ioctl) == -1)
-            throw new PureJavaIllegalStateException("ioctl(m_FD, TIOCMGET, m_ioctl) == -1");
+            throw new IllegalStateException("ioctl(m_FD, TIOCMGET, m_ioctl) == -1");
         return (m_ioctl[0] & line) != 0;
     }
 
-    synchronized private void setControlLineState(int line, boolean state) {
+    private synchronized void setControlLineState(int line, boolean state) {
         checkState();
         if (ioctl(m_FD, TIOCMGET, m_ioctl) == -1)
-            throw new PureJavaIllegalStateException("ioctl(m_FD, TIOCMGET, m_ioctl) == -1");
+            throw new IllegalStateException("ioctl(m_FD, TIOCMGET, m_ioctl) == -1");
 
         if (state)
             m_ioctl[0] |= line;
         else
             m_ioctl[0] &= ~line;
         if (ioctl(m_FD, TIOCMSET, m_ioctl) == -1)
-            throw new PureJavaIllegalStateException("ioctl(m_FD, TIOCMSET, m_ioctl) == -1");
+            throw new IllegalStateException("ioctl(m_FD, TIOCMSET, m_ioctl) == -1");
     }
 
     private void failWithIllegalStateException() {
-        throw new PureJavaIllegalStateException("File descriptor is " + m_FD + " < 0, maybe closed by previous error condition");
+        throw new IllegalStateException("File descriptor is " + m_FD + " < 0, maybe closed by previous error condition");
     }
 
     private void checkState() {
@@ -1314,15 +1307,15 @@ public class PureJavaSerialPort extends SerialPort {
     private void checkReturnCode(int code) {
         if (code != 0) {
             String msg = String.format("JTermios call returned %d at %s", code, lineno(1));
-            log = log && log(1, "%s\n", msg);
+            logger.log(Level.WARNING, "%s".formatted(msg));
             try {
                 close();
             } catch (Exception e) {
                 StackTraceElement st = e.getStackTrace()[0];
                 String msg2 = String.format("close threw %s at class %s line% d", e.getClass().getName(), st.getClassName(), st.getLineNumber());
-                log = log && log(1, "%s\n", msg2);
+                logger.log(Level.WARNING, "%s".formatted(msg2));
             }
-            throw new PureJavaIllegalStateException(msg);
+            throw new IllegalStateException(msg);
         }
     }
 
@@ -1333,5 +1326,4 @@ public class PureJavaSerialPort extends SerialPort {
     public boolean isInternalThreadRunning() {
         return m_ThreadRunning;
     }
-
 }

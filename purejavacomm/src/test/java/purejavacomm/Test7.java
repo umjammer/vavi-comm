@@ -33,12 +33,15 @@ package purejavacomm;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static java.lang.System.getLogger;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test7 extends TestBase {
 
     private static final Logger logger = getLogger(Test7.class.getName());
@@ -104,6 +107,9 @@ public class Test7 extends TestBase {
             if (m_Exception != null)
                 throw m_Exception;
             finishedOK();
+        } catch (Exception e) {
+            logger.log(Level.ERROR, e.getMessage(), e);
+            throw e;
         } finally {
             closePort();
         }

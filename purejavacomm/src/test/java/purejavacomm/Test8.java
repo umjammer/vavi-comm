@@ -34,6 +34,8 @@ package purejavacomm;
 import javax.comm.SerialPort;
 import javax.comm.UnsupportedCommOperationException;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -52,6 +54,7 @@ import static javax.comm.SerialPort.STOPBITS_2;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test8 extends TestBase {
 
     // To allow us to run this test with limited hardware, we use two sets of

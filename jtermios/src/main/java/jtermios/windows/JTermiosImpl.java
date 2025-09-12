@@ -46,8 +46,6 @@ import jtermios.TimeVal;
 
 import static java.lang.System.getLogger;
 import static jtermios.JTermios.*;
-import static jtermios.JTermios.JTermiosLogging.lineno;
-import static jtermios.JTermios.JTermiosLogging.log;
 import static jtermios.windows.WinAPI.*;
 import static jtermios.windows.WinAPI.DCB.fBinary;
 import static jtermios.windows.WinAPI.DCB.fInX;
@@ -112,7 +110,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
             Memory buffer = new Memory(2048);
             FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, null, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), buffer, (int) buffer.size(), null);
 
-            log = log && log(1, "fail() %s, Windows GetLastError()= %d, %s\n", lineno(1), err, buffer.getWideString(0));
+            logger.log(Level.WARNING, "fail() %s, Windows GetLastError()= %d, %s".formatted(lineno(1), err, buffer.getWideString(0)));
 
             // FIXME here convert from Windows error code to 'posix' error code
 
@@ -308,7 +306,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     }
 
     public JTermiosImpl() {
-        log = log && log(1, "instantiating %s\n", getClass().getCanonicalName());
+        logger.log(Level.WARNING, "instantiating %s".formatted(getClass().getCanonicalName()));
     }
 
     @Override
@@ -540,7 +538,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
                         int res = WaitForMultipleObjects(2, port.m_WriteWaitObjects, false, INFINITE);
                         if (res == WAIT_TIMEOUT) { // Hmmm, can this ever happen, why we have that here
                             clearCommErrors(port);
-                            log = log && log(1, "write pending, cbInQue %d cbOutQue %d\n", port.m_COMSTAT.cbInQue, port.m_COMSTAT.cbOutQue);
+                            logger.log(Level.WARNING, "write pending, cbInQue %d cbOutQue %d".formatted(port.m_COMSTAT.cbInQue, port.m_COMSTAT.cbOutQue));
                             continue;
                         }
                         if (!GetOverlappedResult(port.m_Comm, port.m_WrOVL, port.m_WrN, false))
@@ -659,7 +657,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     @Override
     public int tcsetattr(int fd, int cmd, Termios termios) {
         if (cmd != TCSANOW)
-            log(0, "tcsetattr only supports TCSANOW\n");
+            logger.log(Level.ERROR, "tcsetattr only supports TCSANOW");
 
         Port port = getPort(fd);
         if (port == null)
@@ -691,7 +689,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
             dcb.DCBlength = dcb.size();
             dcb.BaudRate = c_speed;
             if (tios.c_ospeed != tios.c_ispeed)
-                log(0, "c_ospeed (%d) != c_ispeed (%d)\n", tios.c_ospeed, tios.c_ispeed);
+                logger.log(Level.ERROR, "c_ospeed (%d) != c_ispeed (%d)".formatted(tios.c_ospeed, tios.c_ispeed));
             int flags = 0;
             // rxtx does: if ( s_termios->c_iflag & ISTRIP ) dcb.fBinary = FALSE;
             // but Winapi doc says fBinary always true
@@ -812,7 +810,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
                 port.fail();
             port.m_VMIN = vmin;
             port.m_VTIME = vtime;
-            log = log && log(2, "vmin %d vtime %d ReadIntervalTimeout %d ReadTotalTimeoutConstant %d ReadTotalTimeoutMultiplier %d\n", vmin, vtime, touts.ReadIntervalTimeout, touts.ReadTotalTimeoutConstant, touts.ReadTotalTimeoutMultiplier);
+            logger.log(Level.DEBUG, "vmin %d vtime %d ReadIntervalTimeout %d ReadTotalTimeoutConstant %d ReadTotalTimeoutMultiplier %d".formatted(vmin, vtime, touts.ReadIntervalTimeout, touts.ReadTotalTimeoutConstant, touts.ReadTotalTimeoutMultiplier));
         }
 
         return 0;
@@ -945,12 +943,12 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
                                     port.fail();
                                 if (port.m_COMSTAT.cbInQue > 0 && ((mask[0] & EV_RXCHAR) != 0)) {
                                     FD_SET(port.m_FD, readfds);
-                                    log = log && log(1, "missed EV_RXCHAR event\n");
+                                    logger.log(Level.WARNING, "missed EV_RXCHAR event\n");
                                     return 1;
                                 }
                                 if (port.m_COMSTAT.cbOutQue == 0 && ((mask[0] & EV_TXEMPTY) != 0)) {
                                     FD_SET(port.m_FD, writefds);
-                                    log = log && log(1, "missed EV_TXEMPTY event\n");
+                                    logger.log(Level.WARNING, "missed EV_TXEMPTY event\n");
                                     return 1;
                                 }
                             }
@@ -1016,7 +1014,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     public void perror(String msg) {
         if (msg != null && !msg.isEmpty())
             System.out.print(msg + ": ");
-        System.out.printf("%d\n", m_ErrNo);
+        System.out.printf("%d".formatted(m_ErrNo));
     }
 
     // This is a bit pointless function as Windows baudrate constants are
@@ -1214,12 +1212,12 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
             } else {
                 int err = GetLastError();
                 if (err != ERROR_INSUFFICIENT_BUFFER) {
-                    log = log && log(1, "QueryDosDeviceW() failed with GetLastError() = %d\n", err);
+                    logger.log(Level.WARNING, "QueryDosDeviceW() failed with GetLastError() = %d".formatted(err));
                     return null;
                 }
             }
         }
-        log = log && log(1, "Repeated QueryDosDeviceW() calls failed up to buffer size %d\n", size);
+        logger.log(Level.WARNING, "Repeated QueryDosDeviceW() calls failed up to buffer size %d".formatted(size));
         return null;
     }
 
@@ -1227,7 +1225,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     public void shutDown() {
         for (Port port : m_OpenPorts.values()) {
             try {
-                log = log && log(1, "shutDown() closing port %d\n", port.m_FD);
+                logger.log(Level.WARNING, "shutDown() closing port %d".formatted(port.m_FD));
                 port.close();
             } catch (Exception e) {
                 // should never happen

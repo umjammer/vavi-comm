@@ -32,11 +32,14 @@ package purejavacomm;
 
 import javax.comm.SerialPort;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test3 extends TestBase {
 
     @Test

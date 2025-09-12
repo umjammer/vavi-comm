@@ -30,11 +30,14 @@
 
 package purejavacomm;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@PropsEntity(url = "file:local.properties")
 public class Test11 extends TestBase {
 
     static volatile boolean m_ThreadRunning;
@@ -47,7 +50,7 @@ public class Test11 extends TestBase {
         try {
             begin("Test11 - exit from blocking read/write ");
             // interrupting blocking read  test -------------------------
-            openPort();
+            openPort(portName);
             m_Out = m_Port.getOutputStream();
             m_In = m_Port.getInputStream();
 
@@ -78,7 +81,7 @@ public class Test11 extends TestBase {
                 fail("closing failed to interrupt a blocking read()");
 
             // interrupting blocking write test -------------------------
-            openPort();
+            openPort(portName);
 
             m_Out = m_Port.getOutputStream();
             m_In = m_Port.getInputStream();
@@ -125,6 +128,5 @@ public class Test11 extends TestBase {
         } finally {
             closePort();
         }
-
     }
 }

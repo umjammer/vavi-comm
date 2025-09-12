@@ -53,7 +53,7 @@ public class PureJavaCommDemo {
         try {
             System.out.println("PureJavaCommDemo");
             CommPortIdentifier portid = null;
-            Enumeration<CommPortIdentifier> e = PureJavaCommPortIdentifier.getPortIdentifiers();
+            Enumeration<CommPortIdentifier> e = CommPortIdentifier.getPortIdentifiers();
             while (e.hasMoreElements()) {
                 portid = e.nextElement();
                 System.out.println("found " + portid.getName());
