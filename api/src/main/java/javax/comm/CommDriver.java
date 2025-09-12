@@ -32,6 +32,16 @@
 
 package javax.comm;
 
+import java.io.FileDescriptor;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+import java.util.Enumeration;
+import java.util.NoSuchElementException;
+import java.util.ServiceLoader;
+
+import static java.lang.System.getLogger;
+
+
 /**
  * Part of the loadable device driver interface. CommDriver
  * should not be used by application-level programs.
@@ -39,6 +49,8 @@ package javax.comm;
  * @author Jagane Sundar
  */
 public interface CommDriver {
+
+    Logger logger = getLogger(CommDriver.class.getName());
 
     /**
      * initialize() will be called by the CommPortIdentifier's static
@@ -57,5 +69,46 @@ public interface CommDriver {
      * getCommPort() returns an object that extends either SerialPort
      * or ParallelPort.
      */
-    CommPort getCommPort(String portName, int portType);
+    CommPort getCommPort(String portName, int portType) throws PortInUseException;
+
+    /**
+     *
+     * @since 3.0.1
+     */
+    CommPort getCommPort(FileDescriptor fd) throws UnsupportedCommOperationException, PortInUseException;
+
+    /**
+     *
+     * @since 3.0.1
+     */
+    Enumeration<CommPortIdentifier> getPortIdentifiers();
+
+    /**
+     * Adds portName to the list of ports.
+     *
+     * @param portName The name of the port being added
+     * @param portType The type of the port being added
+     * @since 3.0.1
+     */
+    void addPortName(String portName, int portType);
+
+    ServiceLoader<CommDriver> drivers = ServiceLoader.load(CommDriver.class);
+
+    /**
+     * @return same instance
+     * @since 3.0.1
+     */
+    static CommDriver factory() {
+        String specifiedDriver = System.getProperty("javax.comm.CommDriver");
+        for (CommDriver driver : drivers) {
+            if (specifiedDriver == null) {
+logger.log(Level.TRACE, "first driver: " + driver);
+                return driver;
+            } else if (specifiedDriver.equals(driver.getClass().getName())) {
+logger.log(Level.TRACE, "specified driver: " + driver);
+                return driver;
+            }
+        }
+        throw new NoSuchElementException("no drivers are registered in META-INF/services/javax.comm.CommDriver: " + specifiedDriver);
+    }
 }

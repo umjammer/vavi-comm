@@ -32,39 +32,42 @@
 
 package javax.comm;
 
-import java.io.File;
 import java.io.FileDescriptor;
-import java.io.IOException;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.util.Enumeration;
-import java.util.StringTokenizer;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Vector;
-import com.sun.comm.CommProperties;
-import com.sun.comm.PlatformPortBundle;
-import com.sun.comm.Portmapping;
 
 import static java.lang.System.getLogger;
+import static javax.comm.CommPortOwnershipListener.PORT_OWNED;
+import static javax.comm.CommPortOwnershipListener.PORT_OWNERSHIP_REQUESTED;
+import static javax.comm.CommPortOwnershipListener.PORT_UNOWNED;
 
 
 /**
- * Communications port management. CommPortIdentifier
+ * Communications port management. {@code CommPortIdentifier}
  * is the central class for controlling access to communications ports.
  * It includes methods for:
- * <p>
- * Determining the communications ports made available by the driver.
- * Opening communications ports for I/O operations.
- * Determining port ownership.
- * Resolving port ownership contention.
- * Managing events that indicate changes in port ownership status.
- * <p>
- * An application first uses methods in CommPortIdentifier
+ * <ul>
+ * <li>Determining the communications ports made available by the driver.</li>
+ * <li>Opening communications ports for I/O operations.</li>
+ * <li>Determining port ownership.</li>
+ * <li>Resolving port ownership contention.</li>
+ * <li>Managing events that indicate changes in port ownership status.</li>
+ * </ul>
+ * An application first uses methods in {@code CommPortIdentifier}
  * to negotiate with the driver to discover which communication ports
  * are available and then select a port for opening. It then uses
- * methods in other classes like CommPort, ParallelPort
- * and SerialPort to communicate through the port.
+ * methods in other classes like {@code CommPort}, {@code ParallelPort}
+ * and {@code SerialPort} to communicate through the port.
  *
  * @author Jagane Sundar, Paul Klissner - Substantially re-written in 3.0
+ * @see CommPort
+ * @see CommPortOwnershipListener
+ * @see ParallelPort
+ * @see SerialPort
  */
 public class CommPortIdentifier {
 
@@ -74,28 +77,22 @@ public class CommPortIdentifier {
     public static final int PORT_PARALLEL = 2;
 
     private final int portType;
-    private static CommDriver commDriver = null;
-    private static String portmapFilename;
-    private static final String propFilename;
+    private final CommDriver commDriver;
     private static final Object lock = new Object();
     private CommPort port;
-    private Vector<CommPortOwnershipListener> listeners;
+    private List<CommPortOwnershipListener> listeners;
     String name;
     String owner;
     boolean owned;
-    boolean waitingForPortAvailablity;
-
-    static final String copyright_notice = "ENGLISH COPYRIGHT\nCopyright (c) 2004 Sun Microsystems, Inc.,4150 Network Circle, Santa Clara, California95054, U.S.A. All rights reserved.\n\nU.S. Government Rights - Commercial software. Government users are subject to the Sun\nMicrosystems, Inc. standard license agreement and applicable provisions of the FAR and \nits supplements.\n\nUse is subject to license terms.\n\nParts of the product may be derived from Berkeley BSD systems, licensed from the Univ\nersity of California. UNIX is a registered trademark in the U.S. and in other countri\nes, exclusively licensed through X/Open Company, Ltd.\n\nSun, Sun Microsystems, the Sun logo, Java and Jini are trademarks or registered trade\nmarks of Sun Microsystems, Inc. in the U.S. and other countries.\n\n\nFRENCH COPYRIGHT:\nCopyright <A9> 2004 Sun Microsystems, Inc., 4150 Network Circle, Santa Clara, Califor\nnia 95054, Etats-Unis. Tous droits rservs.\n\nL'utilisation est soumise aux termes de la Licence.\n\nDes parties de ce produit pourront tre drives des systmes Berkeley BS\nD licenci<E9>s par l'Universit<E9> de Californie. UNIX est une marque dpose a\nux Etats-Unis et dans d'autres pays et licenci<E9>e exclusivement par X/Open Company,\nLtd.\n\nSun, Sun Microsystems, le logo Sun, Java et Jini sont des marques de fabrique ou des \nmarques dposes de Sun Microsystems, Inc. aux Etats-Unis et dans d'autres pays\n";
-    static final String license = "Sun Microsystems, Inc.\nBinary Code License Agreement\n\nREAD THE TERMS OF THIS AGREEMENT AND ANY PROVIDED SUPPLEMENTAL LICENSE TERMS (COLLECT\nIVELY \"AGREEMENT\") CAREFULLY BEFORE OPENING THE SOFTWARE MEDIA PACKAGE.  BY OPENIN\nG THE SOFTWARE MEDIA PACKAGE, YOU AGREE TO THE TERMS OF THIS AGREEMENT.  IF YOU AR\nE ACCESSING THE SOFTWARE ELECTRONICALLY, INDICATE YOUR ACCEPTANCE OF THESE TERMS BY S\nELECTING THE \"ACCEPT\" BUTTON AT THE END OF THIS AGREEMENT.  IF YOU DO NOT AGREE TO\n ALL THESE TERMS, PROMPTLY RETURN THE UNUSED SOFTWARE TO YOUR PLACE OF PURCHASE FOR A\n REFUND OR, IF THE SOFTWARE IS ACCESSED ELECTRONICALLY, SELECT THE \"DECLINE\" BUTTON A\nT THE END OF THIS AGREEMENT. \n\n\n\n1.  LICENSE TO USE.  Sun grants you a non-exclusive and non-transferable licens\ne for the internal use only of the accompanying software and documentation and any er\nror corrections provided by Sun (collectively \"Software\"), by the number of users and\n the class of computer hardware for which the corresponding fee has been paid. \n\n\n\n2.  RESTRICTIONS.  Software is confidential and copyrighted. Title to Software\nand all associated intellectual property rights is retained by Sun and/or its licenso\nrs.  Except as specifically authorized in any Supplemental License Terms, you may\nnot make copies of Software, other than a single copy of Software for archival purpos\nes.  Unless enforcement is prohibited by applicable law, you may not modify, decom\npile, or reverse engineer Software.  Licensee acknowledges that Licensed Software\nis not designed or intended for use in the design, construction, operation or mainten\nance of any nuclear facility. Sun Microsystems, Inc. disclaims any express or implied\n warranty of fitness for such uses.   No right, title or interest in or to any tra\ndemark, service mark, logo or trade name of Sun or its licensors is granted under thi\ns Agreement. \n\n\n\n3.  LIMITED WARRANTY.  Sun warrants to you that for a period of ninety (90) days f\nrom the date of purchase, as evidenced by a copy of the receipt, the media on which S\noftware is furnished (if any) will be free of defects in materials and workmanship un\nder normal use.  Except for the foregoing, Software is provided \"AS IS\".  Your\nexclusive remedy and Sun's entire liability under this limited warranty will be at Su\nn's option to replace Software media or refund the fee paid for Software. \n\n\n\n4.  DISCLAIMER OF WARRANTY.  UNLESS SPECIFIED IN THIS AGREEMENT, ALL EXPRESS OR\n IMPLIED CONDITIONS, REPRESENTATIONS AND WARRANTIES, INCLUDING ANY IMPLIED WARRANTY O\nF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT ARE DISCLAIME\nD, EXCEPT TO THE EXTENT THAT THESE DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. \n\n\n\n5.  LIMITATION OF LIABILITY.  TO THE EXTENT NOT PROHIBITED BY LAW, IN NO EVENT\nWILL SUN OR ITS LICENSORS BE LIABLE FOR ANY LOST REVENUE, PROFIT OR DATA, OR FOR SPEC\nIAL, INDIRECT, CONSEQUENTIAL, INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED REGARDLE\nSS OF THE THEORY OF LIABILITY, ARISING OUT OF OR RELATED TO THE USE OF OR INABILITY T\nO USE SOFTWARE, EVEN IF SUN HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. \nIn no event will Sun's liability to you, whether in contract, tort (including neglige\nnce), or otherwise, exceed the amount paid by you for Software under this Agreement.\\n240 The foregoing limitations will apply even if the above stated warranty fails of i\nts essential purpose. \n\n\n\n6.  Termination.  This Agreement is effective until terminated.  You may ter\nminate this Agreement at any time by destroying all copies of Software.  This Agre\nement will terminate immediately without notice from Sun if you fail to comply with a\nny provision of this Agreement.  Upon Termination, you must destroy all copies of\nSoftware. \n\n\n\n7.  Export Regulations. All Software and technical data delivered under this Agreemen\nt are subject to US export control laws and may be subject to export or import regula\ntions in other countries.  You agree to comply strictly with all such laws and reg\nulations and acknowledge that you have the responsibility to obtain such licenses to\nexport, re-export, or import as may be required after delivery to you. \n\n\n\n8.   U.S. Government Restricted Rights.  If Software is being acquired by or\n on behalf of the U.S. Government or by a U.S. Government prime contractor or subcont\nractor (at any tier), then the Government's rights in Software and accompanying docum\nentation will be only as set forth in this Agreement; this is in accordance with 48 C\nFR 227.7201 through 227.7202-4 (for Department of Defense (DOD) acquisitions) and wit\nh 48 CFR 2.101 and 12.212 (for non-DOD acquisitions). \n\n\n\n9.   Governing Law.  Any action related to this Agreement will be governed by C\nalifornia law and controlling U.S. federal law.  No choice of law rules of any jur\nisdiction will apply. \n\n\n\n10.  Severability. If any provision of this Agreement is held to be unenforceable,\n this Agreement will remain in effect with the provision omitted, unless omission wou\nld frustrate the intent of the parties, in which case this Agreement will immediately\n terminate. \n\n\n\n11.  Integration.  This Agreement is the entire agreement between you and Sun r\nelating to its subject matter.  It supersedes all prior or contemporaneous oral or\n written communications, proposals, representations and warranties and prevails over\nany conflicting or additional terms of any quote, order, acknowledgment, or other com\nmunication between the parties relating to its subject matter during the term of this\n Agreement.  No modification of this Agreement will be binding, unless in writing\nand signed by an authorized representative of each party. \n\n\n\nJAVA OPTIONAL PACKAGE \n\n\n\nJAVAX.COMM 3.0\n\n\n\nSUPPLEMENTAL LICENSE TERMS\n\n\n\nThese supplemental license terms (\"Supplemental Terms\") add to or modify the terms of\n the Binary Code License Agreement (collectively, the \"Agreement\"). Capitalized terms\n not defined in these Supplemental Terms shall have the same meanings ascribed to the\nm in the Agreement. These Supplemental Terms shall supersede any inconsistent or conf\nlicting terms in the Agreement, or in any license contained within the Software. \n\n\n                                                                                 \n1. Software Internal Use and Development License Grant.  Subject to the terms and\nconditions of this Agreement, including, but not limited to Section 3 (Java(TM) Techn\nology Restrictions) of these Supplemental Terms, Sun grants you a non-exclusive, non-\ntransferable, limited license to reproduce internally and use internally the binary f\norm of the Software, complete and unmodified, for the sole purpose of designing, deve\nloping and testing your Java applets and applications (\"Programs\"). \n\n\n\n2. License to Distribute Software.  In addition to the license granted in Section\n1 (Software Internal Use and Development License Grant) of these Supplemental Terms,\nsubject to the terms and conditions of this Agreement, including but not limited to,\nSection 3 (Java Technology Restrictions) of these Supplemental Terms, Sun grants you\na non-exclusive, non-transferable, limited license to reproduce and distribute the So\nftware in binary code form only, provided that you (i) distribute the Software comple\nte and unmodified and only bundled as part of your Programs, (ii) do not distribute a\ndditional software intended to replace any component(s) of the Software, (iii) do not\n remove or alter any proprietary legends or notices contained in the Software, (iv) o\nnly distribute the Software subject to a license agreement that protects Sun's intere\nsts consistent with the terms contained in this Agreement, and (v) agree to defend an\nd indemnify Sun and its licensors from and against any damages, costs, liabilities, s\nettlement amounts and/or expenses (including attorneys' fees) incurred in connection\nwith any claim, lawsuit or action by any third party that arises or results from the\nuse or distribution of any and all Programs and/or Software. \n\n\n\n3. Java Technology Restrictions. You may not modify the Java Platform Interface (\"JPI\n\", identified as classes contained within the \"java\" package or any subpackages of th\ne \"java\" package), by creating additional classes within the JPI or otherwise causing\n the addition to or modification of the classes in the JPI.  In the event that you\n create an additional class and associated API(s) which (i) extends the functionality\n of the Java platform, and (ii) is exposed to third party software developers for the\n purpose of developing additional software which invokes such additional API, you mus\nt promptly publish broadly an accurate specification for such API for free use by all\n developers.  You may not create, or authorize your licensees to create additional\n classes, interfaces, or subpackages that are in any way identified as \"java\", \"javax\n\", \"sun\" or similar convention as specified by Sun in any naming convention designati\non.\n\n\n\n4. Trademarks and Logos. You acknowledge and agree as between you and Sun that Sun ow\nns the SUN, SOLARIS, JAVA, JINI, FORTE, and iPLANET trademarks and all SUN, SOLARIS,\nJAVA, JINI, FORTE, and iPLANET-related trademarks, service marks, logos and other bra\nnd designations (\"Sun Marks\"), and you agree to comply with the Sun Trademark and Log\no Usage Requirements currently located at http://www.sun.com/policies/trademarks. Any\n use you make of the Sun Marks inures to Sun's benefit.\n\n\n\n5. Source Code. Software may contain source code that is provided solely for referenc\ne purposes pursuant to the terms of this Agreement.  Source code may not be redist\nributed unless expressly provided for in this Agreement.\n\n\n\n6. Termination for Infringement.  Either party may terminate this Agreement immedi\nately should any Software become, or in either party's opinion be likely to become, t\nhe subject of a claim of infringement of any intellectual property right.\n\n\n\nFor inquiries please contact: Sun Microsystems, Inc. 4150 Network Circle, Santa Clara\n, California 95054. \n\n(LFI#143217/Form ID#011801)\n";
+    boolean waitingForPortAvailability;
 
     /**
      * Constructor
      *
      * @param name   Name to give this port
-     * @param port   Instantiaton of CommPort implementation
+     * @param port   Instantiation of CommPort implementation
      * @param type   PORT_SERIAL or PORT_PARALLEL
-     * @param driver Driver assosciated with this port.
-     *               <A href="../../javax/comm/package-summary.html">CommPortIdentifier</A>
+     * @param driver Driver associated with this port.
      */
     public CommPortIdentifier(String name, CommPort port, int type, CommDriver driver) {
         this.name = name;
@@ -106,52 +103,6 @@ public class CommPortIdentifier {
         this.owned = false;
     }
 
-    private static String findConfFile(String filename) {
-        if ((new File(filename)).exists()) {
-            return filename;
-        } else {
-            StringTokenizer st = new StringTokenizer(System.getProperty("java.class.path"), File.pathSeparator);
-            while (st.hasMoreTokens()) {
-                File p = null;
-                File f = new File(st.nextToken());
-                if (f.exists()) {
-                    if (f.isDirectory()) {
-                        p = new File(f.getPath() + File.separator + filename);
-                    } else if (f.getParent() != null) {
-                        p = new File(f.getParent() + File.separator + filename);
-                    }
-                    if (p != null && p.exists()) {
-                        return p.getPath();
-                    }
-                }
-            }
-            String defaultPath = System.getProperty("java.home") + File.separator + "lib" + File.separator + filename;
-            if ((new File(defaultPath)).exists()) {
-                return defaultPath;
-            } else {
-                defaultPath = System.getProperty("java.home") + File.separator + "jre" + File.separator + "lib" + File.separator + filename;
-                if ((new File(defaultPath)).exists()) {
-                    return defaultPath;
-                } else {
-                    return null;
-                }
-            }
-        }
-    }
-
-    private static CommDriver loadDriver(String className) throws IOException {
-        if (className != null) {
-            try {
-                CommDriver driverObj = (CommDriver) Class.forName(className).getDeclaredConstructor().newInstance();
-                return driverObj;
-            } catch (Exception e) {
-                throw new IOException("Error instantiating class " + className + "\n" + e.getMessage());
-            }
-        } else {
-            throw new IOException("javax.comm: platform driver class name = null\n                     (Check 'driver' property in javax.comm.properties)\n");
-        }
-    }
-
     /**
      * Obtains an enumeration object that contains a CommPortIdentifier
      * object for each port in the system.
@@ -160,11 +111,11 @@ public class CommPortIdentifier {
      * enumerate all the ports known to the system
      */
     public static Enumeration<CommPortIdentifier> getPortIdentifiers() {
-        return Portmapping.getCommPortIdentifiers();
+        return CommDriver.factory().getPortIdentifiers();
     }
 
     /**
-     * Obtains a CommPortIdentifier object by using a port name.
+     * Obtains a {@code CommPortIdentifier} object by using a port name.
      * The port name may have been stored in persistent storage by the application.
      *
      * @param portName name of the port to open
@@ -173,20 +124,21 @@ public class CommPortIdentifier {
      */
     public static CommPortIdentifier getPortIdentifier(String portName) throws NoSuchPortException {
         synchronized (lock) {
-            Enumeration<?> e = Portmapping.getCommPortIdentifiers();
+            Enumeration<CommPortIdentifier> e = CommDriver.factory().getPortIdentifiers();
             CommPortIdentifier cpi;
             do {
                 if (!e.hasMoreElements()) {
-                    throw new NoSuchPortException();
+                    throw new NoSuchPortException(portName);
                 }
-                cpi = (CommPortIdentifier) e.nextElement();
+                cpi = e.nextElement();
+logger.log(Level.DEBUG, "cpi: " + cpi.name);
             } while (!cpi.name.equals(portName));
             return cpi;
         }
     }
 
     /**
-     * Obtains the CommPortIdentifier object corresponding
+     * Obtains the {@code CommPortIdentifier} object corresponding
      * to a port that has already been opened by the application.
      *
      * @param port a CommPort object obtained from a previous open
@@ -195,20 +147,20 @@ public class CommPortIdentifier {
      */
     public static CommPortIdentifier getPortIdentifier(CommPort port) throws NoSuchPortException {
         synchronized (lock) {
-            Enumeration<?> e = Portmapping.getCommPortIdentifiers();
+            Enumeration<CommPortIdentifier> e = CommDriver.factory().getPortIdentifiers();
             CommPortIdentifier cpi;
             do {
                 if (!e.hasMoreElements()) {
-                    throw new NoSuchPortException();
+                    throw new NoSuchPortException(port.name);
                 }
-                cpi = (CommPortIdentifier) e.nextElement();
+                cpi = e.nextElement();
             } while (cpi.port != port);
             return cpi;
         }
     }
 
     /**
-     * Adds portName to the list of ports.
+     * Adds {@code portName} to the list of ports.
      *
      * @param portName The name of the port being added
      * @param portType The type of the port being added
@@ -217,22 +169,34 @@ public class CommPortIdentifier {
      * @since CommAPI 1.1
      */
     public static void addPortName(String portName, int portType, CommDriver driver) {
-        Portmapping.add(new CommPortIdentifier(portName, null, portType, driver));
+        driver.addPortName(portName, portType);
     }
 
     /**
-     * Opens the communications port. open obtains
+     * Adds {@code portName} to the list of ports.
+     * Used for adding a user-created pseudo-terminal (pty) for testing purposes.
+     *
+     * @param portName The name of the port being added
+     * @param portType The type of the port being added
+     * @see javax.comm.CommDriver
+     * @since CommAPI 4.0
+     */
+    public static void addPortName(String portName, int portType) {
+        CommDriver.factory().addPortName(portName, portType);
+    }
+
+    /**
+     * Opens the communications port. {@code open} obtains
      * exclusive ownership of the port. If the port is owned by some
-     * other application, a PORT_OWNERSHIP_REQUESTED event
-     * is propagated using the CommPortOwnershipListener
+     * other application, a {@code PORT_OWNERSHIP_REQUESTED} event
+     * is propagated using the {@code CommPortOwnershipListener}
      * event mechanism. If the application that owns the port calls
-     * close during the event processing, then this
-     * open will succeed.
-     * <p>
-     * There is one InputStream and one OutputStream
+     * {@code close} during the event processing, then this
+     * {@code open} will succeed.
+     * There is one {@code InputStream} and one {@code OutputStream}
      * associated with each port. After a port is opened with
-     * open, then all calls to getInputStream
-     * will return the same stream object until close
+     * {@code open}, then all calls to {@code getInputStream}
+     * will return the same stream object until {@code close}
      * is called.
      *
      * @param appname Name of application making this call. This name
@@ -246,22 +210,23 @@ public class CommPortIdentifier {
     public synchronized CommPort open(String appname, int timeout) throws PortInUseException {
         try {
             if (this.owned) {
-                this.waitingForPortAvailablity = true;
-                this.fireOwnershipEvent(3);
+                this.waitingForPortAvailability = true;
+                this.fireOwnershipEvent(PORT_OWNERSHIP_REQUESTED);
                 this.wait(timeout);
-                this.waitingForPortAvailablity = false;
+                this.waitingForPortAvailability = false;
                 if (this.owned) {
                     throw new PortInUseException(this.getCurrentOwner());
                 }
             }
         } catch (InterruptedException e) {
-            this.waitingForPortAvailablity = false;
+            this.waitingForPortAvailability = false;
             return null;
         }
-        if ((this.port = commDriver.getCommPort(this.name, this.portType)) == null) {
+        this.port = commDriver.getCommPort(this.name, this.portType);
+        if (this.port == null) {
             throw new PortInUseException("another application");
         } else {
-            this.fireOwnershipEvent(1);
+            this.fireOwnershipEvent(PORT_OWNED);
             this.owned = true;
             this.owner = appname;
             return this.port;
@@ -269,16 +234,16 @@ public class CommPortIdentifier {
     }
 
     /**
-     * Opens the communications port using a FileDescriptor
+     * Opens the communications port using a {@code FileDescriptor}
      * object on platforms that support this technique.
      *
-     * @param fd The FileDescriptor associated with this CommPort.
+     * @param fd The {@code FileDescriptor} associated with this CommPort.
      * @return CommPort object.
      * @throws javax.comm.UnsupportedCommOperationException on platforms
      *                                                      which do not support this functionality.
      */
-    public CommPort open(FileDescriptor fd) throws UnsupportedCommOperationException {
-        throw new UnsupportedCommOperationException();
+    public CommPort open(FileDescriptor fd) throws UnsupportedCommOperationException, PortInUseException {
+        return commDriver.getCommPort(fd); // TODO make this similar to above
     }
 
     /**
@@ -323,23 +288,22 @@ public class CommPortIdentifier {
         this.owner = null;
         this.port = null;
         this.notifyAll();
-        if (!this.waitingForPortAvailablity) {
-            this.fireOwnershipEvent(2);
+        if (!this.waitingForPortAvailability) {
+            this.fireOwnershipEvent(PORT_UNOWNED);
         }
     }
 
     /**
      * Registers an interested application so that it can receive notification
      * of changes in port ownership. This includes notification of the following events:
-     * <p>
-     * PORT_OWNED:   Port became owned
-     * PORT_UNOWNED: Port became unowned
-     * PORT_OWNERSHIP_REQUESTED
-     * If the application owns this port and is willing to give up ownership,
-     * then it should call close now.
-     * <p>
-     * The ownershipChange method of the listener registered
-     * using addPortOwnershipListener will be called with one
+     * <ul>
+     * <li>{@code PORT_OWNED}:   Port became owned</li>
+     * <li>{@code PORT_UNOWNED}: Port became unowned</li>
+     * <li>{@code PORT_OWNERSHIP_REQUESTED} If the application owns this port and is willing to give up ownership,
+     * then it should call {@code close} now.</li>
+     * </ul>
+     * The {@code ownershipChange} method of the listener registered
+     * using {@code addPortOwnershipListener} will be called with one
      * of the above events.
      *
      * @param listener CommPortOwnershipListener callback object
@@ -349,63 +313,30 @@ public class CommPortIdentifier {
             this.listeners = new Vector<>();
         }
         if (!this.listeners.contains(listener)) {
-            this.listeners.addElement(listener);
+            this.listeners.add(listener);
         }
     }
 
     /**
-     * Deregisters a CommPortOwnershipListener registered using
-     * addPortOwnershipListener
+     * Deregisters a {@code CommPortOwnershipListener} registered using
+     * {@code addPortOwnershipListener}
      *
      * @param listener The CommPortOwnershipListener object that was
      *                 previously registered using addPortOwnershipListener
      */
     public void removePortOwnershipListener(CommPortOwnershipListener listener) {
         if (this.listeners != null) {
-            this.listeners.removeElement(listener);
+            this.listeners.remove(listener);
         }
     }
 
+    @SuppressWarnings("WhileLoopReplaceableByForEach")
     void fireOwnershipEvent(int type) {
         if (this.listeners != null) {
-            Enumeration<?> e = this.listeners.elements();
-            while (e.hasMoreElements()) {
-                ((CommPortOwnershipListener) e.nextElement()).ownershipChange(type);
+            Iterator<?> e = this.listeners.iterator();
+            while (e.hasNext()) {
+                ((CommPortOwnershipListener) e.next()).ownershipChange(type);
             }
-        }
-    }
-
-    static {
-        String driverName = null;
-        try {
-            if ((driverName = CommProperties.getProperty("driver")) == null && (driverName = CommProperties.getProperty("DRIVER")) == null) {
-                driverName = CommProperties.getProperty("Driver");
-            }
-            commDriver = loadDriver(driverName);
-        } catch (Throwable t) {
-            System.err.println();
-            logger.log(Level.ERROR, t.getMessage(), t);
-        }
-        if (commDriver != null) {
-            commDriver.initialize();
-            portmapFilename = findConfFile("portmap.conf");
-        }
-        propFilename = CommProperties.getPropFilename();
-        if (System.getProperty("props") != null) {
-            logger.log(Level.DEBUG, "implementation version = 3.0");
-            logger.log(Level.DEBUG, "javax.comm.properties  = " + propFilename);
-            logger.log(Level.DEBUG, "portmap.conf           = " + portmapFilename);
-            logger.log(Level.DEBUG, "Driver class name      = " + driverName);
-        }
-        try {
-            try {
-logger.log(Level.DEBUG, "driver: " + commDriver);
-                Portmapping.refreshPortDatabase(portmapFilename, commDriver, new PlatformPortBundle());
-            } catch (Exception e) {
-                logger.log(Level.ERROR, e.getMessage(), e);
-            }
-        } catch (Exception e) {
-            logger.log(Level.ERROR, e.getMessage(), e);
         }
     }
 }

@@ -168,7 +168,7 @@ public abstract class SerialPort extends CommPort {
     public abstract int getParity();
 
     /**
-     * Sends a break of millis milliseconds duration.
+     * Sends a break of {@code millis} milliseconds duration.
      * Note that it may not be possible to time the duration of the break
      * under certain Operating Systems. Hence this parameter is advisory.
      *
@@ -180,23 +180,19 @@ public abstract class SerialPort extends CommPort {
      * Sets the flow control mode.
      *
      * @param flowcontrol Can be a bitmask combination of
-     *                    <p>
-     *                    FLOWCONTROL_NONE:          no flow control
-     *                    <p>
-     *                    FLOWCONTROL_RTSCTS_IN:     RTS/CTS (hardware) flow control for input
-     *                    <p>
-     *                    FLOWCONTROL_RTSCTS_OUT:	RTS/CTS (hardware) flow control for output
-     *                    <p>
-     *                    FLOWCONTROL_XONXOFF_IN:	XON/XOFF (software) flow control for input
-     *                    <p>
-     *                    FLOWCONTROL_XONXOFF_OUT:	XON/XOFF (software) flow control for output
-     *                    <DT>Throws:
-     *                    </DT>{@link javax.comm.UnsupportedCommOperationException} - if any of the
-     *                    flow control mode was not supported by the underline
-     *                    OS, or if input and output flow control are set to
-     *                    different values, i.e. one hardware and one software.
-     *                    The flow control mode will revert to the
-     *                    value before the call was made.
+     *                    <ul>
+     *                    <li>FLOWCONTROL_NONE:          no flow control</li>
+     *                    <li>FLOWCONTROL_RTSCTS_IN:     RTS/CTS (hardware) flow control for input</li>
+     *                    <li>FLOWCONTROL_RTSCTS_OUT:	RTS/CTS (hardware) flow control for output</li>
+     *                    <li>FLOWCONTROL_XONXOFF_IN:	XON/XOFF (software) flow control for input</li>
+     *                    <li>FLOWCONTROL_XONXOFF_OUT:	XON/XOFF (software) flow control for output</li>
+     *                    </ul>
+     * @throws javax.comm.UnsupportedCommOperationException if any of the
+     *                                                      flow control mode was not supported by the underline
+     *                                                      OS, or if input and output flow control are set to
+     *                                                      different values, i.e. one hardware and one software.
+     *                                                      The flow control mode will revert to the
+     *                                                      value before the call was made.
      */
     public abstract void setFlowControlMode(int flowcontrol) throws UnsupportedCommOperationException;
 
@@ -210,15 +206,15 @@ public abstract class SerialPort extends CommPort {
     public abstract int getFlowControlMode();
 
     /**
-     * Deprecated.
-     * <I>This was advisory only.</I>
      * Set the Receive Fifo trigger level
      * If the uart has a FIFO and if it can have programmable trigger levels,
      * then this method will cause the uart to raise an interrupt after trigger
      * bytes have been received.
      *
      * @param trigger level
+     * @deprecated This was advisory only.
      */
+    @Deprecated
     public void setRcvFifoTrigger(int trigger) {
     }
 
@@ -227,34 +223,28 @@ public abstract class SerialPort extends CommPort {
      *
      * @param baudrate If the baudrate passed in by the application is unsupported by the
      *                 driver, the driver will throw an UnsupportedCommOperationException
-     * @param dataBits DATABITS_5:		5 bits
-     *                 <p>
-     *                 DATABITS_6:		6 bits
-     *                 <p>
-     *                 DATABITS_7:		7 bits
-     *                 <p>
-     *                 DATABITS_8:		8 bits
-     * @param stopBits STOPBITS_1:		1 stop bit
-     *                 <p>
-     *                 STOPBITS_2:		2 stop bits
-     *                 <p>
-     *                 STOPBITS_1_5:	1.5 stop bits
-     * @param parity   PARITY_NONE:		no parity
-     *                 <p>
-     *                 PARITY_ODD:		odd parity
-     *                 <p>
-     *                 PARITY_EVEN:		even parity
-     *                 <p>
-     *                 PARITY_MARK:		mark parity
-     *                 <p>
-     *                 PARITY_SPACE:		space parity
-     * @throws javax.comm.UnsupportedCommOperationException if any of the
-     *                                                      above parameters are specified incorrectly.
-     *                                                      All four of the parameters will revert to the
-     *                                                      values before the call was made.
-     *
-     *                                                      <p>
-     *                                                      DEFAULT: 9600 baud, 8 data bits, 1 stop bit, no parity</P>
+     * @param dataBits <ul>
+     *                 <li>DATABITS_5:		5 bits</li>
+     *                 <li>DATABITS_6:		6 bits</li>
+     *                 <li>DATABITS_7:		7 bits</li>
+     *                 <li>DATABITS_8:		8 bits</li>
+     *                 </ul>
+     * @param stopBits <ul>
+     *                 <li>STOPBITS_1:		1 stop bit</li>
+     *                 <li>STOPBITS_2:		2 stop bits</li>
+     *                 <li>STOPBITS_1_5:	1.5 stop bits</li>
+     *                 </ul>
+     * @param parity   <ul>
+     *                 <li>PARITY_NONE:		no parity</li>
+     *                 <li>PARITY_ODD:		odd parity</li>
+     *                 <li>PARITY_EVEN:		even parity</li>
+     *                 <li>PARITY_MARK:		mark parity</li>
+     *                 <li>PARITY_SPACE:		space parity</li>
+     *                 </ul>
+     * @throws UnsupportedCommOperationException if any of the above parameters are specified incorrectly.
+     *                                           All four of the parameters will revert to the
+     *                                           values before the call was made.
+     *                                           DEFAULT: 9600 baud, 8 data bits, 1 stop bit, no parity
      */
     public abstract void setSerialPortParams(int baudrate, int dataBits, int stopBits, int parity) throws UnsupportedCommOperationException;
 
@@ -262,9 +252,10 @@ public abstract class SerialPort extends CommPort {
      * Sets or clears the DTR (Data Terminal Ready) bit in the UART,
      * if supported by the underlying implementation.
      *
-     * @param dtr true:	set DTR
-     *            <p>
-     *            false:	clear DTR
+     * @param dtr <ul>
+     *            <li>true:	set DTR</li>
+     *            <li>false:	clear DTR</li>
+     *            </ul>
      */
     public abstract void setDTR(boolean dtr);
 
@@ -278,9 +269,10 @@ public abstract class SerialPort extends CommPort {
      * Sets or clears the RTS (Request To Send) bit in the UART,
      * if supported by the underlying implementation.
      *
-     * @param rts true:	set RTS
-     *            <p>
-     *            false:	clear RTS
+     * @param rts <ul>
+     *            <li>true:	set RTS</li>
+     *            <li>false:	clear RTS</li>
+     *            </ul>
      */
     public abstract void setRTS(boolean rts);
 
@@ -315,34 +307,30 @@ public abstract class SerialPort extends CommPort {
     public abstract boolean isCD();
 
     /**
-     * Registers a SerialPortEventListener object to listen
-     * for SerialEvents. Interest in specific events may
-     * be expressed using the notifyOn
-     * <I>XXX</I>
-     * calls. The
-     * serialEvent method of SerialPortEventListener
-     * will be called with a SerialEvent object describing
+     * Registers a {@code SerialPortEventListener} object to listen
+     * for {@code SerialEvent}s.
+     * Interest in specific events may
+     * be expressed using the {@code notifyOn}<I>XXX</I> calls. The
+     * {@code serialEvent} method of {@code SerialPortEventListener}
+     * will be called with a {@code SerialEvent} object describing
      * the event.
      * <p>
-     * The current implementation only allows one listener per SerialPort.
-     * Once a listener is registered, subsequent call attempts to addEventListener
+     * The current implementation only allows one listener per {@code SerialPort}.
+     * Once a listener is registered, subsequent call attempts to {@code addEventListener}
      * will throw a TooManyListenersException without effecting the listener already registered.
      * <p>
      * All the events received by this listener are generated by one
      * dedicated thread that belongs to the SerialPort object. After the port
      * is closed, no more event will be generated. Another call to
-     * open() of the port's CommPortIdentifier
-     * object will return a new CommPort object, and the lsnr
-     * has to be added again to the new CommPort object to
+     * {@code open()} of the port's {@code CommPortIdentifier}
+     * object will return a new {@code CommPort} object, and the {@code lsnr}
+     * has to be added again to the new {@code CommPort} object to
      * receive event from this port.
      *
-     * @param lsnr The SerialPortEventListener object
-     *             whose serialEvent method will be called
-     *             with a SerialEvent describing the event.
-     *             <p>
-     *             </P>
-     * @throws java.util.TooManyListenersException If an initial attempt to
-     *                                             attach a listener succeeds,
+     * @param lsnr The {@code SerialPortEventListener} object
+     *             whose {@code serialEvent} method will be called
+     *             with a {@code SerialEvent} describing the event.
+     * @throws java.util.TooManyListenersException If an initial attempt to attach a listener succeeds,
      *                                             subsequent attempts will throw
      *                                             TooManyListenersException without effecting
      *                                             the first listener.
@@ -350,7 +338,7 @@ public abstract class SerialPort extends CommPort {
     public abstract void addEventListener(SerialPortEventListener lsnr) throws TooManyListenersException;
 
     /**
-     * Deregisters event listener registered using addEventListener.
+     * Deregisters event listener registered using {@code addEventListener}.
      * <p>
      * This is done automatically at port close.
      */
@@ -360,15 +348,16 @@ public abstract class SerialPort extends CommPort {
      * Expresses interest in receiving notification when input data is available.
      * This may be used to drive asynchronous input. When data is
      * available in the input buffer, this event is propagated to
-     * the listener registered using addEventListener.
+     * the listener registered using {@code addEventListener}.
      * <p>
      * The event will be generated once when new data arrive at the serial
      * port. Even if the user doesn't read the data, it won't be generated
      * again until next time new data arrive.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnDataAvailable(boolean enable);
 
@@ -376,7 +365,7 @@ public abstract class SerialPort extends CommPort {
      * Expresses interest in receiving notification when the output buffer
      * is empty. This may be used to drive asynchronous output. When the
      * output buffer becomes empty, this event is propagated to the listener
-     * registered using addEventListener.
+     * registered using {@code addEventListener}.
      * <p>
      * The event will be generated after a write is completed, when the system
      * buffer becomes empty again.
@@ -384,9 +373,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnOutputEmpty(boolean enable);
 
@@ -397,9 +387,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               &gt;
-     *               &gt;
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnCTS(boolean enable);
 
@@ -410,9 +401,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnDSR(boolean enable);
 
@@ -423,9 +415,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnRingIndicator(boolean enable);
 
@@ -436,9 +429,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnCarrierDetect(boolean enable);
 
@@ -449,9 +443,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnOverrunError(boolean enable);
 
@@ -462,9 +457,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnParityError(boolean enable);
 
@@ -475,9 +471,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnFramingError(boolean enable);
 
@@ -488,9 +485,10 @@ public abstract class SerialPort extends CommPort {
      * This notification is hardware dependent and may not be supported
      * by all implementations.
      *
-     * @param enable true:	enable notification
-     *               <p>
-     *               false:	disable notification
+     * @param enable <ul>
+     *               <li>true:	enable notification</li>
+     *               <li>false:	disable notification</li>
+     *               </ul>
      */
     public abstract void notifyOnBreakInterrupt(boolean enable);
 }

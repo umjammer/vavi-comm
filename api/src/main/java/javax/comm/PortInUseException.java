@@ -36,6 +36,8 @@ package javax.comm;
  * Thrown when the specified port is in use.
  *
  * @author Jagane Sundar
+ * @see CommPort
+ * @see CommPortIdentifier
  */
 public class PortInUseException extends Exception {
 

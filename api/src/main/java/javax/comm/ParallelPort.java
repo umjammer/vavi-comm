@@ -99,8 +99,6 @@ public abstract class ParallelPort extends CommPort {
      * @param lsnr A ParallelPortEventListener object
      *             whose parallelEvent method will be called
      *             to indicate an event.
-     *             <p>
-     *             </P>
      * @throws java.util.TooManyListenersException If an initial attempt to
      *                                             attach a listener succeeds, subsequent
      *                                             attempts will throw TooManyListenersException
@@ -207,8 +205,6 @@ public abstract class ParallelPort extends CommPort {
      *
      * @param mode one of LPT_MODE_ANY, LPT_MODE_SPP,
      *             LPT_MODE_PS2, LPT_MODE_EPP, or LPT_MODE_ECP
-     *             <p>
-     *             </P>
      * @throws javax.comm.UnsupportedCommOperationException is thrown if the
      *                                                      mode is not supported by the underline driver.
      */
