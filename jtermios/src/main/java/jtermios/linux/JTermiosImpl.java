@@ -214,7 +214,6 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         void perror(String msg);
 
         int tcsendbreak(int fd, int duration);
-
     }
 
     public interface NonDirectCLib extends com.sun.jna.Library {
@@ -312,7 +311,6 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         public void FD_CLR(int fd) {
             fd_array[fd / NFBBITS].setValue(fd_array[fd / NFBBITS].longValue() & ~(1L << (fd % NFBBITS)));
         }
-
     }
 
     public static class serial_struct extends Structure {
@@ -418,12 +416,12 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         //linux/serial.h stuff
         FIONREAD = 0x541B; // Looked up manually
         //fcntl.h stuff
-        O_RDWR = 0x00000002;
-        O_NONBLOCK = 0x00000800;
-        O_NOCTTY = 0x00000100;
-        O_NDELAY = 0x00000800;
-        F_GETFL = 0x00000003;
-        F_SETFL = 0x00000004;
+        O_RDWR = 0x0000_0002;
+        O_NONBLOCK = 0x0000_0800;
+        O_NOCTTY = 0x0000_0100;
+        O_NDELAY = 0x0000_0800;
+        F_GETFL = 0x0000_0003;
+        F_SETFL = 0x0000_0004;
         //errno.h stuff
         EAGAIN = 11;
         EACCES = 13;
@@ -445,56 +443,56 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         EROFS = 30;
         ENOTSUP = 95;
         //termios.h stuff
-        TIOCM_RNG = 0x00000080;
-        TIOCM_CAR = 0x00000040;
-        IGNBRK = 0x00000001;
-        BRKINT = 0x00000002;
-        IGNPAR = 0x00000004;
-        PARMRK = 0x00000008;
-        INLCR = 0x00000040;
-        IGNCR = 0x00000080;
-        ICRNL = 0x00000100;
-        ECHONL = 0x00000040;
-        IEXTEN = 0x00008000;
-        CLOCAL = 0x00000800;
-        OPOST = 0x00000001;
-        VSTART = 0x00000008;
-        TCSANOW = 0x00000000;
-        VSTOP = 0x00000009;
-        VMIN = 0x00000006;
-        VTIME = 0x00000005;
-        VEOF = 0x00000004;
-        TIOCMGET = 0x00005415;
-        TIOCM_CTS = 0x00000020;
-        TIOCM_DSR = 0x00000100;
-        TIOCM_RI = 0x00000080;
-        TIOCM_CD = 0x00000040;
-        TIOCM_DTR = 0x00000002;
-        TIOCM_RTS = 0x00000004;
-        ICANON = 0x00000002;
-        ECHO = 0x00000008;
-        ECHOE = 0x00000010;
-        ISIG = 0x00000001;
-        TIOCMSET = 0x00005418;
-        IXON = 0x00000400;
-        IXOFF = 0x00001000;
-        IXANY = 0x00000800;
-        CRTSCTS = 0x80000000;
-        TCSADRAIN = 0x00000001;
-        INPCK = 0x00000010;
-        ISTRIP = 0x00000020;
-        CSIZE = 0x00000030;
-        TCIFLUSH = 0x00000000;
-        TCOFLUSH = 0x00000001;
-        TCIOFLUSH = 0x00000002;
-//        CS5 = 0x00000000;
-//        CS6 = 0x00000010;
-//        CS7 = 0x00000020;
-//        CS8 = 0x00000030;
-        CSTOPB = 0x00000040;
-        CREAD = 0x00000080;
-        PARENB = 0x00000100;
-        PARODD = 0x00000200;
+        TIOCM_RNG = 0x0000_0080;
+        TIOCM_CAR = 0x0000_0040;
+        IGNBRK = 0x0000_0001;
+        BRKINT = 0x0000_0002;
+        IGNPAR = 0x0000_0004;
+        PARMRK = 0x0000_0008;
+        INLCR = 0x0000_0040;
+        IGNCR = 0x0000_0080;
+        ICRNL = 0x0000_0100;
+        ECHONL = 0x0000_0040;
+        IEXTEN = 0x0000_8000;
+        CLOCAL = 0x0000_0800;
+        OPOST = 0x0000_0001;
+        VSTART = 0x0000_0008;
+        TCSANOW = 0x0000_0000;
+        VSTOP = 0x0000_0009;
+        VMIN = 0x0000_0006;
+        VTIME = 0x0000_0005;
+        VEOF = 0x0000_0004;
+        TIOCMGET = 0x0000_5415;
+        TIOCM_CTS = 0x0000_0020;
+        TIOCM_DSR = 0x0000_0100;
+        TIOCM_RI = 0x0000_0080;
+        TIOCM_CD = 0x0000_0040;
+        TIOCM_DTR = 0x0000_0002;
+        TIOCM_RTS = 0x0000_0004;
+        ICANON = 0x0000_0002;
+        ECHO = 0x0000_0008;
+        ECHOE = 0x0000_0010;
+        ISIG = 0x0000_0001;
+        TIOCMSET = 0x0000_5418;
+        IXON = 0x0000_0400;
+        IXOFF = 0x0000_1000;
+        IXANY = 0x0000_0800;
+        CRTSCTS = 0x8000_0000;
+        TCSADRAIN = 0x0000_0001;
+        INPCK = 0x0000_0010;
+        ISTRIP = 0x0000_0020;
+        CSIZE = 0x0000_0030;
+        TCIFLUSH = 0x0000_0000;
+        TCOFLUSH = 0x0000_0001;
+        TCIOFLUSH = 0x0000_0002;
+//        CS5 = 0x0000_0000;
+//        CS6 = 0x0000_0010;
+//        CS7 = 0x0000_0020;
+//        CS8 = 0x0000_0030;
+        CSTOPB = 0x0000_0040;
+        CREAD = 0x0000_0080;
+        PARENB = 0x0000_0100;
+        PARODD = 0x0000_0200;
         B0 = 0;
         B50 = 1;
         B75 = 2;

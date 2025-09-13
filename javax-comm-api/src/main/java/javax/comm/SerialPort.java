@@ -181,11 +181,11 @@ public abstract class SerialPort extends CommPort {
      *
      * @param flowcontrol Can be a bitmask combination of
      *                    <ul>
-     *                    <li>FLOWCONTROL_NONE:          no flow control</li>
-     *                    <li>FLOWCONTROL_RTSCTS_IN:     RTS/CTS (hardware) flow control for input</li>
-     *                    <li>FLOWCONTROL_RTSCTS_OUT:	RTS/CTS (hardware) flow control for output</li>
-     *                    <li>FLOWCONTROL_XONXOFF_IN:	XON/XOFF (software) flow control for input</li>
-     *                    <li>FLOWCONTROL_XONXOFF_OUT:	XON/XOFF (software) flow control for output</li>
+     *                    <li>{@code FLOWCONTROL_NONE}:          no flow control</li>
+     *                    <li>{@code FLOWCONTROL_RTSCTS_IN}:     RTS/CTS (hardware) flow control for input</li>
+     *                    <li>{@code FLOWCONTROL_RTSCTS_OUT}:	RTS/CTS (hardware) flow control for output</li>
+     *                    <li>{@code FLOWCONTROL_XONXOFF_IN}:	XON/XOFF (software) flow control for input</li>
+     *                    <li>{@code FLOWCONTROL_XONXOFF_OUT}:	XON/XOFF (software) flow control for output</li>
      *                    </ul>
      * @throws javax.comm.UnsupportedCommOperationException if any of the
      *                                                      flow control mode was not supported by the underline
@@ -199,9 +199,9 @@ public abstract class SerialPort extends CommPort {
     /**
      * Gets the currently configured flow control mode.
      *
-     * @return an integer bitmask of the modes FLOWCONTROL_NONE,
-     * FLOWCONTROL_RTSCTS_IN, FLOWCONTROL_RTSCTS_OUT,
-     * FLOWCONTROL_XONXOFF_IN, and FLOWCONTROL_XONXOFF_OUT.
+     * @return an integer bitmask of the modes {@code FLOWCONTROL_NONE},
+     * {@code FLOWCONTROL_RTSCTS_IN}, {@code FLOWCONTROL_RTSCTS_OUT},
+     * {@code FLOWCONTROL_XONXOFF_IN}, and {@code FLOWCONTROL_XONXOFF_OUT}.
      */
     public abstract int getFlowControlMode();
 
@@ -224,22 +224,22 @@ public abstract class SerialPort extends CommPort {
      * @param baudrate If the baudrate passed in by the application is unsupported by the
      *                 driver, the driver will throw an UnsupportedCommOperationException
      * @param dataBits <ul>
-     *                 <li>DATABITS_5:		5 bits</li>
-     *                 <li>DATABITS_6:		6 bits</li>
-     *                 <li>DATABITS_7:		7 bits</li>
-     *                 <li>DATABITS_8:		8 bits</li>
+     *                 <li>{@code DATABITS_5}:		5 bits</li>
+     *                 <li>{@code DATABITS_6}:		6 bits</li>
+     *                 <li>{@code DATABITS_7}:		7 bits</li>
+     *                 <li>{@code DATABITS_8}:		8 bits</li>
      *                 </ul>
      * @param stopBits <ul>
-     *                 <li>STOPBITS_1:		1 stop bit</li>
-     *                 <li>STOPBITS_2:		2 stop bits</li>
-     *                 <li>STOPBITS_1_5:	1.5 stop bits</li>
+     *                 <li>{@code STOPBITS_1}:		1 stop bit</li>
+     *                 <li>{@code STOPBITS_2}:		2 stop bits</li>
+     *                 <li>{@code STOPBITS_1_5}:	1.5 stop bits</li>
      *                 </ul>
      * @param parity   <ul>
-     *                 <li>PARITY_NONE:		no parity</li>
-     *                 <li>PARITY_ODD:		odd parity</li>
-     *                 <li>PARITY_EVEN:		even parity</li>
-     *                 <li>PARITY_MARK:		mark parity</li>
-     *                 <li>PARITY_SPACE:		space parity</li>
+     *                 <li>{@code PARITY_NONE}:		no parity</li>
+     *                 <li>{@code PARITY_ODD}:		odd parity</li>
+     *                 <li>{@code PARITY_EVEN}:		even parity</li>
+     *                 <li>{@code PARITY_MARK}:		mark parity</li>
+     *                 <li>{@code PARITY_SPACE}:	space parity</li>
      *                 </ul>
      * @throws UnsupportedCommOperationException if any of the above parameters are specified incorrectly.
      *                                           All four of the parameters will revert to the
@@ -253,8 +253,8 @@ public abstract class SerialPort extends CommPort {
      * if supported by the underlying implementation.
      *
      * @param dtr <ul>
-     *            <li>true:	set DTR</li>
-     *            <li>false:	clear DTR</li>
+     *            <li>{@code true}:	set DTR</li>
+     *            <li>{@code false}:	clear DTR</li>
      *            </ul>
      */
     public abstract void setDTR(boolean dtr);
@@ -270,8 +270,8 @@ public abstract class SerialPort extends CommPort {
      * if supported by the underlying implementation.
      *
      * @param rts <ul>
-     *            <li>true:	set RTS</li>
-     *            <li>false:	clear RTS</li>
+     *            <li>{@code true}:	set RTS</li>
+     *            <li>{@code false}:	clear RTS</li>
      *            </ul>
      */
     public abstract void setRTS(boolean rts);

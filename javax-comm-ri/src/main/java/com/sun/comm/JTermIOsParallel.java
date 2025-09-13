@@ -237,7 +237,7 @@ class JTermIOsParallel extends ParallelPort {
     public void notifyOnError(boolean notify) {
         this.notificationMask &= 0xffff_fffe;
         if (notify) {
-            this.notificationMask |= 1;
+            this.notificationMask |= NOTIFY_ERR;
         }
     }
 
@@ -245,14 +245,14 @@ class JTermIOsParallel extends ParallelPort {
     public void notifyOnBuffer(boolean notify) {
         this.notificationMask &= 0xffff_fffd;
         if (notify) {
-            this.notificationMask |= 2;
+            this.notificationMask |= NOTIFY_BUF;
         }
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
         if (this.port_fd > 0) {
-            if (this.port_mode == 2) {
+            if (this.port_mode == LPT_MODE_PS2) {
                 if (this.inputStream == null) {
                     this.inputStream = new LPInputStream();
                 }
@@ -368,7 +368,7 @@ class JTermIOsParallel extends ParallelPort {
 
     @Override
     public void enableReceiveTimeout(int rcvTimeout) {
-        if (this.port_mode == 2) {
+        if (this.port_mode == LPT_MODE_PS2) {
             this.rcv_timeout = rcvTimeout;
             if (this.port_fd > 0) {
                 this.nativeSetTimeout(this.port_fd, this.rcv_timeout * 1000);
@@ -382,7 +382,7 @@ class JTermIOsParallel extends ParallelPort {
 
     @Override
     public void disableReceiveTimeout() {
-        if (this.port_mode == 2) {
+        if (this.port_mode == LPT_MODE_PS2) {
             this.rcv_timeout = 0;
             if (this.port_fd > 0) {
                 this.nativeSetTimeout(this.port_fd, this.rcv_timeout);
@@ -412,7 +412,7 @@ class JTermIOsParallel extends ParallelPort {
 
     @Override
     public void disableReceiveFraming() {
-        if (this.port_mode == 2) {
+        if (this.port_mode == LPT_MODE_PS2) {
             this.framing_byte = -1;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
@@ -421,7 +421,7 @@ class JTermIOsParallel extends ParallelPort {
 
     @Override
     public void enableReceiveFraming(int framingByte) throws UnsupportedCommOperationException {
-        if (this.port_mode == 2) {
+        if (this.port_mode == LPT_MODE_PS2) {
             this.framing_byte = -1;
             throw new UnsupportedCommOperationException("Receive framing has not been supported yet");
         } else {

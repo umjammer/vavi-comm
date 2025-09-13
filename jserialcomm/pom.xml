@@ -59,7 +59,7 @@
   <dependencies>
     <dependency>
       <groupId>javax.comm</groupId>
-      <artifactId>api</artifactId>
+      <artifactId>javax-comm-api</artifactId>
       <version>4.0.0-SNAPSHOT</version>
     </dependency>
     <dependency>

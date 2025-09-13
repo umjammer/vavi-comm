@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 
 /**
- * TestCase.
+ * TestCase. (PureJavaComm)
  *
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
  * @version 0.00 2025-05-22 nsano initial version <br>
@@ -71,7 +71,7 @@ Debug.print("port1: " + portDir + portName1);
         SerialPort sp1 = (SerialPort) cpi1.open(TestCase.class.getSimpleName(), 1000);
 
         OutputStream os = sp1.getOutputStream();
-        for (char c : "Hello World! from Java\n".toCharArray()) {
+        for (char c : "Hello World! from PureJavaComm\n".toCharArray()) {
             os.write(c);
         }
 

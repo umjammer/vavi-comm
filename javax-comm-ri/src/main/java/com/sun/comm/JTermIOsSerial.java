@@ -101,8 +101,8 @@ public class JTermIOsSerial extends SerialPort {
     private static final int STATUS_RTS = 2;
     private static final int STATUS_CTS = 4;
     private static final int STATUS_DSR = 8;
-    private static final int STATUS_RI = 16;
-    private static final int STATUS_CD = 32;
+    private static final int STATUS_RI = 0x10;
+    private static final int STATUS_CD = 0x20;
     private static final int STATUS_DATA_AVAIL = 1;
     private static final int STATUS_OUTPUTEMPTY = 2;
     private int notificationMask = 0;
@@ -110,12 +110,12 @@ public class JTermIOsSerial extends SerialPort {
     private static final int NOTIFY_OutputEmpty = 2;
     private static final int NOTIFY_CTS = 4;
     private static final int NOTIFY_DSR = 8;
-    private static final int NOTIFY_RingIndicator = 16;
-    private static final int NOTIFY_CarrierDetect = 32;
-    private static final int NOTIFY_OverrunError = 64;
-    private static final int NOTIFY_ParityError = 128;
-    private static final int NOTIFY_FramingError = 256;
-    private static final int NOTIFY_BreakInterrupt = 512;
+    private static final int NOTIFY_RingIndicator = 0x10;
+    private static final int NOTIFY_CarrierDetect = 0x20;
+    private static final int NOTIFY_OverrunError = 0x40;
+    private static final int NOTIFY_ParityError = 0x80;
+    private static final int NOTIFY_FramingError = 0x100;
+    private static final int NOTIFY_BreakInterrupt = 0x200;
 
     public JTermIOsSerial(String theName) throws IOException {
         this.name = theName;
@@ -132,7 +132,7 @@ public class JTermIOsSerial extends SerialPort {
             }
 
             try {
-                this.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, this.flowcontrol);
+                JTermIOsSerial.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, this.flowcontrol);
             } catch (Exception ignored) {
             }
 
@@ -215,7 +215,7 @@ public class JTermIOsSerial extends SerialPort {
             return -1;
         }
         int c_cflag = termios.c_cflag;
-        return (c_cflag & CSTOPB) != 0 ? 2 : 1;
+        return (c_cflag & CSTOPB) != 0 ? STATUS_OUTPUTEMPTY : STATUS_DATA_AVAIL;
     }
 
     @Override
@@ -321,7 +321,7 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public boolean isCD() {
         if (this.port_fd != 0) {
-            return (this.nativeGetStatusFlags(this.port_fd) & 32) > 0;
+            return (nativeGetStatusFlags(this.port_fd) & STATUS_CD) > 0;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
@@ -330,7 +330,7 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public boolean isCTS() {
         if (this.port_fd != 0) {
-            return (this.nativeGetStatusFlags(this.port_fd) & 4) > 0;
+            return (nativeGetStatusFlags(this.port_fd) & STATUS_CTS) > 0;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
@@ -339,7 +339,7 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public boolean isDSR() {
         if (this.port_fd != 0) {
-            return (this.nativeGetStatusFlags(this.port_fd) & 8) > 0;
+            return (nativeGetStatusFlags(this.port_fd) & STATUS_DSR) > 0;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
@@ -348,7 +348,7 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public boolean isDTR() {
         if (this.port_fd != 0) {
-            return (this.nativeGetStatusFlags(this.port_fd) & 1) > 0;
+            return (nativeGetStatusFlags(this.port_fd) & STATUS_DTR) > 0;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
@@ -357,7 +357,7 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public boolean isRI() {
         if (this.port_fd != 0) {
-            return (this.nativeGetStatusFlags(this.port_fd) & 16) > 0;
+            return (nativeGetStatusFlags(this.port_fd) & STATUS_RI) > 0;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
@@ -366,13 +366,13 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public boolean isRTS() {
         if (this.port_fd != 0) {
-            return (this.nativeGetStatusFlags(this.port_fd) & 2) > 0;
+            return (nativeGetStatusFlags(this.port_fd) & STATUS_RTS) > 0;
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
     }
 
-    private int nativeGetStatusFlags(int fd) {
+    private static int nativeGetStatusFlags(int fd) {
         int[] status = {0};
         ioctl(fd, TIOCMGET, status);
         return status[0];
@@ -381,13 +381,13 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public void setDTR(boolean dtr) {
         if (this.port_fd != 0) {
-            this.nativeSetDTR(this.port_fd, dtr);
+            nativeSetDTR(this.port_fd, dtr);
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
     }
 
-    private void nativeSetDTR(int fd, boolean dtr) {
+    private static void nativeSetDTR(int fd, boolean dtr) {
         int[] status = {0};
         ioctl(fd, TIOCMGET, status);
         ioctl(fd, TIOCMSET, dtr ? (status[0] | TIOCM_DTR) : (status[0] & ~TIOCM_DTR));
@@ -396,13 +396,13 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public void setRTS(boolean rts) {
         if (this.port_fd != 0) {
-            this.nativeSetRTS(this.port_fd, rts);
+            nativeSetRTS(this.port_fd, rts);
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
     }
 
-    private void nativeSetRTS(int fd, boolean rts) {
+    private static void nativeSetRTS(int fd, boolean rts) {
         int[] status = {0};
         ioctl(fd, TIOCMGET, status);
         ioctl(fd, TIOCMSET, rts ? (status[0] | TIOCM_RTS) : (status[0] & ~TIOCM_RTS));
@@ -480,7 +480,7 @@ public class JTermIOsSerial extends SerialPort {
             } else if (parity != 2 && parity != 1 && parity != 0) {
                 throw new UnsupportedCommOperationException("Unsupported parity value");
             } else if (this.port_fd != 0) {
-                this.nativeSetSerialPortParams(this.port_fd, baudrate, dataBits, stopBits, parity, this.flowcontrol);
+                nativeSetSerialPortParams(this.port_fd, baudrate, dataBits, stopBits, parity, this.flowcontrol);
                 this.baud = baudrate;
                 this.databits = dataBits;
                 this.stopbits = stopBits;
@@ -493,7 +493,7 @@ public class JTermIOsSerial extends SerialPort {
         }
     }
 
-    private void nativeSetSerialPortParams(int fd, int baudrate, int dataBits, int stopBits, int parity, int flowcontrol) {
+    private static void nativeSetSerialPortParams(int fd, int baudrate, int dataBits, int stopBits, int parity, int flowControl) {
         Termios termios = new Termios();
         if (tcgetattr(fd, termios) < 0) {
             return;
@@ -531,7 +531,7 @@ public class JTermIOsSerial extends SerialPort {
 
         // Flow control
         termios.c_iflag &= ~(IXON | IXOFF | IXANY);
-        if ((flowcontrol & FLOWCONTROL_RTSCTS_IN) != 0 || (flowcontrol & FLOWCONTROL_RTSCTS_OUT) != 0) {
+        if ((flowControl & FLOWCONTROL_RTSCTS_IN) != 0 || (flowControl & FLOWCONTROL_RTSCTS_OUT) != 0) {
             termios.c_cflag |= CRTSCTS;
         }
 
@@ -539,14 +539,14 @@ public class JTermIOsSerial extends SerialPort {
     }
 
     @Override
-    public void setFlowControlMode(int flowcontrol) throws UnsupportedCommOperationException {
+    public void setFlowControlMode(int flowControl) throws UnsupportedCommOperationException {
         if (this.port_fd != 0) {
-            if ((flowcontrol & 3) != 0 && (flowcontrol & 12) != 0) {
+            if ((flowControl & 3) != 0 && (flowControl & 12) != 0) {
                 throw new UnsupportedCommOperationException("Cannot mix hardware and software flow control");
             } else {
                 try {
-                    this.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, flowcontrol);
-                    this.flowcontrol = flowcontrol;
+                    nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, flowControl);
+                    this.flowcontrol = flowControl;
                 } catch (Exception e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                 }
@@ -560,7 +560,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnBreakInterrupt(boolean enable) {
         this.notificationMask &= 0xffff_fdff;
         if (enable) {
-            this.notificationMask |= 0x200;
+            this.notificationMask |= NOTIFY_BreakInterrupt;
         }
     }
 
@@ -568,7 +568,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnCarrierDetect(boolean enable) {
         this.notificationMask &= 0xffff_ffdf;
         if (enable) {
-            this.notificationMask |= 0x20;
+            this.notificationMask |= NOTIFY_CarrierDetect;
         }
     }
 
@@ -576,7 +576,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnCTS(boolean enable) {
         this.notificationMask &= 0xffff_fffb;
         if (enable) {
-            this.notificationMask |= 4;
+            this.notificationMask |= NOTIFY_CTS;
         }
     }
 
@@ -584,7 +584,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnDataAvailable(boolean enable) {
         this.notificationMask &= 0xffff_fffe;
         if (enable) {
-            this.notificationMask |= 1;
+            this.notificationMask |= NOTIFY_DataAvailable;
         }
     }
 
@@ -592,7 +592,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnDSR(boolean enable) {
         this.notificationMask &= 0xffff_fff7;
         if (enable) {
-            this.notificationMask |= 8;
+            this.notificationMask |= NOTIFY_DSR;
         }
     }
 
@@ -600,7 +600,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnFramingError(boolean enable) {
         this.notificationMask &= 0xffff_feff;
         if (enable) {
-            this.notificationMask |= 0x100;
+            this.notificationMask |= NOTIFY_FramingError;
         }
     }
 
@@ -608,7 +608,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnOutputEmpty(boolean enable) {
         this.notificationMask &= 0xffff_fffd;
         if (enable) {
-            this.notificationMask |= 2;
+            this.notificationMask |= NOTIFY_OutputEmpty;
         }
     }
 
@@ -616,7 +616,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnOverrunError(boolean enable) {
         this.notificationMask &= 0xffff_ffbf;
         if (enable) {
-            this.notificationMask |= 0x40;
+            this.notificationMask |= NOTIFY_OverrunError;
         }
     }
 
@@ -624,7 +624,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnParityError(boolean enable) {
         this.notificationMask &= 0xffff_ff7f;
         if (enable) {
-            this.notificationMask |= 0x80;
+            this.notificationMask |= NOTIFY_ParityError;
         }
     }
 
@@ -632,7 +632,7 @@ public class JTermIOsSerial extends SerialPort {
     public void notifyOnRingIndicator(boolean enable) {
         this.notificationMask &= 0xffff_ffef;
         if (enable) {
-            this.notificationMask |= 0x10;
+            this.notificationMask |= NOTIFY_RingIndicator;
         }
     }
 
@@ -784,13 +784,22 @@ public class JTermIOsSerial extends SerialPort {
     }
 
     private static int nativeReaderThread(int fd) {
-        return -1; // TODO
+        Pollfd[] fds = new Pollfd[]{new Pollfd()};
+        fds[0].fd = fd;
+        fds[0].events = POLLIN;
+
+        while (true) {
+            int ret = poll(fds, 1, -1); // Wait indefinitely
+            if (ret < 0) {
+                if (errno() == EINTR) {
+                    continue;
+                }
+                return -1; // Error
+            }
+        }
     }
 
     private class SSReaderThread extends Thread {
-
-        private SSReaderThread() {
-        }
 
         @Override
         public void run() {
@@ -813,9 +822,6 @@ public class JTermIOsSerial extends SerialPort {
         private boolean lastFE;
         private boolean lastBI;
 
-        private SSCheckStatusThread() {
-        }
-
         @Override
         public void run() {
             this.lastCD = isCD();
@@ -830,7 +836,7 @@ public class JTermIOsSerial extends SerialPort {
                 }
 
                 if (nativeAvailable(port_fd) > 0) {
-                    this.RaiseEvent(notificationMask, 1, 1, false, true);
+                    this.RaiseEvent(notificationMask, NOTIFY_DataAvailable, 1, false, true);
                 }
 
                 if (port_fd == 0) {
@@ -840,7 +846,7 @@ public class JTermIOsSerial extends SerialPort {
                 synchronized (write_finished_flag_lock) {
                     if (write_finished_flag) {
                         write_finished_flag = false;
-                        this.RaiseEvent(notificationMask, 2, 2, false, true);
+                        this.RaiseEvent(notificationMask, NOTIFY_OutputEmpty, 2, false, true);
                     }
                 }
 
@@ -851,7 +857,7 @@ public class JTermIOsSerial extends SerialPort {
                 int nbrks;
                 if ((nbrks = nativeCheckBreak(port_fd)) > 0) {
                     while (nbrks-- > 0) {
-                        this.RaiseEvent(notificationMask, 512, 10, false, true);
+                        this.RaiseEvent(notificationMask, NOTIFY_BreakInterrupt, 10, false, true);
                         if (port_fd == 0) {
                             break;
                         }
@@ -859,9 +865,9 @@ public class JTermIOsSerial extends SerialPort {
                 }
 
                 int npar = nativeCheckParityErrors(port_fd);
-                if ((npar) > 0) {
+                if (npar > 0) {
                     while (npar-- > 0) {
-                        this.RaiseEvent(notificationMask, 128, 8, false, true);
+                        this.RaiseEvent(notificationMask, NOTIFY_ParityError, 8, false, true);
                         if (port_fd == 0) {
                             break;
                         }
@@ -869,12 +875,12 @@ public class JTermIOsSerial extends SerialPort {
                 }
 
                 int statusFlag = nativeGetStatusFlags(port_fd);
-                boolean newCD = (statusFlag & 32) > 0;
-                boolean newDSR = (statusFlag & 8) > 0;
-                boolean newCTS = (statusFlag & 4) > 0;
-                boolean newRI = (statusFlag & 16) > 0;
+                boolean newCD = (statusFlag & STATUS_CD) > 0;
+                boolean newDSR = (statusFlag & STATUS_DSR) > 0;
+                boolean newCTS = (statusFlag & STATUS_CTS) > 0;
+                boolean newRI = (statusFlag & STATUS_RI) > 0;
                 if (newCD != this.lastCD) {
-                    this.RaiseEvent(notificationMask, 32, 6, this.lastCD, newCD);
+                    this.RaiseEvent(notificationMask, NOTIFY_CarrierDetect, 6, this.lastCD, newCD);
                     this.lastCD = newCD;
                 }
 
@@ -883,7 +889,7 @@ public class JTermIOsSerial extends SerialPort {
                 }
 
                 if (newDSR != this.lastDSR) {
-                    this.RaiseEvent(notificationMask, 8, 4, this.lastDSR, newDSR);
+                    this.RaiseEvent(notificationMask, NOTIFY_DSR, 4, this.lastDSR, newDSR);
                     this.lastDSR = newDSR;
                 }
 
@@ -892,7 +898,7 @@ public class JTermIOsSerial extends SerialPort {
                 }
 
                 if (newCTS != this.lastCTS) {
-                    this.RaiseEvent(notificationMask, 4, 3, this.lastCTS, newCTS);
+                    this.RaiseEvent(notificationMask, NOTIFY_CTS, 3, this.lastCTS, newCTS);
                     this.lastCTS = newCTS;
                 }
 
@@ -901,7 +907,7 @@ public class JTermIOsSerial extends SerialPort {
                 }
 
                 if (newRI != this.lastRI) {
-                    this.RaiseEvent(notificationMask, 16, 5, this.lastRI, newRI);
+                    this.RaiseEvent(notificationMask, NOTIFY_RingIndicator, 5, this.lastRI, newRI);
                     this.lastRI = newRI;
                 }
 
@@ -916,11 +922,6 @@ public class JTermIOsSerial extends SerialPort {
             if (listener != null && lastValue != newValue && (notificationMask & event_notify_bit) != 0) {
                 listener.serialEvent(new SerialPortEvent(JTermIOsSerial.this, event, lastValue, newValue));
             }
-        }
-
-        // $FF: synthetic method
-        SSCheckStatusThread(Object x1) {
-            this();
         }
     }
 

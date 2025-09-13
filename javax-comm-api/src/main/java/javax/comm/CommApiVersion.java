@@ -34,5 +34,5 @@ package javax.comm;
 
 class CommApiVersion {
 
-    static final String Version = "Java Communications API Version 3.0.1";
+    static final String Version = "Java Communications API Version 4.0.0";
 }

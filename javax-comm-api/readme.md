@@ -1,6 +1,7 @@
 # javax.comm API
 
-version 4.0.0 ... after 3.0-u1 vavi original
+- 3.0.1 ... based on
+- version 4.0.0 ... after 3.0-u1 vavi original
 
 ## References
 

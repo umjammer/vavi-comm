@@ -93,8 +93,8 @@ public class Portmapping {
             }
 
             PathBundle donglePorts = new PathBundle();
-            donglePorts.add(SunrayInfo.getSessionDevRoot() + "/dev/term", 1);
-            donglePorts.add(SunrayInfo.getSessionDevRoot() + "/dev/printers", 2);
+            donglePorts.add(SunrayInfo.getSessionDevRoot() + "/dev/term", SERIAL);
+            donglePorts.add(SunrayInfo.getSessionDevRoot() + "/dev/printers", PARALLEL);
             portList = donglePorts.getAll();
 
             for (i = 0; i < donglePorts.getCount(); ++i) {

@@ -154,6 +154,46 @@ public class JSerialCommSerialPort extends SerialPort {
         return serialPort.getNumStopBits();
     }
 
+    // used by xeij
+    public synchronized String getSystemPortName() {
+        return serialPort.getSystemPortName();
+    }
+
+    // used by xeij
+    public synchronized String getPortDescription() {
+        return serialPort.getPortDescription();
+    }
+
+    // used by xeij
+    public synchronized int getVendorID() {
+        return serialPort.getVendorID();
+    }
+
+    // used by xeij
+    public synchronized int getProductID() {
+        return serialPort.getProductID();
+    }
+
+    // used by xeij
+    public synchronized int bytesAvailable() {
+        return serialPort.bytesAvailable();
+    }
+
+    // used by xeij
+    public synchronized int readBytes(byte[] buffer, int bytesToRead) {
+        return serialPort.readBytes(buffer, bytesToRead);
+    }
+
+    // used by xeij
+    public synchronized void flushIOBuffers() {
+        serialPort.flushIOBuffers();
+    }
+
+    // used by xeij
+    public synchronized int writeBytes(byte[] buffer, int bytesToWrite) {
+        return serialPort.writeBytes(buffer, bytesToWrite);
+    }
+
     @Override
     public synchronized boolean isCD() {
         return serialPort.getDCD();
@@ -319,6 +359,15 @@ public class JSerialCommSerialPort extends SerialPort {
     @Override
     public synchronized void setFlowControlMode(int mode) throws UnsupportedCommOperationException {
         serialPort.setFlowControl(mode);
+    }
+
+    // used by xeij
+    public synchronized void setTimeouts(int newTimeoutMode, int newReadTimeout, int newWriteTimeout) throws UnsupportedCommOperationException {
+        serialPort.setComPortTimeouts(newTimeoutMode, newReadTimeout, newWriteTimeout);
+    }
+
+    public synchronized void setSerialPortParams(int baudRate, int dataBits, int stopBits, int parity, boolean useRS485Mode) throws UnsupportedCommOperationException {
+        serialPort.setComPortParameters(baudRate, dataBits, stopBits, parity, useRS485Mode);
     }
 
     @Override

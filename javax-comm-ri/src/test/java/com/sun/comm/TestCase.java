@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 
 /**
- * TestCase.
+ * TestCase. (Reference Implementation powered by JTermIOs)
  *
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
  * @version 0.00 2025-09-12 nsano initial version <br>
@@ -71,7 +71,7 @@ Debug.print("port1: " + portDir + portName1);
         SerialPort sp1 = (SerialPort) si1.open("TestCase", 1000);
 
         OutputStream os = sp1.getOutputStream();
-        for (char c : "Hello World! from Java %tT\n".formatted(System.currentTimeMillis()).toCharArray()) {
+        for (char c : "Hello World! from javax.comm RI %tT\n".formatted(System.currentTimeMillis()).toCharArray()) {
             os.write(c);
         }
 
@@ -87,6 +87,7 @@ Debug.print("port2: " + portDir + portName2);
                 System.out.print((char) r);
             } catch (IOException e) {
 Debug.print("EOF: " + e.getMessage());
+Debug.printStackTrace(e);
                 break;
             }
         }
