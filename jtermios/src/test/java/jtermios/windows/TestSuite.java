@@ -39,6 +39,10 @@ import jtermios.windows.WinAPI.DCB;
 import jtermios.windows.WinAPI.HANDLE;
 import jtermios.windows.WinAPI.OVERLAPPED;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+
 import static java.lang.System.getLogger;
 import static jtermios.windows.WinAPI.CBR_1200;
 import static jtermios.windows.WinAPI.CloseHandle;
@@ -66,7 +70,8 @@ import static jtermios.windows.WinAPI.WaitForSingleObject;
 import static jtermios.windows.WinAPI.WriteFile;
 
 
-public class TestSuite {
+@EnabledOnOs(OS.WINDOWS)
+class TestSuite {
 
     private static final Logger logger = getLogger(TestSuite.class.getName());
 
@@ -77,7 +82,8 @@ public class TestSuite {
         }
     }
 
-    public void test1() {
+    @Test
+    void test1() {
         logger.log(Level.DEBUG, "A contorted loopback test with overlapped IO for WinAPI");
 
         String COM = "COM5:";
@@ -188,14 +194,5 @@ public class TestSuite {
         check(CloseHandle(osReader.hEvent), "CloseHandle/osReader.hEvent");
         check(CloseHandle(hComm), "CloseHandle/hComm");
         logger.log(Level.DEBUG, "All done");
-    }
-
-    private void run() {
-        test1();
-    }
-
-    public static void main(String[] args) {
-        TestSuite ts = new TestSuite();
-        ts.run();
     }
 }

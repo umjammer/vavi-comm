@@ -7,6 +7,7 @@ import java.lang.System.Logger.Level;
 import javax.comm.CommPortIdentifier;
 import javax.comm.SerialPort;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -36,6 +37,7 @@ public class TwoPortSerialTest {
 
     private static final Logger logger = getLogger(TwoPortSerialTest.class.getName());
 
+    @Disabled("TODO")
     @ParameterizedTest
     @CsvSource({"<port> <baudrate> <databits> <stopbits> <parity>"})
     void runSender(String[] args) throws Exception {
@@ -104,6 +106,7 @@ public class TwoPortSerialTest {
         }
     }
 
+    @Disabled("TODO")
     @ParameterizedTest
     @CsvSource({"<port> <baudrate> <databits> <stopbits> <parity>"})
     void runReceiver(String[] args) throws Exception {

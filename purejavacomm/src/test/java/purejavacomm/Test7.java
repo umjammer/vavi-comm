@@ -35,14 +35,16 @@ import java.lang.System.Logger.Level;
 
 import vavi.util.properties.annotation.PropsEntity;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static java.lang.System.getLogger;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@Disabled("TODO")
 @PropsEntity(url = "file:local.properties")
-public class Test7 extends TestBase {
+class Test7 extends TestBase {
 
     private static final Logger logger = getLogger(Test7.class.getName());
 

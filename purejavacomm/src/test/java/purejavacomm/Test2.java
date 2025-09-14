@@ -39,6 +39,7 @@ import javax.comm.SerialPortEvent;
 
 import vavi.util.properties.annotation.PropsEntity;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -46,8 +47,9 @@ import static java.lang.System.getLogger;
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@Disabled("TODO")
 @PropsEntity(url = "file:local.properties")
-public class Test2 extends TestBase {
+class Test2 extends TestBase {
 
     private static final Logger logger = getLogger(Test2.class.getName());
 

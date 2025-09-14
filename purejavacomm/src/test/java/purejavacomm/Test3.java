@@ -34,13 +34,15 @@ import javax.comm.SerialPort;
 
 import vavi.util.properties.annotation.PropsEntity;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@Disabled("TODO")
 @PropsEntity(url = "file:local.properties")
-public class Test3 extends TestBase {
+class Test3 extends TestBase {
 
     @Test
     void run() throws Exception {

@@ -7,11 +7,11 @@
 
 Java Comm API and Implementations
 
-| name          | status | comment          |
-|---------------|:------:|------------------|
-| javax-comm-ri |   ✅   | use jtermios     |
-| purejavacomm  |   🚧   | pty doesn't work |
-| jseialcomm    |   ✅️   |                  |
+| name          | status | driver                                    | comment          |
+|---------------|:------:|-------------------------------------------|------------------|
+| javax-comm-ri |   ✅   | `com.sun.comm.JTermIOsDriver`             | use jtermios     |
+| purejavacomm  |   🚧   | `purejavacomm.PureJavaCommDriver`         | pty doesn't work |
+| jseialcomm    |   ✅️   | `vavi.comm.jserialcomm.JSerialCommDriver` |                  |
 
 ## Install
 
@@ -28,6 +28,9 @@ Java Comm API and Implementations
 ### api
 
 ```java
+  // specify the prioritized driver
+  System.setProperty("javax.comm.CommDriver", "vavi.comm.jserialcomm.JSerialCommDriver");
+
   CommPortIdentifier cpi = CommPortIdentifier.getPortIdentifier("/dev/ttys1");
   SerialPort sp = (SerialPort) cpi.open("MyCommApp", 1000);
 

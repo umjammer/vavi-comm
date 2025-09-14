@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
  * @version 0.00 2025-09-11 nsano initial version <br>
  */
 @PropsEntity(url = "file:local.properties")
-public class TestCase {
+class TestCase {
 
     static boolean localPropertiesExists() {
         return Files.exists(Paths.get("local.properties"));

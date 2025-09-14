@@ -4,6 +4,8 @@ import java.io.File;
 import javax.comm.CommPortIdentifier;
 import javax.comm.NoSuchPortException;
 
+import vavi.util.properties.annotation.PropsEntity;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,7 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * The API that takes this device name and returns an identifier is
  * {@link CommPortIdentifier#getPortIdentifier(String)}.
  */
-public class TestFreeFormPortIdentifiers extends TestBase {
+@PropsEntity(url = "file:local.properties")
+class TestFreeFormPortIdentifiers extends TestBase {
 
     @Test
     public void testMissingPortInCommPortIdentifier() throws Exception {
@@ -40,7 +43,7 @@ public class TestFreeFormPortIdentifiers extends TestBase {
         // Must return an identifier
 
         assertThrows(NoSuchPortException.class, () ->  {
-            CommPortIdentifier.getPortIdentifier(portName);
+            CommPortIdentifier.getPortIdentifier("/dev/ttys100000");
         }, "Couldn't obtain identifier for device path");
 
         finishedOK();

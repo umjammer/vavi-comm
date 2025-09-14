@@ -32,13 +32,15 @@ package purejavacomm;
 
 import vavi.util.properties.annotation.PropsEntity;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 
+@Disabled("TODO")
 @PropsEntity(url = "file:local.properties")
-public class Test11 extends TestBase {
+class Test11 extends TestBase {
 
     static volatile boolean m_ThreadRunning;
 

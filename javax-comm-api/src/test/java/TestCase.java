@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
  * @version 0.00 2025-09-10 nsano initial version <br>
  */
-public class TestCase {
+class TestCase {
 
     @Test
     void test1() throws Exception {

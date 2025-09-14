@@ -82,6 +82,8 @@ logger.log(Level.DEBUG, Files.exists(Paths.get("local.properties")) + ", " + Sys
 
     @BeforeAll
     protected static void setup() {
+        System.setProperty("javax.comm.CommDriver", "purejavacomm.PureJavaCommDriver");
+
         //jtermios.JTermios.JTermiosLogging.setLogMask(255);
         // System.setProperty("purejavacomm.usepoll", "true");
         // System.setProperty("purejavacomm.rawreadmode", "true");

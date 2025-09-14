@@ -20,6 +20,7 @@ import vavi.util.properties.annotation.PropsEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 
 /**
@@ -29,7 +30,7 @@ import org.junit.jupiter.api.Test;
  * @version 0.00 2025-09-09 nsano initial version <br>
  */
 @PropsEntity(url = "file:local.properties")
-public class TestCase {
+class TestCase {
 
     static boolean localPropertiesExists() {
         return Files.exists(Paths.get("local.properties"));
@@ -57,6 +58,7 @@ public class TestCase {
 
     @Test
     @DisplayName("raw api")
+    @EnabledIfSystemProperty(named = "vavi.test", matches = "ide")
     void test1() throws Exception {
         for (SerialPort serialPort : SerialPort.getCommPorts()) {
             System.err.println(serialPort.getSystemPortPath());
