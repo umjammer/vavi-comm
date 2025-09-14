@@ -33,7 +33,6 @@
 package com.sun.comm;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
 import javax.comm.CommDriver;

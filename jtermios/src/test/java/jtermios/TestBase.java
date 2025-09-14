@@ -30,10 +30,6 @@
 
 package jtermios;
 
-import java.lang.System.Logger.Level;
-
-import jtermios.JTermios;
-
 import org.junit.jupiter.api.BeforeAll;
 
 import static jtermios.JTermios.errno;
