@@ -7,11 +7,11 @@
 
 Java Comm API and Implementations
 
-| name         | status | comment          |
-|--------------|:------:|------------------|
-| ri           |   🚧   | use jtermios     |
-| purejavacomm |   🚧   | pty doesn't work |
-| jseialcomm   |   ✅️   |                  |
+| name          | status | comment          |
+|---------------|:------:|------------------|
+| javax-comm-ri |   ✅   | use jtermios     |
+| purejavacomm  |   🚧   | pty doesn't work |
+| jseialcomm    |   ✅️   |                  |
 
 ## Install
 
@@ -19,8 +19,21 @@ Java Comm API and Implementations
 
 ## Usage
 
+### make pseudo tty ports
+
 ```shell
  $ socat -d -d pty,raw,echo=0,link=/tmp/vsp1,crnl,hupcl=0,clocal=1 pty,raw,echo=0,link=/tmp/vsp2,crnl,hupcl=0,clocal=1
+```
+
+### api
+
+```java
+  CommPortIdentifier cpi = CommPortIdentifier.getPortIdentifier("/dev/ttys1");
+  SerialPort sp = (SerialPort) cpi.open("MyCommApp", 1000);
+
+  OutputStream os = sp.getOutputStream();
+  InputStream is = sp.getInputStream();
+   ⋮
 ```
 
 ## References
@@ -32,13 +45,13 @@ Java Comm API and Implementations
  * https://github.com/Fazecast/jSerialComm
  * https://github.com/mkhudyakov/dosbox-serial-rs232
  * https://github.com/StanleyAtFiServ/SimEcrTcp (rs232c ↔ tcp/ip)
+ * terminal
+    * https://github.com/jline/jline3
+    * https://github.com/JetBrains/jediterm
 
 ## TODO
 
- * terminal
-   * https://github.com/jline/jline3
-   * https://github.com/JetBrains/jediterm
-
+ * terminal mode for emulators
 
 ---
 

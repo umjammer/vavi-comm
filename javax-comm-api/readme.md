@@ -1,7 +1,31 @@
 # javax.comm API
 
+### version
+
 - 3.0.1 ... based on
-- version 4.0.0 ... after 3.0-u1 vavi original
+- 4.0.0 ... after 3.0-u1 vavi original
+
+## Usage
+
+`CommPortIdentifier` class is entry point.
+
+```java
+  // list all autmatically detected ports (not includes pseudo ports usually)
+  CommPortIdentifier.getPortIdentifiers().asIterator().forEachRemaining(ci -> {
+    System.err.println(ci.getName());
+  });
+
+  // for using like test port that not defined automatically (since version 4.0.0)
+  CommPortIdentifier.addPortName("/tmp/vsp1", CommPortIdentifier.PORT_SERIAL);
+
+  // open the serial port
+  CommPortIdentifier cpi = CommPortIdentifier.getPortIdentifier("/tmp/vsp1");
+  SerialPort sp = (SerialPort) cpi.open("MyCommApp", 1000);
+
+  OutputStream os = sp.getOutputStream();
+  InputStream is = sp.getInputStream();
+   ⋮
+```
 
 ## References
 
