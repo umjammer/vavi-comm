@@ -4,7 +4,14 @@
  * Programmed by Naohide Sano
  */
 
+import java.util.NoSuchElementException;
+import javax.comm.CommPortIdentifier;
+
+import vavi.util.Debug;
+
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
 /**
@@ -17,6 +24,7 @@ public class TestCase {
 
     @Test
     void test1() throws Exception {
-
+        var e = assertThrows(NoSuchElementException.class, CommPortIdentifier::getPortIdentifiers);
+Debug.print(e.getMessage());
     }
 }
