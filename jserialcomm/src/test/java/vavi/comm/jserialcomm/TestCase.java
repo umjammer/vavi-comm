@@ -21,6 +21,7 @@ import vavi.util.properties.annotation.PropsEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 
 /**
@@ -58,6 +59,7 @@ class TestCase {
 
     @Test
     @DisplayName("spi")
+    @EnabledIfSystemProperty(named = "vavi.test", matches = "ide")
     void test1() throws Exception {
         CommPortIdentifier.getPortIdentifiers().asIterator().forEachRemaining(ci -> {
             System.err.println(ci.getName());
