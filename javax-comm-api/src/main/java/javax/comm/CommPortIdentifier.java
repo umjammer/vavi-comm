@@ -182,7 +182,7 @@ logger.log(Level.DEBUG, "cpi: " + cpi.name);
      * @since CommAPI 4.0
      */
     public static void addPortName(String portName, int portType) {
-        CommDriver.factory().addPortName(portName, portType);
+        addPortName(portName, portType, CommDriver.factory());
     }
 
     /**
