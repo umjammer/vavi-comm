@@ -64,6 +64,7 @@ public class JSerialCommSerialPort extends SerialPort {
          * @param eventType the type of the event, e.g., {@link javax.comm.SerialPortEvent#DATA_AVAILABLE}.
          */
         javax.comm.SerialPortEvent build(int eventType) {
+logger.log(Level.DEBUG, "eventType: " + eventType);
             return new javax.comm.SerialPortEvent(source, eventType, !source.isCD(), source.isCD());
         }
     }
@@ -79,9 +80,12 @@ public class JSerialCommSerialPort extends SerialPort {
             this.jscMask = 0;
         }
 
+        // isn't lazy?
         @Override
         public int getListeningEvents() {
-            return jscMask;
+//logger.log(Level.DEBUG, "getListeningEvents: %02x".formatted(jscMask));
+//            return jscMask;
+            return com.fazecast.jSerialComm.SerialPort.LISTENING_EVENT_DATA_AVAILABLE;
         }
 
         int getJavaxMask() {
@@ -95,6 +99,7 @@ public class JSerialCommSerialPort extends SerialPort {
 
         @Override
         public void serialEvent(SerialPortEvent serialPortEvent) {
+logger.log(Level.DEBUG, "serialPortEvent: " + serialPortEvent);
             int eventType = serialPortEvent.getEventType();
             SerialPortEventBuilder builder = new SerialPortEventBuilder(JSerialCommSerialPort.this);
             if ((eventType & com.fazecast.jSerialComm.SerialPort.LISTENING_EVENT_DATA_AVAILABLE) != 0 && (javaxMask & NOTIFY_ON_DATA_AVAILABLE) != 0) {
@@ -127,6 +132,7 @@ public class JSerialCommSerialPort extends SerialPort {
         }
         this.dataListener = new WrappedSerialPortDataListener(eventListener);
         serialPort.addDataListener(dataListener);
+logger.log(Level.DEBUG, "dataListener: " + dataListener + ", jsc: %02x, java: %02x".formatted(dataListener.jscMask, dataListener.javaxMask));
     }
 
     @Override
@@ -274,6 +280,7 @@ public class JSerialCommSerialPort extends SerialPort {
         updateListener(x, NOTIFY_ON_RING_INDICATOR, com.fazecast.jSerialComm.SerialPort.LISTENING_EVENT_RING_INDICATOR);
     }
 
+    // TODO does this work, after #addListener() is called?
     private void updateListener(boolean enable, int javaxMask, int jscMask) {
         if (dataListener == null) {
             return;
@@ -292,6 +299,7 @@ public class JSerialCommSerialPort extends SerialPort {
         }
 
         dataListener.setMasks(newJavaxMask, newJscMask);
+logger.log(Level.DEBUG, "dataListener: " + dataListener + ", jsc: %02x, java: %02x".formatted(dataListener.jscMask, dataListener.javaxMask));
     }
 
     @Override
@@ -441,10 +449,10 @@ public class JSerialCommSerialPort extends SerialPort {
         serialPort = com.fazecast.jSerialComm.SerialPort.getCommPort(name);
         serialPort.openPort();
         this.name = name;
-logger.log(Level.DEBUG, "new serial port: " + name);
+logger.log(Level.DEBUG, "new serial port: %s".formatted(name));
     }
 
     JSerialCommSerialPort(FileDescriptor fd) throws PortInUseException {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("not supported the constructor with fd");
     }
 }
