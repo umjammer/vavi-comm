@@ -719,7 +719,8 @@ public class JTermIOsSerial extends SerialPort {
         Pollfd[] fds = new Pollfd[]{new Pollfd()};
         fds[0].fd = fd;
         fds[0].events = POLLIN;
-        poll(fds, 1, -1); // Wait indefinitely
+        int ret = poll(fds, 1, -1); // Wait indefinitely
+//logger.log(Level.TRACE, "poll: " + ret);
     }
 
     private static int nativeCheckBreak(int fd) {
@@ -790,6 +791,7 @@ public class JTermIOsSerial extends SerialPort {
 
         while (true) {
             int ret = poll(fds, 1, -1); // Wait indefinitely
+//logger.log(Level.TRACE, "poll: " + ret);
             if (ret < 0) {
                 if (errno() == EINTR) {
                     continue;
