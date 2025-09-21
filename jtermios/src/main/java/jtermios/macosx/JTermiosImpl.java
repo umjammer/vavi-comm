@@ -42,6 +42,7 @@ import com.sun.jna.NativeLibrary;
 import com.sun.jna.NativeLong;
 import com.sun.jna.Platform;
 import com.sun.jna.Structure;
+import com.sun.jna.ptr.NativeLongByReference;
 
 import jtermios.JTermios;
 import jtermios.Pollfd;
@@ -178,9 +179,9 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
 
 	public interface NonDirectCLib extends com.sun.jna.Library {
 
-//		int ioctl(int fd, NativeLong cmd, NativeLong[] arg);
+		int ioctl(int fd, NativeLong cmd, NativeLongByReference arg);
 
-        int poll(pollfd.ByReference pfds, int nfds, int timeout);
+        int poll(pollfd.ByReference pfds, NativeLong nfds, NativeLong timeout);
 	}
 
     static public class timeval extends Structure {
@@ -438,7 +439,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
             pfds[i].fd = fds[i].fd;
             pfds[i].events = fds[i].events;
         }
-        int ret = m_ClibND.poll(parampfds, nfds, timeout);
+        int ret = m_ClibND.poll(parampfds, new NativeLong(nfds), new NativeLong(timeout));
         for (int i = 0; i < nfds; i++) {
             fds[i].revents = pfds[i].revents;
         }
@@ -459,7 +460,15 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     public int ioctl(int fd, int cmd, int... data) {
         // At this time, all ioctl commands we have defined are either no parameter or 4 byte parameter.
 logger.log(Level.TRACE, "ioctl: fd: %d, cmd: %x, data: %s".formatted(fd, cmd, data != null ? Arrays.toString(data) : "null"));
-        return m_Clib.ioctl(fd, new NativeLong(0xffff_ffffL & cmd), data);
+        NativeLongByReference pdata = null;
+        if (data != null && data.length != 0) {
+             pdata = new NativeLongByReference(new NativeLong(0xffff_ffffL & data[0], true));
+        }
+        int retval = m_ClibND.ioctl(fd, new NativeLong(0xffff_ffffL & cmd, true), pdata);
+        if (data != null && data.length != 0) {
+            data[0] = pdata.getValue().intValue();
+        }
+        return retval;
     }
 
     @Override
