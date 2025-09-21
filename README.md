@@ -7,11 +7,11 @@
 
 Java Comm API and Implementations
 
-| name          | status | driver                                    | comment          |
-|---------------|:------:|-------------------------------------------|------------------|
-| javax-comm-ri |   ✅   | `com.sun.comm.JTermIOsDriver`             | use jtermios     |
-| purejavacomm  |   🚧   | `purejavacomm.PureJavaCommDriver`         | pty doesn't work |
-| jseialcomm    |   ✅️   | `vavi.comm.jserialcomm.JSerialCommDriver` |                  |
+| name          | status | normal | event | driver                                    | comment      |
+|---------------|:------:|:------:|:-----:|-------------------------------------------|--------------|
+| javax-comm-ri |   🚧   |   ✅️   |  🚫   | `com.sun.comm.JTermIOsDriver`             | use jtermios |
+| purejavacomm  |   🚧   |   🐛   |  🚫   | `purejavacomm.PureJavaCommDriver`         |              |
+| jseialcomm    |   ✅️   |   ✅️   |  ✅️   | `vavi.comm.jserialcomm.JSerialCommDriver` |              |
 
 ## Install
 
@@ -55,6 +55,11 @@ Java Comm API and Implementations
 ## TODO
 
  * terminal mode for emulators
+ * build test environment automatically
+ * ~~\[jtermios] poll crashes (j80)~~
+ * \[jsc] event type else data available
+ * \[pjc] make basic test case pass
+ * \[ri] ~~make event test case~~
 
 ---
 
