@@ -103,6 +103,12 @@ public class PureJavaSerialPort extends SerialPort {
     private final Termios m_Termios = new Termios();
     private final int m_MinVTIME;
 
+    private final Object m_DataLock = new Object();
+    private byte[] m_InternalBuffer = new byte[4096];
+    private int m_BufHead = 0;
+    private int m_BufTail = 0;
+    private int m_BufCount = 0;
+
     private void sendDataEvents(boolean read, boolean write) {
         if (read && m_NotifyOnDataAvailable && !m_DataAvailableNotified) {
             m_DataAvailableNotified = true;
@@ -725,13 +731,9 @@ public class PureJavaSerialPort extends SerialPort {
                     if (m_FD < 0)
                         return 0;
                     checkState();
-                    int r = ioctl(m_FD, FIONREAD, im_Available);
-                    if (r < 0) {
-                        PureJavaSerialPort.this.close();
-                        logger.log(Level.DEBUG, "lastError: " + Native.getLastError());
-                        throw new IOException("m_FD: " + m_FD + ", ioctl: " + r);
+                    synchronized (m_DataLock) {
+                        return m_BufCount;
                     }
-                    return im_Available[0];
                 }
 
                 @Override
@@ -762,6 +764,27 @@ public class PureJavaSerialPort extends SerialPort {
                         throw new IndexOutOfBoundsException("buffer.length " + buffer.length + " offset " + offset + " length " + length);
                     if (m_FD < 0)
                         throwStreamClosedException();
+
+                    if (m_ThreadStarted) {
+                        synchronized (m_DataLock) {
+                            while (m_BufCount == 0 && m_FD >= 0) {
+                                try {
+                                    m_DataLock.wait(100);
+                                } catch (InterruptedException e) {
+                                    throw new IOException(e);
+                                }
+                            }
+                            if (m_FD < 0) throwStreamClosedException();
+                            int bytesRead = 0;
+                            while (m_BufCount > 0 && bytesRead < length) {
+                                buffer[offset + bytesRead] = m_InternalBuffer[m_BufHead];
+                                m_BufHead = (m_BufHead + 1) % m_InternalBuffer.length;
+                                m_BufCount--;
+                                bytesRead++;
+                            }
+                            return bytesRead;
+                        }
+                    }
 
                     if (RAW_READ_MODE) {
                         if (m_TimeoutThresholdChanged) { // does not need the lock if we just check the value
@@ -861,11 +884,28 @@ public class PureJavaSerialPort extends SerialPort {
                             // called when no data is available
                             // so that we will not hang for ever in a read
                             int timeoutValue = im_ReceiveTimeoutEnabled ? im_ReceiveTimeoutValue : Integer.MAX_VALUE;
+                            n = 0;
                             if (USE_POLL) { // BEST case in Linux but not on
                                 // Windows or Mac OS X
-                                n = poll(im_ReadPollFD, im_PollFDn, timeoutValue);
-                                if (n < 0 || m_FD < 0) // the port closed while we were blocking in poll
-                                    throwStreamClosedException();
+                                long endTime = System.currentTimeMillis() + (timeoutValue == Integer.MAX_VALUE ? Long.MAX_VALUE : timeoutValue);
+                                while (true) {
+                                    if (Thread.currentThread().isInterrupted()) {
+                                        throw new IOException("Interrupted");
+                                    }
+                                    int wait = 100;
+                                    if (timeoutValue != Integer.MAX_VALUE) {
+                                        long remaining = endTime - System.currentTimeMillis();
+                                        if (remaining <= 0) {
+                                            n = 0;
+                                            break;
+                                        }
+                                        if (remaining < 100) wait = (int) remaining;
+                                    }
+                                    n = poll(im_ReadPollFD, im_PollFDn, wait);
+                                    if (n < 0 || m_FD < 0) // the port closed while we were blocking in poll
+                                        throwStreamClosedException();
+                                    if (n > 0) break;
+                                }
 
                                 if ((im_ReadPollFD[1].revents & POLLIN) != 0)
                                     jtermios.JTermios.read(m_PipeRdFD, im_Nudge, 1);
@@ -929,8 +969,15 @@ public class PureJavaSerialPort extends SerialPort {
                         // Now we have read data and try to return as quickly as
                         // possibly or we have timed out.
 
-                        if (bytesRead < 0) // an error occured
-                            throw new IOException(String.format("read() < 0 , errno()=%d", errno()));
+                        if (bytesRead < 0) { // an error occured
+                            int err = errno();
+                            if (err == EAGAIN) {
+                                bytesRead = 0;
+                                // continue;
+                            } else {
+                                throw new IOException(String.format("read() < 0 , errno()=%d", err));
+                            }
+                        }
 
                         bytesReceived += bytesRead;
 
@@ -1107,7 +1154,7 @@ logger.log(Level.DEBUG, "m_FD: " + m_FD);
         int flags = fcntl(m_FD, F_GETFL, 0);
         if (flags < 0)
             checkReturnCode(flags);
-        flags &= ~O_NONBLOCK;
+//        flags &= ~O_NONBLOCK;
         checkReturnCode(fcntl(m_FD, F_SETFL, flags));
 
         m_BaudRate = 9600;
@@ -1188,16 +1235,33 @@ logger.log(Level.DEBUG, "m_FD: " + m_FD);
                 }
 
                 while (m_FD >= 0) {
-                    boolean read = (m_NotifyOnDataAvailable && !m_DataAvailableNotified);
+                    boolean interestedInRead = (m_NotifyOnDataAvailable && !m_DataAvailableNotified);
                     boolean write = (m_NotifyOnOutputEmpty && !m_OutputEmptyNotified);
                     int n = 0;
 
+                    byte[] tmp = new byte[256];
+                    int nRead = jtermios.JTermios.read(m_FD, tmp, 256);
+                    boolean dataAvailableEvent = false;
+                    if (nRead > 0) {
+                        synchronized(m_DataLock) {
+                            for (int i = 0; i < nRead; i++) {
+                                if (m_BufCount < m_InternalBuffer.length) {
+                                    m_InternalBuffer[m_BufTail] = tmp[i];
+                                    m_BufTail = (m_BufTail + 1) % m_InternalBuffer.length;
+                                    m_BufCount++;
+                                }
+                            }
+                            m_DataLock.notifyAll();
+                        }
+                        dataAvailableEvent = true;
+                    }
+
                     boolean pollCtrlLines = m_NotifyOnCTS || m_NotifyOnDSR || m_NotifyOnRI || m_NotifyOnCD;
 
-                    if (read || write || (!pollCtrlLines && m_HaveNudgePipe)) {
+                    if (interestedInRead || write || (!pollCtrlLines && m_HaveNudgePipe)) {
                         if (USE_POLL) {
                             short e = 0;
-                            if (read)
+                            if (interestedInRead)
                                 e |= POLLIN;
                             if (write)
                                 e |= POLLOUT;
@@ -1223,19 +1287,21 @@ logger.log(Level.DEBUG, "m_FD: " + m_FD);
                                 logger.log(Level.WARNING, "poll() returned POLLNVAL, errno %d".formatted(errno()));
                                 break;
                             }
-                            read = read && (re & POLLIN) != 0;
+                            // read = read && (re & POLLIN) != 0; // Removed this overwrite
+                            // write = write && (re & POLLOUT) != 0; // Keep write logic? Write logic seems fine as is?
+                            // Wait, write is also used as result.
                             write = write && (re & POLLOUT) != 0;
                         } else {
                             FD_ZERO(rset);
                             FD_ZERO(wset);
-                            if (read)
+                            if (interestedInRead)
                                 FD_SET(m_FD, rset);
                             if (write)
                                 FD_SET(m_FD, wset);
                             if (m_HaveNudgePipe)
                                 FD_SET(m_PipeRdFD, rset);
                             n = select(m_FD + 1, rset, wset, null, m_HaveNudgePipe ? null : timeout1);
-                            read = read && FD_ISSET(m_FD, rset);
+                            // read = read && FD_ISSET(m_FD, rset); // Removed
                             write = write && FD_ISSET(m_FD, wset);
                         }
 
@@ -1251,8 +1317,8 @@ logger.log(Level.DEBUG, "m_FD: " + m_FD);
                     }
 
                     if (m_EventListener != null) {
-                        if (read || write)
-                            sendDataEvents(read, write);
+                        if (dataAvailableEvent || write)
+                            sendDataEvents(dataAvailableEvent, write);
                         if (pollCtrlLines)
                             sendNonDataEvents();
                     }

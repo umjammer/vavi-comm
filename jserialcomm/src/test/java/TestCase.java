@@ -19,6 +19,7 @@ import vavi.util.Debug;
 import vavi.util.properties.annotation.Property;
 import vavi.util.properties.annotation.PropsEntity;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -162,5 +163,10 @@ Debug.print("wait for receiving");
 
         sp2.closePort();
         sp1.closePort();
+    }
+
+    @AfterAll
+    static void tearDoen() throws Exception {
+        Thread.sleep(1000);
     }
 }

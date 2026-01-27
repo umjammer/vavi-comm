@@ -41,7 +41,9 @@ import com.sun.jna.Native;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.NativeLong;
 import com.sun.jna.Platform;
+import com.sun.jna.Pointer;
 import com.sun.jna.Structure;
+import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.NativeLongByReference;
 
 import jtermios.JTermios;
@@ -63,10 +65,8 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     private static final String DEVICE_DIR_PATH = System.getProperty("purejavacomm.device.dir", "/dev/");
     static final C_lib_DirectMapping m_ClibDM;
     static final C_lib m_Clib;
-	static NonDirectCLib m_ClibND;
 
     static {
-		m_ClibND = Native.load(Platform.C_LIBRARY_NAME, NonDirectCLib.class);
         Native.register(C_lib_DirectMapping.class, NativeLibrary.getInstance(Platform.C_LIBRARY_NAME));
         m_ClibDM = new C_lib_DirectMapping();
         m_Clib = m_ClibDM;
@@ -86,12 +86,18 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         @Override
         native public int fcntl(int fd, int cmd, int arg);
 
-        native public int ioctl(int fd, NativeLong cmd);
+        native public int ioctl(int fd, long cmd);
 
-        native public int ioctl(int fd, NativeLong cmd, int arg);
+        native public int ioctl(int fd, long cmd, int arg);
 
         @Override
-        native public int ioctl(int fd, NativeLong cmd, int[] arg);
+        native public int ioctl(int fd, NativeLong cmd, int[] arg); // Keep this for interface compat if needed, or change interface
+
+        public int ioctl(int fd, NativeLong cmd, Pointer arg) {
+             return ioctl(fd, cmd.longValue(), Pointer.nativeValue(arg));
+        }
+
+        native public int ioctl(int fd, long cmd, long arg);
 
         @Override
         native public int open(String path, int flags);
@@ -134,6 +140,12 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
 
         @Override
         native public int select(int n, fd_set read, fd_set write, fd_set error, timeval timeout);
+
+        public int poll(pollfd.ByReference pfds, int nfds, int timeout) {
+            return poll(Pointer.nativeValue(pfds.getPointer()), nfds, timeout);
+        }
+
+        native public int poll(long pfds, int nfds, int timeout);
     }
 
     public interface C_lib extends com.sun.jna.Library {
@@ -147,6 +159,8 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         int fcntl(int fd, int cmd, int arg);
 
         int ioctl(int fd, NativeLong cmd, int[] arg);
+
+        int ioctl(int fd, NativeLong cmd, Pointer arg);
 
         int open(String path, int flags);
 
@@ -175,14 +189,9 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
         int tcsendbreak(int fd, int duration);
 
         int select(int n, fd_set read, fd_set write, fd_set error, timeval timeout);
+
+        int poll(pollfd.ByReference pfds, int nfds, int timeout);
     }
-
-	public interface NonDirectCLib extends com.sun.jna.Library {
-
-		int ioctl(int fd, NativeLong cmd, NativeLongByReference arg);
-
-        int poll(pollfd.ByReference pfds, NativeLong nfds, NativeLong timeout);
-	}
 
     static public class timeval extends Structure {
 
@@ -439,7 +448,7 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
             pfds[i].fd = fds[i].fd;
             pfds[i].events = fds[i].events;
         }
-        int ret = m_ClibND.poll(parampfds, new NativeLong(nfds), new NativeLong(timeout));
+        int ret = m_Clib.poll(parampfds, nfds, timeout);
         for (int i = 0; i < nfds; i++) {
             fds[i].revents = pfds[i].revents;
         }
@@ -459,16 +468,25 @@ public class JTermiosImpl implements jtermios.JTermios.JTermiosInterface {
     @Override
     public int ioctl(int fd, int cmd, int... data) {
         // At this time, all ioctl commands we have defined are either no parameter or 4 byte parameter.
-logger.log(Level.TRACE, "ioctl: fd: %d, cmd: %x, data: %s".formatted(fd, cmd, data != null ? Arrays.toString(data) : "null"));
-        NativeLongByReference pdata = null;
+//logger.log(Level.TRACE, "ioctl: fd: %d, cmd: %x, data: %s".formatted(fd, cmd, data != null ? Arrays.toString(data) : "null"));
+        Pointer pdata = null;
         if (data != null && data.length != 0) {
-             pdata = new NativeLongByReference(new NativeLong(0xffff_ffffL & data[0], true));
+            int len = (cmd >> 16) & 0x1fff;
+            if (len == 4) {
+                IntByReference ibr = new IntByReference(data[0]);
+                pdata = ibr.getPointer();
+                int retval = m_Clib.ioctl(fd, new NativeLong(0xffff_ffffL & cmd, true), pdata);
+                data[0] = ibr.getValue();
+                return retval;
+            } else {
+                NativeLongByReference libr = new NativeLongByReference(new NativeLong(0xffff_ffffL & data[0], true));
+                pdata = libr.getPointer();
+                int retval = m_Clib.ioctl(fd, new NativeLong(0xffff_ffffL & cmd, true), pdata);
+                data[0] = libr.getValue().intValue();
+                return retval;
+            }
         }
-        int retval = m_ClibND.ioctl(fd, new NativeLong(0xffff_ffffL & cmd, true), pdata);
-        if (data != null && data.length != 0) {
-            data[0] = pdata.getValue().intValue();
-        }
-        return retval;
+        return m_Clib.ioctl(fd, new NativeLong(0xffff_ffffL & cmd, true), (Pointer) null);
     }
 
     @Override
