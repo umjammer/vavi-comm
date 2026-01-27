@@ -5,13 +5,15 @@
 
 # vavi-comm
 
+<img alt="logo" src="duke_rs232c.png" width="160" />
+
 Java Comm API and Implementations
 
-| name          | status | driver                                    | comment          |
-|---------------|:------:|-------------------------------------------|------------------|
-| javax-comm-ri |   ✅   | `com.sun.comm.JTermIOsDriver`             | use jtermios     |
-| purejavacomm  |   🚧   | `purejavacomm.PureJavaCommDriver`         | pty doesn't work |
-| jseialcomm    |   ✅️   | `vavi.comm.jserialcomm.JSerialCommDriver` |                  |
+| name          | status | normal | event | driver                                    | comment      |
+|---------------|:------:|:------:|:-----:|-------------------------------------------|--------------|
+| javax-comm-ri |   ✅️   |   ✅️   |  ✅️   | `com.sun.comm.JTermIOsDriver`             | use jtermios |
+| purejavacomm  |   ✅️   |   ✅️   |  ✅️   | `purejavacomm.PureJavaCommDriver`         |              |
+| jseialcomm    |   ✅️   |   ✅️   |  ✅️   | `vavi.comm.jserialcomm.JSerialCommDriver` |              |
 
 ## Install
 
@@ -46,6 +48,8 @@ Java Comm API and Implementations
  * https://github.com/fracturedsoftware/Virtual-Serial-Port-for-OSX/tree/master/Virtual%20Serial%20Port%20for%20OSX
  * https://github.com/nyholku/purejavacomm
  * https://github.com/Fazecast/jSerialComm
+ * https://github.com/thibautd/JSerial
+ * https://github.com/java-native/jssc
  * https://github.com/mkhudyakov/dosbox-serial-rs232
  * https://github.com/StanleyAtFiServ/SimEcrTcp (rs232c ↔ tcp/ip)
  * terminal
@@ -55,6 +59,11 @@ Java Comm API and Implementations
 ## TODO
 
  * terminal mode for emulators
+ * build test environment automatically
+ * ~~\[jtermios] poll crashes (j80)~~
+ * \[jsc] event type else data available
+ * \[pjc] make basic test case pass
+ * \[ri] ~~make event test case~~
 
 ---
 
@@ -67,3 +76,7 @@ PureJavaComm aims to be a drop-in replacement for Sun's (now Oracle) abandoned J
 PJC is written 100% in Java so it is easy for Java programmers to develop and debug and it requires no native libraries. Native access to the underlaying operating system's serial port programming interface is provided by the wonderful JNA library which takes away all the pain of compiling and deploying native code.
 
 PJC is BSD licensed but please note it depends on JNA which is LGPL/ASL dual licensed.
+
+---
+
+<sub>image designed by @umjammer, drawn by nano banana</sub>

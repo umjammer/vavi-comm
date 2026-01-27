@@ -48,29 +48,8 @@ import jtermios.Pollfd;
 import jtermios.Termios;
 
 import static com.sun.jna.platform.linux.Fcntl.O_CLOEXEC;
-import static java.lang.Thread.sleep;
 import static java.lang.System.getLogger;
-import static jtermios.JTermios.B115200;
-import static jtermios.JTermios.B9600;
-import static jtermios.JTermios.CLOCAL;
-import static jtermios.JTermios.CREAD;
-import static jtermios.JTermios.CS5;
-import static jtermios.JTermios.CS6;
-import static jtermios.JTermios.CS7;
-import static jtermios.JTermios.CS8;
-import static jtermios.JTermios.CSIZE;
-import static jtermios.JTermios.CSTOPB;
-import static jtermios.JTermios.EINTR;
-import static jtermios.JTermios.F_SETFL;
-import static jtermios.JTermios.O_NOCTTY;
-import static jtermios.JTermios.O_NONBLOCK;
-import static jtermios.JTermios.O_RDWR;
-import static jtermios.JTermios.PARENB;
-import static jtermios.JTermios.PARODD;
-import static jtermios.JTermios.TCIOFLUSH;
-import static jtermios.JTermios.TCSANOW;
-import static jtermios.JTermios.VMIN;
-import static jtermios.JTermios.VTIME;
+import static java.lang.Thread.sleep;
 import static jtermios.JTermios.*;
 
 
@@ -86,7 +65,6 @@ public class JTermIOsSerial extends SerialPort {
     private int obuffer_size = 1024;
     private SerialPortEventListener listener = null;
     private SSCheckStatusThread checkStatus = null;
-    private SSReaderThread readerThread = null;
     private SSInputStream inputStream = null;
     private SSOutputStream outputStream = null;
     private int baud = 9600;
@@ -117,6 +95,12 @@ public class JTermIOsSerial extends SerialPort {
     private static final int NOTIFY_FramingError = 0x100;
     private static final int NOTIFY_BreakInterrupt = 0x200;
 
+    private final Object dataLock = new Object();
+    private byte[] internalBuffer = new byte[4096];
+    private int bufHead = 0;
+    private int bufTail = 0;
+    private int bufCount = 0;
+
     public JTermIOsSerial(String theName) throws IOException {
         this.name = theName;
         if (this.port_fd == 0) {
@@ -135,9 +119,6 @@ public class JTermIOsSerial extends SerialPort {
                 JTermIOsSerial.nativeSetSerialPortParams(this.port_fd, this.baud, this.databits, this.stopbits, this.parity, this.flowcontrol);
             } catch (Exception ignored) {
             }
-
-            this.readerThread = new SSReaderThread();
-            this.readerThread.start();
         }
     }
 
@@ -417,7 +398,6 @@ public class JTermIOsSerial extends SerialPort {
     public void enableReceiveFraming(int framingByte) throws UnsupportedCommOperationException {
         if (this.port_fd != 0) {
             this.framing_byte = framingByte & 255;
-            this.nativeSetFramingByte(this.port_fd, this.framing_byte);
         } else {
             throw new IllegalStateException("This port has not been opened yet");
         }
@@ -426,9 +406,7 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public void disableReceiveFraming() {
         this.framing_byte = -1;
-        if (this.port_fd != 0) {
-            this.nativeSetFramingByte(this.port_fd, this.framing_byte);
-        } else {
+        if (this.port_fd == 0) {
             throw new IllegalStateException("This port has not been opened yet");
         }
     }
@@ -436,10 +414,6 @@ public class JTermIOsSerial extends SerialPort {
     @Override
     public int getReceiveFramingByte() {
         return this.framing_byte;
-    }
-
-    private void nativeSetFramingByte(int fd, int framingByte) {
-        // jtermios does not have a direct equivalent for setting a framing byte.
     }
 
     @Override
@@ -680,14 +654,6 @@ public class JTermIOsSerial extends SerialPort {
         }
     }
 
-    private static int nativeAvailable(int fd) {
-        int[] count = {0};
-        if (ioctl(fd, FIONREAD, count) < 0) {
-            return 0;
-        }
-        return count[0];
-    }
-
     private static int nativeRead(int fd, byte[] buffer, int offset, int len, int timeout, int threshold) {
         // The read implementation in jtermios doesn't use offset. We need to handle it.
         // For simplicity, this implementation will ignore offset and read into a temporary buffer.
@@ -714,23 +680,12 @@ public class JTermIOsSerial extends SerialPort {
         return tcdrain(fd);
     }
 
-    private static void nativeWaitForEvent(int fd) {
+    private static void nativeWaitForEvent(int fd, Pollfd[] fds) {
         // This can be implemented with select() or poll()
-        Pollfd[] fds = new Pollfd[]{new Pollfd()};
         fds[0].fd = fd;
         fds[0].events = POLLIN;
-        poll(fds, 1, -1); // Wait indefinitely
-    }
-
-    private static int nativeCheckBreak(int fd) {
-        // jtermios does not provide a direct way to check for break interrupts after they occurred.
-        // This is often handled by reading the input stream for a NUL byte with framing error.
-        return 0;
-    }
-
-    private static int nativeCheckParityErrors(int fd) {
-        // Similar to break, this is often detected during read operations.
-        return 0;
+        int ret = poll(fds, 1, 100); // Wait indefinitely
+//logger.log(Level.TRACE, "poll: " + ret);
     }
 
     @Override
@@ -790,23 +745,12 @@ public class JTermIOsSerial extends SerialPort {
 
         while (true) {
             int ret = poll(fds, 1, -1); // Wait indefinitely
+logger.log(Level.INFO, "nativeReaderThread poll: " + ret);
             if (ret < 0) {
                 if (errno() == EINTR) {
                     continue;
                 }
                 return -1; // Error
-            }
-        }
-    }
-
-    private class SSReaderThread extends Thread {
-
-        @Override
-        public void run() {
-            if (nativeReaderThread(port_fd) < 0) {
-                synchronized (JTermIOsSerial.this) {
-                    portInError = true;
-                }
             }
         }
     }
@@ -829,13 +773,29 @@ public class JTermIOsSerial extends SerialPort {
             this.lastDSR = isDSR();
             this.lastCTS = isCTS();
 
+            Pollfd[] fds = new Pollfd[]{new Pollfd()};
+
             while (port_fd != 0) {
-                nativeWaitForEvent(port_fd);
+//logger.log(Level.INFO, "waiting for event... " + port_fd);
+                nativeWaitForEvent(port_fd, fds);
+//logger.log(Level.INFO, "event: " + port_fd);
                 if (port_fd == 0) {
                     break;
                 }
 
-                if (nativeAvailable(port_fd) > 0) {
+                byte[] tmp = new byte[1024];
+                int n = nativeRead(port_fd, tmp, 0, 1024, 0, 0);
+                if (n > 0) {
+                    synchronized (dataLock) {
+                        for (int i = 0; i < n; i++) {
+                             if (bufCount < internalBuffer.length) {
+                                 internalBuffer[bufTail] = tmp[i];
+                                 bufTail = (bufTail + 1) % internalBuffer.length;
+                                 bufCount++;
+                             }
+                        }
+                        dataLock.notifyAll();
+                    }
                     this.RaiseEvent(notificationMask, NOTIFY_DataAvailable, 1, false, true);
                 }
 
@@ -854,31 +814,12 @@ public class JTermIOsSerial extends SerialPort {
                     break;
                 }
 
-                int nbrks;
-                if ((nbrks = nativeCheckBreak(port_fd)) > 0) {
-                    while (nbrks-- > 0) {
-                        this.RaiseEvent(notificationMask, NOTIFY_BreakInterrupt, 10, false, true);
-                        if (port_fd == 0) {
-                            break;
-                        }
-                    }
-                }
-
-                int npar = nativeCheckParityErrors(port_fd);
-                if (npar > 0) {
-                    while (npar-- > 0) {
-                        this.RaiseEvent(notificationMask, NOTIFY_ParityError, 8, false, true);
-                        if (port_fd == 0) {
-                            break;
-                        }
-                    }
-                }
-
                 int statusFlag = nativeGetStatusFlags(port_fd);
                 boolean newCD = (statusFlag & STATUS_CD) > 0;
                 boolean newDSR = (statusFlag & STATUS_DSR) > 0;
                 boolean newCTS = (statusFlag & STATUS_CTS) > 0;
                 boolean newRI = (statusFlag & STATUS_RI) > 0;
+logger.log(Level.INFO, "status: CD=%s, DSR=%s, CTS=%s, RI=%s".formatted(newCD, newDSR, newCTS, newRI));
                 if (newCD != this.lastCD) {
                     this.RaiseEvent(notificationMask, NOTIFY_CarrierDetect, 6, this.lastCD, newCD);
                     this.lastCD = newCD;
@@ -919,7 +860,9 @@ public class JTermIOsSerial extends SerialPort {
         }
 
         private void RaiseEvent(int notificationMask, int event_notify_bit, int event, boolean lastValue, boolean newValue) {
+logger.log(Level.INFO, "RaiseEvent: mask=%x, bit=%x, event=%d, last=%s, new=%s".formatted(notificationMask, event_notify_bit, event, lastValue, newValue));
             if (listener != null && lastValue != newValue && (notificationMask & event_notify_bit) != 0) {
+logger.log(Level.INFO, "firing event: " + event);
                 listener.serialEvent(new SerialPortEvent(JTermIOsSerial.this, event, lastValue, newValue));
             }
         }
@@ -970,12 +913,8 @@ public class JTermIOsSerial extends SerialPort {
 
         @Override
         public int available() throws IOException {
-            if (portInError) {
-                return Integer.MAX_VALUE;
-            } else if (port_fd != 0) {
-                return nativeAvailable(port_fd);
-            } else {
-                throw new IOException("This port has not been opened yet");
+            synchronized (dataLock) {
+                return bufCount;
             }
         }
 
@@ -989,7 +928,43 @@ public class JTermIOsSerial extends SerialPort {
                     read_up_to = b.length - offset;
                 }
 
+                synchronized (dataLock) {
+                    if (bufCount > 0) {
+                        int read = 0;
+                        while (bufCount > 0 && read < read_up_to) {
+                            b[offset + read] = internalBuffer[bufHead];
+                            bufHead = (bufHead + 1) % internalBuffer.length;
+                            bufCount--;
+                            read++;
+                        }
+                        return read;
+                    }
+                }
+
                 if (port_fd != 0) {
+                    if (listener != null) {
+                         synchronized (dataLock) {
+                             while (bufCount == 0 && port_fd != 0 && !portInError) {
+                                 try {
+                                     dataLock.wait(100);
+                                 } catch (InterruptedException e) {
+                                     throw new IOException("Interrupted");
+                                 }
+                             }
+                             if (bufCount > 0) {
+                                 int read = 0;
+                                 while (bufCount > 0 && read < read_up_to) {
+                                     b[offset + read] = internalBuffer[bufHead];
+                                     bufHead = (bufHead + 1) % internalBuffer.length;
+                                     bufCount--;
+                                     read++;
+                                 }
+                                 return read;
+                             }
+                             return -1; // EOF or closed
+                         }
+                    }
+
                     int status = nativeRead(port_fd, b, offset, read_up_to, rcvTimeout, rcvThreshold);
                     return status;
                 } else {
@@ -1008,12 +983,8 @@ public class JTermIOsSerial extends SerialPort {
                 }
             }
 
-            if (port_fd != 0) {
-                int ret = nativeRead(port_fd, tmpbuf, 0, 1, rcvTimeout, rcvThreshold);
-                return ret == 1 ? tmpbuf[0] & 255 : -1;
-            } else {
-                throw new IOException("This port has not been opened yet");
-            }
+            int ret = read(tmpbuf, 0, 1);
+            return ret == 1 ? tmpbuf[0] & 255 : -1;
         }
     }
 }

@@ -7,14 +7,14 @@
   <groupId>vavi</groupId>
   <artifactId>vavi-comm</artifactId>
   <packaging>pom</packaging>
-  <version>0.0.1</version>
+  <version>0.0.2</version>
 
   <modules>
     <module>javax-comm-api</module>
+    <module>jtermios</module>
     <module>purejavacomm</module>
     <module>jserialcomm</module>
     <module>javax-comm-ri</module>
-    <module>jtermios</module>
   </modules>
 
   <name>vavi-comm</name>
