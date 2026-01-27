@@ -1151,6 +1151,20 @@ logger.log(Level.DEBUG, "m_FD = -1");
 logger.log(Level.DEBUG, "m_FD: " + m_FD);
 
         m_MinVTIME = Integer.getInteger("purejavacomm.minvtime", 100);
+
+        String timeoutProp = System.getProperty("purejavacomm.receive_timeout");
+        if (timeoutProp != null) {
+            try {
+                synchronized (m_ThresholdTimeoutLock) {
+                    m_ReceiveTimeoutEnabled = true;
+                    m_ReceiveTimeoutValue = Integer.parseInt(timeoutProp);
+                    thresholdOrTimeoutChanged();
+                }
+            } catch (NumberFormatException e) {
+                logger.log(Level.WARNING, "Invalid purejavacomm.receive_timeout: " + timeoutProp);
+            }
+        }
+
         int flags = fcntl(m_FD, F_GETFL, 0);
         if (flags < 0)
             checkReturnCode(flags);
