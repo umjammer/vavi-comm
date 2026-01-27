@@ -11,10 +11,10 @@
 
   <modules>
     <module>javax-comm-api</module>
+    <module>jtermios</module>
     <module>purejavacomm</module>
     <module>jserialcomm</module>
     <module>javax-comm-ri</module>
-    <module>jtermios</module>
   </modules>
 
   <name>vavi-comm</name>
