@@ -11,7 +11,6 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import javax.comm.CommPortIdentifier;
 import javax.comm.SerialPort;
 import javax.comm.SerialPortEvent;
@@ -79,59 +78,32 @@ class TestCase {
         CommPortIdentifier.addPortName(portDir + portName1, CommPortIdentifier.PORT_SERIAL);
         CommPortIdentifier.addPortName(portDir + portName2, CommPortIdentifier.PORT_SERIAL);
 
-        CountDownLatch cdl = new CountDownLatch(1);
-
 Debug.print("port1: " + portDir + portName1);
-        CommPortIdentifier cpi1 = CommPortIdentifier.getPortIdentifier(portDir + portName1);
+        CommPortIdentifier cpi1 = CommPortIdentifier.getPortIdentifier(portName1);
         SerialPort sp1 = (SerialPort) cpi1.open(TestCase.class.getSimpleName(), 1000);
-
-Debug.print("port2: " + portDir + portName2);
-        CommPortIdentifier cpi2 = CommPortIdentifier.getPortIdentifier(portDir + portName2);
-        SerialPort sp2 = (SerialPort) cpi2.open(TestCase.class.getSimpleName(), 1000);
-
-        InputStream is = sp2.getInputStream();
-        while (is.available() > 0) {
-            is.read();
-        }
-
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-
-        sp2.addEventListener(event -> {
-Debug.print("event: " + event);
-            if (event.getEventType() == SerialPortEvent.DATA_AVAILABLE) {
-                try {
-Debug.print("available: " + is.available());
-                    while (is.available() > 0) {
-                        try {
-                            int r = is.read();
-                            if (r < 0) break;
-                            baos.write((char) r);
-                            System.out.print((char) r);
-                        } catch (IOException e) {
-Debug.print("EOF: " + e.getMessage());
-                            break;
-                        }
-                    }
-
-                    if (baos.toString().endsWith("\n")) {
-                         cdl.countDown();
-                    }
-                } catch (IOException e) {
-                    Debug.printStackTrace(e);
-                }
-            }
-        });
-        sp2.notifyOnDataAvailable(true);
 
         String string = "Hello World! from PureJavaComm %tT\n".formatted(System.currentTimeMillis());
         OutputStream os = sp1.getOutputStream();
         for (char c : string.toCharArray()) {
             os.write(c);
         }
-        os.flush();
 
-        if (!cdl.await(10, TimeUnit.SECONDS)) {
-            Debug.print("timeout");
+Debug.print("port2: " + portDir + portName2);
+        CommPortIdentifier cpi2 = CommPortIdentifier.getPortIdentifier(portName2);
+        SerialPort sp2 = (SerialPort) cpi2.open(TestCase.class.getSimpleName(), 1000);
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        InputStream is = sp2.getInputStream();
+        while (true) {
+            try {
+                int r = is.read();
+                if (r < 0) break; // TODO never return
+                baos.write((char) r);
+                System.out.print((char) r);
+            } catch (IOException e) {
+Debug.print("EOF: " + e.getMessage());
+                break;
+            }
         }
 Debug.print("done");
 
