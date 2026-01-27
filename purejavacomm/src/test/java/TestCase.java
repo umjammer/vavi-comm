@@ -43,6 +43,9 @@ class TestCase {
 
     static {
         System.setProperty("javax.comm.CommDriver", "purejavacomm.PureJavaCommDriver");
+
+        System.setProperty("purejavacomm.receive_timeout", "1000");
+        System.setProperty("purejavacomm.rawreadmode", "true");
     }
 
     @Property
